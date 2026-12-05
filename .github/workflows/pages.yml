@@ -132,8 +132,10 @@ jobs:
           path: site/dist
 
   # contents: write lives only here, so npm ci and fetch-stats never see a token
-  # that can push. A rejected [skip ci] push does not fail the deploy, which
-  # already baked the fresh stats into the Pages artifact.
+  # that can push. It publishes to a dedicated data branch (stats-data), never
+  # the checked-out default branch. The deploy job (which needs build, not this
+  # job) already baked the fresh stats into the Pages artifact, so a failure here
+  # never blocks the deploy.
   persist:
     needs: build
     if: github.event_name != 'pull_request'
@@ -149,7 +151,7 @@ jobs:
           name: fresh-stats
           path: fresh-stats
 
-      - name: Commit fresh stats back to repo
+      - name: Publish fresh stats to the data branch
         run: |
           # upload-artifact roots a multi-path upload at the least common
           # ancestor, which is site/. The zip contains src/ and public/.
@@ -166,23 +168,12 @@ jobs:
             exit 0
           fi
           git commit -m "chore: update stats snapshot [skip ci]"
-          if ! git pull --rebase --autostash origin main; then
-            echo "::error::rebase onto origin/main failed"
-            exit 1
-          fi
-          set +e
-          push_out=$(git push 2>&1)
-          push_status=$?
-          set -e
-          echo "$push_out"
-          if [ "$push_status" -ne 0 ]; then
-            if echo "$push_out" | grep -Eqi 'protected branch|required status check|GH006|must be made through a pull request'; then
-              echo "::notice::stats commit-back push rejected by branch protection; deploying fresh data anyway"
-              exit 0
-            fi
-            echo "::error::stats commit-back push failed"
-            exit 1
-          fi
+          # Studio rule: a scheduled job publishes to a dedicated data branch
+          # rather than pushing the checked-out default branch. The Pages deploy
+          # builds from freshly fetched stats, so the deployed site never depends
+          # on this branch; it is a machine-written snapshot for history/local dev.
+          git switch -c stats-data
+          git push --force origin stats-data
 
   deploy:
     needs: build
