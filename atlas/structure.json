@@ -32,7 +32,7 @@
       "externals": 0,
       "files": [
         {
-          "hash": "769506914bd9a90ca5ae86c9535e7bdb30cab0e936d726830e4d2fb1be0984a4",
+          "hash": "7642b03ef5309c27986f1a6a4e9247907a3e16e87bb5108c6fc04c55288e196d",
           "path": ".github/workflows/ci.yml"
         },
         {
@@ -421,7 +421,7 @@
           "path": "package-lock.json"
         },
         {
-          "hash": "ac1ba6436258ff22c18df27f516699d42498965b0a2b568d8fc52b9b1acd626b",
+          "hash": "6c49df12b8d0725c2773f63ba985a3c55b228553b17df8b389e03296816cc8ed",
           "path": "package.json"
         },
         {
@@ -461,7 +461,7 @@
           "path": "site/astro.config.mjs"
         },
         {
-          "hash": "610292962670292e4bc2041946cb4d16dbed35466f75444389232ce2f6c03d2b",
+          "hash": "bf6e3db9ee2845cfcdbb94103bf09766f1dac7ec24bed77e3578d5297de650b1",
           "path": "site/package-lock.json"
         },
         {
@@ -2390,7 +2390,7 @@
   ],
   "doors": [
     {
-      "checksCount": 0,
+      "checksCount": 1,
       "commands": [
         {
           "dir": "",
@@ -2431,6 +2431,14 @@
             "npm"
           ],
           "step": "6"
+        },
+        {
+          "dir": "",
+          "job": "build-test",
+          "programs": [
+            "npm"
+          ],
+          "step": "7"
         }
       ],
       "elsewhere": [],
@@ -2487,6 +2495,14 @@
       ],
       "readers": [],
       "runs": [
+        {
+          "directory": true,
+          "job": "build-test",
+          "matched": true,
+          "path": "src/",
+          "runKind": "checks",
+          "via": "tsc tsconfig.json"
+        },
         {
           "job": "build-test",
           "matched": true,
@@ -2565,7 +2581,7 @@
           "via": "vitest vitest.config.ts"
         }
       ],
-      "runsCount": 11,
+      "runsCount": 12,
       "secrets": [],
       "sends": {
         "deploysPages": false,
@@ -4261,7 +4277,7 @@
   ],
   "engine": "1.26.0",
   "generatedFrom": {
-    "commit": "6dd488bb611b4d600b9b18b5ca3cebf8f5ef01cb",
+    "commit": "9c868694a9a01aeaae5c92108c1ab30449fd8635",
     "tracked": 142
   },
   "landings": [

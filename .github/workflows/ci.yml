@@ -45,4 +45,5 @@ jobs:
       # Fails the job when line, statement, or function coverage is under 90%.
       - run: npm test
       - run: npm run build
+      - run: npm run typecheck
       - run: npm pack --dry-run
