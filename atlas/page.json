@@ -1,6 +1,8 @@
 {
   "authored": [
+    ".claude/",
     ".github/",
+    "assets/",
     "root"
   ],
   "breaks": [
@@ -47,38 +49,32 @@
   "changes": {
     "fileCounts": {
       "added": 0,
-      "changed": 3,
+      "assigned": 0,
+      "changed": 1,
       "moved": 0,
-      "parts": 3,
-      "removed": 0
+      "parts": 1,
+      "removed": 0,
+      "unassigned": 0
     },
     "items": [
       {
-        "kind": "door",
-        "sentence": "CI now also checks src/.",
-        "subjects": [
-          ".github/workflows/ci.yml",
-          "src/"
-        ]
-      },
-      {
         "kind": "counts",
-        "sentence": "3 files changed content, across 3 parts.",
+        "sentence": "Nothing structural changed since 2026-12-05; 1 file changed content.",
         "subjects": []
       }
     ],
     "since": {
-      "commit": "6dd488bb611b4d600b9b18b5ca3cebf8f5ef01cb",
-      "generatedAt": "2026-11-12T00:41:06.992Z"
+      "commit": "9c868694a9a01aeaae5c92108c1ab30449fd8635",
+      "generatedAt": "2026-12-05T18:25:46.392Z"
     },
-    "unchanged": false
+    "unchanged": true
   },
   "changesTogether": [],
   "changesTogetherNote": [
     "Window: 180 days; a pair counts from 3 shared commits, since 0 source files reach 10 revisions; the floor rises to 10 when 25 do."
   ],
   "changesTogetherWithTests": 0,
-  "commit": "9c868694a9a01aeaae5c92108c1ab30449fd8635",
+  "commit": "5ae318e93f5f676a8a9b13a0a17e66623102efc2",
   "defaultBranch": "main",
   "derived": "8 parts, mostly TypeScript (45 files), C# (10), JavaScript (9), Astro (6), HTML (4) and CSS (3). Work enters through 7 doors; Daily Refresh and Desktop CI (MSIX) each reach 3 parts, and Daily Refresh is followed because it commits into the repository. It publishes to npm. It deploys a site to GitHub Pages. People run registry-stats. People import @mcptoolshop/registry-stats.",
   "doors": [
@@ -446,18 +442,8 @@
       "to": "src"
     }
   ],
-  "engine": "1.26.0",
+  "engine": "1.28.0",
   "generated": [
-    {
-      "addedBy": "github-actions[bot]",
-      "place": ".claude/",
-      "writers": []
-    },
-    {
-      "addedBy": "github-actions[bot]",
-      "place": "assets/",
-      "writers": []
-    },
     {
       "place": "site/public/data/packages.json",
       "writers": [
@@ -499,7 +485,7 @@
       ]
     }
   ],
-  "generatedAt": "2026-12-05T18:25:46.392Z",
+  "generatedAt": "2026-12-05T19:23:03.075Z",
   "limits": [
     "4 imports could not be resolved: `desktop/RegistryPulse.Desktop/Resources/Raw/wwwroot/registry-stats/vendor/chartjs-plugin-zoom.min.js` imports `chart.js`, which is not declared; `desktop/RegistryPulse.Desktop/Resources/Raw/wwwroot/registry-stats/vendor/chartjs-plugin-zoom.min.js` imports `chart.js/helpers`, which is not declared; `desktop/RegistryPulse.Desktop/Resources/Raw/wwwroot/registry-stats/vendor/chartjs-plugin-zoom.min.js` imports `hammerjs`, which is not declared; and 1 more.",
     "45 reads go to a path their caller passes, not to this repository.",
