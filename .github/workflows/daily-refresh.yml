@@ -2,7 +2,7 @@ name: Daily Refresh
 
 on:
   schedule:
-    - cron: "0 6 * * *" # daily 06:00 UTC
+    - cron: "0 6 * * 1" # weekly Monday 06:00 UTC (daily had no stated reason)
   workflow_dispatch: {}
 
 permissions:
@@ -121,8 +121,8 @@ jobs:
             }
 
   # contents: write is only on this job, so npm and fetch-stats never see a token
-  # that can push. Branch protection rejecting a [skip ci] commit is expected and
-  # must not fail the run. Any other pull or push failure does.
+  # that can push. It publishes the refreshed stats to a dedicated data branch
+  # (stats-data), never the checked-out default branch.
   persist:
     needs: refresh
     runs-on: ubuntu-latest
@@ -137,7 +137,7 @@ jobs:
           name: fresh-stats
           path: fresh-stats
 
-      - name: Commit fresh stats back to repo
+      - name: Publish fresh stats to the data branch
         run: |
           # upload-artifact roots a multi-path upload at the least common
           # ancestor, which is site/. The zip contains src/ and public/.
@@ -153,21 +153,10 @@ jobs:
             echo "No stats changes to commit."
             exit 0
           fi
-          git commit -m "chore: daily stats refresh [skip ci]"
-          if ! git pull --rebase --autostash origin main; then
-            echo "::error::rebase onto origin/main failed"
-            exit 1
-          fi
-          set +e
-          push_out=$(git push 2>&1)
-          push_status=$?
-          set -e
-          echo "$push_out"
-          if [ "$push_status" -ne 0 ]; then
-            if echo "$push_out" | grep -Eqi 'protected branch|required status check|GH006|must be made through a pull request'; then
-              echo "::notice::daily stats commit-back push rejected by branch protection; data fetched and verified"
-              exit 0
-            fi
-            echo "::error::daily stats push failed"
-            exit 1
-          fi
+          git commit -m "chore: weekly stats refresh [skip ci]"
+          # Studio rule: a scheduled job publishes to a dedicated data branch
+          # rather than pushing the checked-out default branch. The Pages deploy
+          # builds from freshly fetched stats, so the deployed site never depends
+          # on this branch; it is a machine-written snapshot for history/local dev.
+          git switch -c stats-data
+          git push --force origin stats-data
