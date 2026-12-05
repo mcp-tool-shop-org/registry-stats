@@ -1,15 +1,14 @@
 # registry-stats: how it works
 
-Mapped at 2026-12-05 from commit 9c86869 by Atlas 1.26.0.
+Mapped at 2026-12-05 from commit 5ae318e by Atlas 1.28.0.
 
 ## What this is
 
 8 parts, mostly TypeScript (45 files), C# (10), JavaScript (9), Astro (6), HTML (4) and CSS (3). Work enters through 7 doors; Daily Refresh and Desktop CI (MSIX) each reach 3 parts, and Daily Refresh is followed because it commits into the repository. It publishes to npm. It deploys a site to GitHub Pages. People run registry-stats. People import @mcptoolshop/registry-stats.
 
-## What changed since 2026-11-12 (6dd488b)
+## What changed since 2026-12-05 (9c86869)
 
-- CI now also checks src/.
-- 3 files changed content, across 3 parts.
+Nothing structural changed since 2026-12-05; 1 file changed content.
 
 ## What comes in
 
@@ -76,8 +75,6 @@ No two parts export a helper that looks alike.
 
 ## Generated, never hand-edited
 
-- **.claude/** is written by github-actions[bot], which added every file in it.
-- **assets/** is written by github-actions[bot], which added every file in it.
 - **site/public/data/packages.json** is written by .github/workflows/daily-refresh.yml, .github/workflows/pages.yml and site/scripts/fetch-stats.mjs.
 - **site/public/data/stats.json** is written by .github/workflows/daily-refresh.yml, .github/workflows/pages.yml and site/scripts/fetch-stats.mjs.
 - **site/src/data/history.json** is written by .github/workflows/daily-refresh.yml, .github/workflows/pages.yml and site/scripts/fetch-stats.mjs.
@@ -86,7 +83,7 @@ No two parts export a helper that looks alike.
 
 ## Hand-authored
 
-People write .github/ and the repository root. Nothing in this repository writes to them.
+People write .github/ and the repository root. Nothing in this repository writes to them. The data in .claude/ and assets/ is written by no code this map names.
 
 ## Where to start
 
