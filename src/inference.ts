@@ -111,7 +111,15 @@ function sanitize(arr: number[]): number[] {
 
 function mean(arr: number[]): number {
   if (arr.length === 0) return 0;
-  return arr.reduce((a, b) => a + b, 0) / arr.length;
+  let maxAbs = 0;
+  for (const v of arr) {
+    const a = Math.abs(v);
+    if (a > maxAbs) maxAbs = a;
+  }
+  if (maxAbs === 0) return 0;
+  let scaledSum = 0;
+  for (const v of arr) scaledSum += v / maxAbs;
+  return (scaledSum / arr.length) * maxAbs;
 }
 
 /**
@@ -121,9 +129,17 @@ function mean(arr: number[]): number {
  */
 function stddev(arr: number[]): number {
   if (arr.length < 2) return 0;
-  const m = mean(arr);
-  const variance = arr.reduce((s, v) => s + (v - m) ** 2, 0) / (arr.length - 1);
-  return Math.sqrt(variance);
+  let maxAbs = 0;
+  for (const v of arr) {
+    const a = Math.abs(v);
+    if (a > maxAbs) maxAbs = a;
+  }
+  if (maxAbs === 0) return 0;
+  const scaled = arr.map((v) => v / maxAbs);
+  const m = mean(scaled);
+  const variance = scaled.reduce((s, v) => s + (v - m) ** 2, 0) / (arr.length - 1);
+  const res = Math.sqrt(variance) * maxAbs;
+  return Number.isFinite(res) ? res : Number.MAX_VALUE;
 }
 
 function median(arr: number[]): number {
@@ -143,12 +159,19 @@ function median(arr: number[]): number {
 function gini(values: number[]): number {
   const n = values.length;
   if (n < 2) return 0;
-  const sorted = [...values].sort((a, b) => a - b);
+  let maxAbs = 0;
+  for (const x of values) {
+    const a = Math.abs(x);
+    if (a > maxAbs) maxAbs = a;
+  }
+  if (maxAbs === 0) return 0;
+  const sorted = [...values].map((x) => x / maxAbs).sort((a, b) => a - b);
   const total = sorted.reduce((a, b) => a + b, 0);
-  if (total <= 0) return 0;
+  if (!Number.isFinite(total) || total <= 0) return 0;
   let numerator = 0;
   sorted.forEach((x, i) => { numerator += (2 * (i + 1) - n - 1) * x; });
-  return numerator / (n * total);
+  const result = numerator / (n * total);
+  return Number.isFinite(result) ? result : 0;
 }
 
 /** Simple linear regression: returns { slope, intercept, r2 } */
@@ -156,30 +179,45 @@ function linearRegression(ys: number[]): { slope: number; intercept: number; r2:
   const n = ys.length;
   if (n < 2) return { slope: 0, intercept: ys[0] ?? 0, r2: 0 };
 
+  let maxAbs = 0;
+  for (const y of ys) {
+    const a = Math.abs(y);
+    if (a > maxAbs) maxAbs = a;
+  }
+  const scale = maxAbs > 0 ? maxAbs : 1;
+
   let sumX = 0, sumY = 0, sumXY = 0, sumX2 = 0;
   for (let i = 0; i < n; i++) {
+    const sy = ys[i] / scale;
     sumX += i;
-    sumY += ys[i];
-    sumXY += i * ys[i];
+    sumY += sy;
+    sumXY += i * sy;
     sumX2 += i * i;
   }
 
   const denom = n * sumX2 - sumX * sumX;
-  if (denom === 0) return { slope: 0, intercept: sumY / n, r2: 0 };
+  if (denom === 0) return { slope: 0, intercept: (sumY / n) * scale, r2: 0 };
 
-  const slope = (n * sumXY - sumX * sumY) / denom;
-  const intercept = (sumY - slope * sumX) / n;
+  const scaledSlope = (n * sumXY - sumX * sumY) / denom;
+  const scaledIntercept = (sumY - scaledSlope * sumX) / n;
 
-  // R² coefficient of determination
+  // R² coefficient of determination (scale-invariant)
   const meanY = sumY / n;
   let ssTot = 0, ssRes = 0;
   for (let i = 0; i < n; i++) {
-    ssTot += (ys[i] - meanY) ** 2;
-    ssRes += (ys[i] - (intercept + slope * i)) ** 2;
+    const sy = ys[i] / scale;
+    ssTot += (sy - meanY) ** 2;
+    ssRes += (sy - (scaledIntercept + scaledSlope * i)) ** 2;
   }
   const r2 = ssTot > 0 ? 1 - ssRes / ssTot : 0;
+  const slope = scaledSlope * scale;
+  const intercept = scaledIntercept * scale;
 
-  return { slope, intercept, r2 };
+  return {
+    slope: Number.isFinite(slope) ? slope : 0,
+    intercept: Number.isFinite(intercept) ? intercept : 0,
+    r2: Number.isFinite(r2) ? r2 : 0,
+  };
 }
 
 const DAY_NAMES = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
@@ -200,22 +238,29 @@ const DAY_NAMES = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
  */
 export function forecast(series: number[], days = 7): ForecastPoint[] {
   series = sanitize(series);
-  if (series.length < 7) return [];
+  if (series.length < 7 || !Number.isFinite(days) || days <= 0) return [];
 
   // Use last 14 days (or all if fewer)
   const window = series.slice(-Math.min(14, series.length));
   const n = window.length;
+  let maxAbs = 0;
+  for (const v of window) {
+    const a = Math.abs(v);
+    if (a > maxAbs) maxAbs = a;
+  }
+  const scale = maxAbs > 0 ? maxAbs : 1;
+  const scaledWindow = window.map((v) => v / scale);
 
   // Weighted linear regression — exponential decay weights
-  const weights = window.map((_, i) => Math.exp(0.1 * (i - n + 1)));
+  const weights = scaledWindow.map((_, i) => Math.exp(0.1 * (i - n + 1)));
   const totalW = weights.reduce((a, b) => a + b, 0);
 
   let wSumX = 0, wSumY = 0, wSumXY = 0, wSumX2 = 0;
   for (let i = 0; i < n; i++) {
     const w = weights[i];
     wSumX += w * i;
-    wSumY += w * window[i];
-    wSumXY += w * i * window[i];
+    wSumY += w * scaledWindow[i];
+    wSumXY += w * i * scaledWindow[i];
     wSumX2 += w * i * i;
   }
 
@@ -229,16 +274,12 @@ export function forecast(series: number[], days = 7): ForecastPoint[] {
     intercept = (wSumY - slope * wSumX) / totalW;
   }
 
-  // Residual standard error for confidence intervals.
-  // NOTE: totalW is the sum of exponential weights, not the effective sample size.
-  // Using (totalW - 2) as the denominator is an approximation of the degrees-of-freedom
-  // correction for weighted least squares. For the small, roughly uniform windows used
-  // here (n=7..14), this is adequate but may over- or under-estimate the true RSE.
+  // Residual standard error for confidence intervals (computed in scaled space to avoid overflow).
   let ssRes = 0;
   for (let i = 0; i < n; i++) {
-    ssRes += weights[i] * (window[i] - (intercept + slope * i)) ** 2;
+    ssRes += weights[i] * (scaledWindow[i] - (intercept + slope * i)) ** 2;
   }
-  const rse = Math.sqrt(ssRes / Math.max(1, totalW - 2));
+  const rse = Math.sqrt(ssRes / Math.max(1, totalW - 2)) * scale;
 
   // 80% confidence: z ≈ 1.28
   const z80 = 1.28;
@@ -246,18 +287,16 @@ export function forecast(series: number[], days = 7): ForecastPoint[] {
   const results: ForecastPoint[] = [];
   for (let d = 1; d <= days; d++) {
     const x = n - 1 + d;
-    const predicted = Math.max(0, Math.round(intercept + slope * x));
-    // Prediction interval margin. The (n*n/12) term approximates Var(x) as the
-    // variance of a Uniform(0, n) distribution, rather than computing the actual
-    // weighted sum of squared deviations sum((xi - xbar)^2). This is a deliberate
-    // simplification — for n=7..14, the uniform approximation is within ~5% of the
-    // exact value, and avoids carrying the weighted deviation sum forward.
-    const margin = Math.round(z80 * rse * Math.sqrt(1 + 1 / n + ((x - n / 2) ** 2) / (n * n / 12)));
+    const rawPredicted = (intercept + slope * x) * scale;
+    const predicted = Number.isFinite(rawPredicted) ? Math.max(0, Math.round(rawPredicted)) : 0;
+    const rawMargin = z80 * rse * Math.sqrt(1 + 1 / n + ((x - n / 2) ** 2) / (n * n / 12));
+    const margin = Number.isFinite(rawMargin) ? Math.round(rawMargin) : 0;
+    const upper = Number.isFinite(predicted + margin) ? predicted + margin : predicted;
     results.push({
       day: d,
       predicted,
       lower: Math.max(0, predicted - margin),
-      upper: predicted + margin,
+      upper,
     });
   }
 
@@ -289,12 +328,13 @@ export function detectAnomalies(series: number[], threshold = 2.0): Anomaly[] {
     if (s < 1) continue; // skip if basically no variance
 
     const zscore = (series[i] - m) / s;
-    if (Math.abs(zscore) >= threshold) {
+    if (Number.isFinite(zscore) && Math.abs(zscore) >= threshold) {
+      const roundedZ = Math.round(zscore * 10) / 10;
       anomalies.push({
         day: i,
         value: series[i],
-        expected: Math.round(m),
-        zscore: Math.round(zscore * 10) / 10,
+        expected: Number.isFinite(m) ? Math.round(m) : 0,
+        zscore: Number.isFinite(roundedZ) ? roundedZ : zscore,
         type: zscore > 0 ? 'spike' : 'drop',
       });
     }
@@ -341,13 +381,15 @@ export function segmentTrends(series: number[], minSegmentLength = 5): TrendSegm
     const seg = series.slice(segStart, bestEnd + 1);
     const { slope } = linearRegression(seg);
     const direction = slope > 0.5 ? 'up' : slope < -0.5 ? 'down' : 'flat';
+    const roundedSlope = Math.round(slope * 10) / 10;
+    const rawMagnitude = seg[seg.length - 1] - seg[0];
 
     segments.push({
       start: segStart,
       end: bestEnd,
       direction,
-      slope: Math.round(slope * 10) / 10,
-      magnitude: Math.round(seg[seg.length - 1] - seg[0]),
+      slope: Number.isFinite(roundedSlope) ? roundedSlope : slope,
+      magnitude: Number.isFinite(rawMagnitude) ? Math.round(rawMagnitude) : 0,
     });
 
     segStart = bestEnd + 1;
@@ -431,13 +473,19 @@ export function computeMomentum(series: number[]): number {
   const accelScore = Math.max(-20, Math.min(20, (recentSlope - prevSlope) * 2));
 
   // 3. Consistency score (0 to +20) — low variance = high consistency
-  const cv = last7Sum > 0 ? stddev(last7) / mean(last7) : 1;
-  const consistencyScore = Math.max(0, 20 - cv * 20);
+  const m7 = mean(last7);
+  const s7 = stddev(last7);
+  const cv = last7Sum > 0 && m7 > 0 && Number.isFinite(s7) ? s7 / m7 : 1;
+  const consistencyScore = Number.isFinite(cv) ? Math.max(0, 20 - cv * 20) : 0;
 
   // 4. Volume score (0 to +20) — log scale reward for non-trivial volume
-  const volumeScore = last7Sum > 0 ? Math.min(20, Math.log10(last7Sum + 1) * 5) : 0;
+  const volumeScore = last7Sum > 0
+    ? (Number.isFinite(last7Sum) ? Math.min(20, Math.log10(last7Sum + 1) * 5) : 20)
+    : 0;
 
-  return Math.round(Math.max(-100, Math.min(100, dirScore + accelScore + consistencyScore + volumeScore)));
+  const rawDir = Number.isFinite(dirScore) ? dirScore : 0;
+  const rawAccel = Number.isFinite(accelScore) ? accelScore : 0;
+  return Math.round(Math.max(-100, Math.min(100, rawDir + rawAccel + consistencyScore + volumeScore)));
 }
 
 // ── Yearly Progress ──────────────────────────────────────────
@@ -463,10 +511,12 @@ export function computeYearlyProgress(
   const prevMonths: Array<{ month: string; downloads: number }> = [];
 
   for (const [monthKey, agg] of Object.entries(monthlyHistory)) {
-    const [yearStr, monthStr] = monthKey.split('-');
+    if (!/^\d{4}-(0[1-9]|1[0-2])$/.test(monthKey) || !agg || typeof agg !== 'object') continue;
+    const [yearStr] = monthKey.split('-');
     const year = parseInt(yearStr, 10);
     // A real zero month is zero. Fall back to week*4 only when month is missing.
-    const dl = Number.isFinite(agg.month) ? agg.month : (Number.isFinite(agg.week) ? agg.week * 4 : 0);
+    const rawDl = Number.isFinite(agg.month) ? agg.month : (Number.isFinite(agg.week) ? agg.week * 4 : 0);
+    const dl = Number.isFinite(rawDl) ? Math.max(0, rawDl) : 0;
 
     if (year === currentYear) {
       currentMonths.push({ month: monthKey, downloads: dl });
@@ -478,8 +528,11 @@ export function computeYearlyProgress(
   currentMonths.sort((a, b) => a.month.localeCompare(b.month));
   prevMonths.sort((a, b) => a.month.localeCompare(b.month));
 
-  const currentYearTotal = currentMonths.reduce((s, m) => s + m.downloads, 0);
-  const previousYearTotal = prevMonths.length > 0 ? prevMonths.reduce((s, m) => s + m.downloads, 0) : null;
+  const currentYearTotal = Number.isFinite(currentMonths.reduce((s, m) => s + m.downloads, 0))
+    ? currentMonths.reduce((s, m) => s + m.downloads, 0)
+    : Number.MAX_VALUE;
+  const rawPrevTotal = prevMonths.length > 0 ? prevMonths.reduce((s, m) => s + m.downloads, 0) : null;
+  const previousYearTotal = rawPrevTotal === null ? null : (Number.isFinite(rawPrevTotal) ? rawPrevTotal : Number.MAX_VALUE);
 
   // YoY compares the same months. February must not be divided by all of last year.
   const currentMonthKeys = new Set(currentMonths.map((m) => m.month.slice(5)));
@@ -489,9 +542,10 @@ export function computeYearlyProgress(
   );
   const comparablePrevTotal = comparablePrev.reduce((s, m) => s + m.downloads, 0);
   const comparableCurrentTotal = comparableCurrent.reduce((s, m) => s + m.downloads, 0);
-  const yoyGrowthPct = comparablePrev.length > 0 && comparablePrevTotal > 0
+  const rawYoy = comparablePrev.length > 0 && Number.isFinite(comparablePrevTotal) && comparablePrevTotal > 0 && Number.isFinite(comparableCurrentTotal)
     ? ((comparableCurrentTotal - comparablePrevTotal) / comparablePrevTotal) * 100
     : null;
+  const yoyGrowthPct = rawYoy !== null && Number.isFinite(rawYoy) ? rawYoy : null;
 
   // Project from months that have already started and are actually in the history.
   // A January-only series in October is one month of evidence, not ten.
@@ -502,7 +556,8 @@ export function computeYearlyProgress(
   });
   const elapsedTotal = elapsedMonths.reduce((s, m) => s + m.downloads, 0);
   const monthlyRate = elapsedMonths.length > 0 ? elapsedTotal / elapsedMonths.length : 0;
-  const projectedYearEnd = Math.round(monthlyRate * 12);
+  const rawProjected = Math.round(monthlyRate * 12);
+  const projectedYearEnd = Number.isFinite(rawProjected) ? rawProjected : 0;
 
   // Best month
   const bestMonth = currentMonths.length > 0
@@ -553,23 +608,30 @@ export function computeHealthScore(
     components: { activity: 0, consistency: 0, growth: 0, stability: 0 },
   };
 
-  if (!series || series.length < 7) return empty;
+  if (!series) return empty;
+  const clean = sanitize(series);
+  if (clean.length < 7) return empty;
 
   // Activity (0-25): does the package have meaningful downloads?
-  const last7Sum = series.slice(-7).reduce((a, b) => a + b, 0);
-  const activity = Math.min(25, Math.round(Math.log10(last7Sum + 1) * 7));
+  const last7SumRaw = clean.slice(-7).reduce((a, b) => a + Math.max(0, b), 0);
+  const last7Sum = Number.isFinite(last7SumRaw) ? Math.max(0, last7SumRaw) : Number.MAX_VALUE;
+  const activity = last7Sum === Number.MAX_VALUE
+    ? 25
+    : Math.min(25, Math.max(0, Math.round(Math.log10(last7Sum + 1) * 7)));
 
   // Consistency (0-25): low coefficient of variation = consistent
-  const last14 = series.slice(-14);
+  const last14 = clean.slice(-14);
   const m = mean(last14);
-  const cv = m > 0 ? stddev(last14) / m : 1;
-  const consistency = Math.min(25, Math.round(Math.max(0, 25 - cv * 25)));
+  const s = stddev(last14);
+  const cv = m > 0 && Number.isFinite(s) ? s / m : 1;
+  const consistency = Number.isFinite(cv) ? Math.min(25, Math.round(Math.max(0, 25 - cv * 25))) : 0;
 
   // Growth (0-25): based on momentum score (map -100..100 to 0..25)
-  const growth = Math.round(Math.max(0, Math.min(25, (momentum + 100) / 8)));
+  const safeMomentum = Number.isFinite(momentum) ? momentum : 0;
+  const growth = Math.round(Math.max(0, Math.min(25, (safeMomentum + 100) / 8)));
 
   // Stability (0-25): fewer anomalies = more stable
-  const anomalies = detectAnomalies(series, 2.5);
+  const anomalies = detectAnomalies(clean, 2.5);
   const anomalyPenalty = Math.min(25, anomalies.length * 8);
   const stability = Math.max(0, 25 - anomalyPenalty);
 
@@ -819,7 +881,7 @@ export function inferPortfolio(
   const packages: PackageInference[] = [];
 
   for (const row of leaderboard) {
-    const series = row.range30;
+    const series = row.range30 ? sanitize(row.range30) : null;
     if (!series || series.length < 7) {
       packages.push({
         name: row.name,
@@ -848,24 +910,30 @@ export function inferPortfolio(
   const forecastTotal7: number[] = new Array(7).fill(0);
   for (const pkg of packages) {
     for (const pt of pkg.forecast7) {
-      forecastTotal7[pt.day - 1] += pt.predicted;
+      if (Number.isFinite(pt.predicted)) {
+        const next = forecastTotal7[pt.day - 1] + pt.predicted;
+        forecastTotal7[pt.day - 1] = Number.isFinite(next) ? next : forecastTotal7[pt.day - 1];
+      }
     }
   }
 
   // Portfolio momentum — weighted by download volume
-  const totalWeek = leaderboard.reduce((s, r) => s + (r.week ?? 0), 0);
+  const safeWeek = (w: number | undefined): number => (typeof w === 'number' && Number.isFinite(w) && w > 0 ? w : 0);
+  const totalWeek = leaderboard.reduce((s, r) => s + safeWeek(r.week), 0);
   let weightedMomentum = 0;
   for (const pkg of packages) {
     const row = leaderboard.find((r) => r.name === pkg.name && r.registry === pkg.registry);
-    const weight = totalWeek > 0 ? (row?.week ?? 0) / totalWeek : 1 / packages.length;
-    weightedMomentum += pkg.momentum * weight;
+    const weight = Number.isFinite(totalWeek) && totalWeek > 0 ? safeWeek(row?.week) / totalWeek : 1 / Math.max(1, packages.length);
+    weightedMomentum += pkg.momentum * (Number.isFinite(weight) ? weight : 0);
   }
+  if (!Number.isFinite(weightedMomentum)) weightedMomentum = 0;
 
   // Risk score: combination of concentration, declining packages, and anomaly density
   const decliningPct = packages.filter((p) => p.momentum < -20).length / Math.max(1, packages.length);
   const totalAnomalies = packages.reduce((s, p) => s + p.anomalies.length, 0);
   const anomalyDensity = totalAnomalies / Math.max(1, packages.length);
-  const giniRisk = (opts.gini ?? 0) * 30;
+  const safeGini = typeof opts.gini === 'number' && Number.isFinite(opts.gini) ? opts.gini : 0;
+  const giniRisk = safeGini * 30;
   const declineRisk = decliningPct * 40;
   const anomalyRisk = Math.min(30, anomalyDensity * 10);
   const riskScore = Math.round(Math.max(0, Math.min(100, giniRisk + declineRisk + anomalyRisk)));
@@ -878,14 +946,14 @@ export function inferPortfolio(
   const firstHalfTotals: number[] = [];
   const lastHalfTotals: number[] = [];
   for (const row of leaderboard) {
-    const series = row.range30;
+    const series = row.range30 ? sanitize(row.range30) : null;
     // Need at least 2 days to split into two non-empty halves.
     if (!series || series.length < 2) continue;
     const split = Math.floor(series.length / 2);
-    const firstSum = series.slice(0, split).reduce((a, b) => a + b, 0);
-    const lastSum = series.slice(split).reduce((a, b) => a + b, 0);
-    firstHalfTotals.push(firstSum);
-    lastHalfTotals.push(lastSum);
+    const firstSum = series.slice(0, split).reduce((a, b) => a + Math.max(0, b), 0);
+    const lastSum = series.slice(split).reduce((a, b) => a + Math.max(0, b), 0);
+    firstHalfTotals.push(Number.isFinite(firstSum) ? firstSum : 0);
+    lastHalfTotals.push(Number.isFinite(lastSum) ? lastSum : 0);
   }
 
   let diversityTrend: 'improving' | 'stable' | 'declining' = 'stable';

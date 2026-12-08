@@ -124,7 +124,7 @@ function httpStatusForRegistryError(statusCode: number): number {
 function parseUrl(url: string): { path: string[]; query: Record<string, string> } {
   const [pathname, search] = url.split('?');
   const path = pathname.replace(/^\/api\//, '/').split('/').filter(Boolean);
-  const query: Record<string, string> = {};
+  const query: Record<string, string> = Object.create(null);
   if (search) {
     for (const pair of search.split('&')) {
       const [k, v] = pair.split('=');

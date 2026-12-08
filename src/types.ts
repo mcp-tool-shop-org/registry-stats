@@ -99,13 +99,20 @@ export interface ChartData {
 }
 
 export class RegistryError extends Error {
+  registry: RegistryName | string;
+  statusCode: number;
+  retryAfter?: number;
+
   constructor(
-    public registry: RegistryName | string,
-    public statusCode: number,
+    registry: RegistryName | string,
+    statusCode: number,
     message: string,
-    public retryAfter?: number,
+    retryAfter?: number,
   ) {
     super(`[${registry}] ${message}`);
     this.name = 'RegistryError';
+    this.registry = registry;
+    this.statusCode = statusCode;
+    this.retryAfter = retryAfter;
   }
 }

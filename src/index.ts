@@ -99,11 +99,12 @@ export { createCache };
 
 /** Simple promise-based concurrency limiter. Limits parallel async tasks to `concurrency`. */
 function pLimit(concurrency: number) {
+  const limit = Number.isFinite(concurrency) && concurrency >= 1 ? Math.floor(concurrency) : 1;
   let active = 0;
   const queue: (() => void)[] = [];
 
   function next() {
-    if (queue.length > 0 && active < concurrency) {
+    if (queue.length > 0 && active < limit) {
       active++;
       queue.shift()!();
     }

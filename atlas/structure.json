@@ -32,24 +32,32 @@
       "externals": 0,
       "files": [
         {
-          "hash": "7642b03ef5309c27986f1a6a4e9247907a3e16e87bb5108c6fc04c55288e196d",
+          "hash": "46e5aacec68303cdc23e173ace9553b03d7788a7b218b30942aeb678c9b0c08f",
+          "path": ".github/dependabot.yml"
+        },
+        {
+          "hash": "e1ebf26a5980b74de516032d855d4712f32c297c8dd174670e468b0fd7f04379",
           "path": ".github/workflows/ci.yml"
         },
         {
-          "hash": "e5e97fe7a36c80cce29d5dfef1ce0e2b9301ed82cec7c8930bac4e5b1789496e",
+          "hash": "19fcc2c38b5509fb8d1cbf8d2ca09d003d59622ac8196daf042d6042934b21ec",
           "path": ".github/workflows/daily-refresh.yml"
         },
         {
-          "hash": "95d9102cb616c332590345da0f71f2935687ec6bee9eadc2b58a8b30c9a75ddf",
+          "hash": "2df7d52e559621e9aa0f02779db88295d94511ebdf03e708df82e1dddc91bee3",
           "path": ".github/workflows/desktop-ci.yml"
         },
         {
-          "hash": "27f5e5afd701dfb1470a1c2989038d3af9e536177aadb0a484a419d3a3b521fe",
+          "hash": "c535bb6fb62bbf80898547608a313f9d254880a86381ee8d7b25828d0ac93cea",
           "path": ".github/workflows/pages.yml"
         },
         {
-          "hash": "87cc155d3973367a640e6db2b85b3236222f6978d3b3f4003b7f098f1368c581",
+          "hash": "0ae50b8780b8272bd2640dc4d615d326ee22fb2b9bdda6e1c40d59aa8deabce6",
           "path": ".github/workflows/release.yml"
+        },
+        {
+          "hash": "6b60423bca87dea2c81aeec01bea27c2282a9fff6bde9d14555c6527b3df1d30",
+          "path": ".github/workflows/scorecard.yml"
         }
       ],
       "globs": [
@@ -417,6 +425,10 @@
           "path": "CHANGELOG.md"
         },
         {
+          "hash": "510a5d0bbe6ac7ef6e856da3d38e61de3b179ed3cc225a1dc3aa27c27fa51812",
+          "path": "CONTRIBUTING.md"
+        },
+        {
           "hash": "367e5141e4f5884e5791c4021f33a9faa958840a5decf44e1b273a87aad1c459",
           "path": "LICENSE"
         },
@@ -441,7 +453,7 @@
           "path": "README.ja.md"
         },
         {
-          "hash": "5719d13e9c0eda9a929d8c9020c77316b346957498c948ef747a930010f912bf",
+          "hash": "3cd5f45dd8e932bc516f580dc91086cc80d7a7ffb449e178df0e8eab29af2c55",
           "path": "README.md"
         },
         {
@@ -457,7 +469,7 @@
           "path": "SCORECARD.md"
         },
         {
-          "hash": "0dde6c5c31b4c77a4af63de0f9b349c94c05cf28458e911322667b960a7c6ae6",
+          "hash": "c827363fac5104d4f808d52d83badfd6ec15b68094c197e469054a14904467f5",
           "path": "SECURITY.md"
         },
         {
@@ -465,11 +477,11 @@
           "path": "SHIP_GATE.md"
         },
         {
-          "hash": "1ca3a6ed94e82427a52399ae841b1bd29c85cd4bb76cd27f7fc3ec27db58808c",
+          "hash": "8acdfc9f479beebdd21b979313984fbb590e69318ac3898424611f9781c533c9",
           "path": "package-lock.json"
         },
         {
-          "hash": "6c49df12b8d0725c2773f63ba985a3c55b228553b17df8b389e03296816cc8ed",
+          "hash": "6e77c4dabd568bf0fe5a3a74f6de55387a5663a96449c41c9a29aa9c4bbcde2b",
           "path": "package.json"
         },
         {
@@ -977,7 +989,7 @@
                   "inner": [
                     {
                       "branch": "cache",
-                      "line": 203,
+                      "line": 204,
                       "name": "bindRequestSignal",
                       "target": {
                         "file": "src/fetch.ts"
@@ -1367,8 +1379,8 @@
     },
     {
       "dynamicReads": 0,
-      "dynamicSpawns": 0,
-      "dynamicSpawnsInTests": 0,
+      "dynamicSpawns": 1,
+      "dynamicSpawnsInTests": 1,
       "dynamicWrites": 0,
       "entryPoints": [
         "src/cli.ts",
@@ -1540,7 +1552,7 @@
         },
         {
           "constantOnly": true,
-          "hash": "b8f696ec1d87a39ba648e3884eba22dcfa939b5603a287105b9edc1eed69f484",
+          "hash": "4f92506baad379e292f5d326944029c2da3283b0d56cb8dd33b4c17bdbad830d",
           "importsFiles": [
             "src/types.ts"
           ],
@@ -1590,7 +1602,7 @@
           "testFramework": "vitest"
         },
         {
-          "hash": "ab34ab97a5808d5828474b0acf2260231532671fcb73ebe6650cbfaaf2881387",
+          "hash": "5919235eaa4d43c2571194dec9a5f64811a409a8ae80cea75b30a37a12ac467a",
           "importNames": [
             {
               "form": "import",
@@ -1620,6 +1632,9 @@
               "typeOnly": false
             }
           ],
+          "names": [
+            "src/cli.ts"
+          ],
           "packages": [
             {
               "manifest": "package.json",
@@ -1627,9 +1642,6 @@
             }
           ],
           "path": "src/cli.test.ts",
-          "spawns": [
-            "src/cli.ts"
-          ],
           "testFramework": "vitest"
         },
         {
@@ -1883,7 +1895,7 @@
                   "inner": [
                     {
                       "branch": "cache",
-                      "line": 203,
+                      "line": 204,
                       "name": "bindRequestSignal",
                       "target": {
                         "file": "src/fetch.ts"
@@ -1966,7 +1978,7 @@
                   "inner": [
                     {
                       "branch": "cache",
-                      "line": 203,
+                      "line": 204,
                       "name": "bindRequestSignal",
                       "target": {
                         "file": "src/fetch.ts"
@@ -2343,60 +2355,60 @@
             {
               "in": "registerProvider",
               "kind": "throw",
-              "line": 142
+              "line": 143
             },
             {
               "in": "registerProvider",
               "kind": "throw",
-              "line": 145
+              "line": 146
             },
             {
               "in": "stats",
               "kind": "throw",
-              "line": 219
+              "line": 220
             },
             {
               "in": "all",
               "kind": "throw",
-              "line": 263
+              "line": 264
             },
             {
               "in": "bulk",
               "kind": "throw",
-              "line": 323
+              "line": 324
             },
             {
               "in": "bulk",
               "kind": "throw",
-              "line": 346
+              "line": 347
             },
             {
               "in": "loadPeriod",
               "kind": "catch",
-              "line": 381
+              "line": 382
             },
             {
               "in": "npmBulkStats",
               "kind": "throw",
-              "line": 435
+              "line": 436
             },
             {
               "in": "range",
               "kind": "throw",
-              "line": 457
+              "line": 458
             },
             {
               "in": "range",
               "kind": "throw",
-              "line": 460
+              "line": 461
             },
             {
               "in": "mine",
               "kind": "throw",
-              "line": 553
+              "line": 554
             }
           ],
-          "hash": "260f6030f3bdaabe8f9d51d71eb75d2a67cdb34a687d4fc37dfe7638a2360920",
+          "hash": "72bdf5822ddc35ea099e18e226959f4d611261fc03161d861cf0e7dde519a366",
           "importsFiles": [
             "src/calc.ts",
             "src/config.ts",
@@ -2416,7 +2428,7 @@
             {
               "calls": [
                 {
-                  "line": 203,
+                  "line": 204,
                   "name": "bindRequestSignal",
                   "target": {
                     "file": "src/fetch.ts"
@@ -2432,7 +2444,7 @@
               "calls": [
                 {
                   "branch": "cache",
-                  "line": 203,
+                  "line": 204,
                   "name": "bindRequestSignal",
                   "target": {
                     "file": "src/fetch.ts"
@@ -2448,7 +2460,7 @@
             {
               "calls": [
                 {
-                  "line": 203,
+                  "line": 204,
                   "name": "bindRequestSignal",
                   "target": {
                     "file": "src/fetch.ts"
@@ -2456,7 +2468,7 @@
                   "via": "withSignal"
                 },
                 {
-                  "line": 380,
+                  "line": 381,
                   "name": "npmBulkPoint",
                   "target": {
                     "file": "src/providers/npm.ts"
@@ -2484,7 +2496,7 @@
             "inferPortfolio",
             "segmentTrends"
           ],
-          "hash": "555d2eafd8ff54dd361491a37fc329fbb8150edf323d33e363227af31227da2d",
+          "hash": "37157ece7de13b1dd1bf7e5910b401ebc921291d40fbc8b086a1ea811df91fba",
           "path": "src/inference.ts"
         },
         {
@@ -2712,7 +2724,7 @@
               "line": 389
             }
           ],
-          "hash": "2b80f775630d99e6d22815b345b585867630df50a7a43bc76e391da30a67a07a",
+          "hash": "99f9c14e4be431379a9a95a33b96c2d934afc8b96a001d8fbdcac919fd3bdb3c",
           "importsFiles": [
             "src/fetch.ts",
             "src/index.ts",
@@ -2806,7 +2818,7 @@
           ]
         },
         {
-          "hash": "3a27f6bb72564e418f5a1e3e621c575071f7e5d7a08952aec5faf5132efe0621",
+          "hash": "853b73ec08d61db0c6f68c6c75a265df21f6358a33721b80c45c062a32dac7ab",
           "path": "src/types.ts"
         }
       ],
@@ -2838,7 +2850,7 @@
       "testRunners": [
         "vitest"
       ],
-      "testedBy": 24,
+      "testedBy": 25,
       "unresolvedSites": 0
     },
     {
@@ -3088,6 +3100,59 @@
             }
           ],
           "path": "test/engine-gaps.test.ts",
+          "testFramework": "vitest"
+        },
+        {
+          "hash": "602445c0ca83648ce7d953236ee6d329da7e05badce469dc3c464ab702b60ac3",
+          "importNames": [
+            {
+              "form": "import",
+              "line": 1,
+              "names": [
+                {
+                  "name": "default"
+                }
+              ],
+              "purl": "pkg:npm/fast-check",
+              "specifier": "fast-check",
+              "typeOnly": false
+            },
+            {
+              "form": "import",
+              "line": 2,
+              "names": [
+                {
+                  "name": "describe"
+                },
+                {
+                  "name": "it"
+                },
+                {
+                  "name": "expect"
+                },
+                {
+                  "name": "vi"
+                }
+              ],
+              "purl": "pkg:npm/vitest",
+              "specifier": "vitest",
+              "typeOnly": false
+            }
+          ],
+          "importsFiles": [
+            "src/index.ts"
+          ],
+          "packages": [
+            {
+              "manifest": "package.json",
+              "purl": "pkg:npm/fast-check"
+            },
+            {
+              "manifest": "package.json",
+              "purl": "pkg:npm/vitest"
+            }
+          ],
+          "path": "test/fuzz.test.ts",
           "testFramework": "vitest"
         },
         {
@@ -3680,7 +3745,7 @@
         {
           "boundary": "test",
           "depth": 0,
-          "files": 18
+          "files": 19
         }
       ],
       "readers": [],
@@ -3788,7 +3853,7 @@
         {
           "config": "vitest.config.ts",
           "coverage": true,
-          "files": 27,
+          "files": 28,
           "job": "build-test",
           "runner": "vitest",
           "step": "4",
@@ -3882,13 +3947,12 @@
           "dir": "",
           "job": "persist",
           "programs": [
-            "1",
             "cp",
             "echo",
-            "git",
-            "grep"
+            "gh",
+            "git"
           ],
-          "step": "Commit fresh stats back to repo"
+          "step": "Publish fresh stats to the data branch"
         }
       ],
       "elsewhere": [],
@@ -3995,7 +4059,8 @@
         "contents:write",
         "issues:write"
       ],
-      "pushes": true,
+      "pushes": false,
+      "pushesForReview": true,
       "reach": [
         {
           "boundary": "site",
@@ -4010,7 +4075,7 @@
         {
           "boundary": "test",
           "depth": 0,
-          "files": 18
+          "files": 19
         }
       ],
       "readers": [
@@ -4177,7 +4242,7 @@
         {
           "config": "vitest.config.ts",
           "coverage": true,
-          "files": 27,
+          "files": 28,
           "job": "refresh",
           "runner": "vitest",
           "step": "Run tests",
@@ -4188,7 +4253,7 @@
       ],
       "triggers": [
         {
-          "cron": "0 6 * * *",
+          "cron": "0 6 * * 1",
           "event": "schedule"
         },
         {
@@ -4717,13 +4782,12 @@
           "dir": "",
           "job": "persist",
           "programs": [
-            "1",
             "cp",
             "echo",
-            "git",
-            "grep"
+            "gh",
+            "git"
           ],
-          "step": "Commit fresh stats back to repo"
+          "step": "Publish fresh stats to the data branch"
         }
       ],
       "elsewhere": [],
@@ -4735,7 +4799,8 @@
             "deploy",
             "persist"
           ],
-          "pushes": true,
+          "pushes": false,
+          "pushesForReview": true,
           "sends": [
             "deploysPages"
           ],
@@ -5158,9 +5223,11 @@
           "dir": "",
           "job": "publish",
           "programs": [
+            "echo",
+            "node",
             "npm"
           ],
-          "step": "Upgrade npm for Trusted Publishing (>= 11.5.1)"
+          "step": "Require npm >= 11.5.1 for Trusted Publishing"
         },
         {
           "dir": "",
@@ -5193,13 +5260,13 @@
             {
               "ranges": [
                 {
-                  "from": "22",
-                  "range": ">=22.0.0 <23.0.0-0"
+                  "from": "24",
+                  "range": ">=24.0.0 <25.0.0-0"
                 }
               ],
               "step": "1",
               "uses": "actions/setup-node",
-              "version": "22"
+              "version": "24"
             }
           ]
         }
@@ -5226,7 +5293,7 @@
         {
           "boundary": "test",
           "depth": 0,
-          "files": 18
+          "files": 19
         }
       ],
       "readers": [],
@@ -5340,7 +5407,7 @@
         {
           "config": "vitest.config.ts",
           "coverage": true,
-          "files": 27,
+          "files": 28,
           "job": "publish",
           "runner": "vitest",
           "step": "6",
@@ -5363,6 +5430,75 @@
       "uses": [
         "actions/checkout",
         "actions/setup-node"
+      ],
+      "usesWorkflowToken": false
+    },
+    {
+      "checksCount": 0,
+      "commands": [],
+      "elsewhere": [],
+      "file": ".github/workflows/scorecard.yml",
+      "jobs": [
+        {
+          "basis": "declared",
+          "name": "analysis",
+          "runsOn": [
+            {
+              "labels": [
+                "ubuntu-latest"
+              ],
+              "platform": {
+                "cpu": "x64",
+                "libc": "glibc",
+                "os": "linux"
+              }
+            }
+          ]
+        }
+      ],
+      "landings": [],
+      "mentions": [],
+      "name": "OpenSSF Scorecard",
+      "permissions": [
+        "actions:read",
+        "contents:read",
+        "id-token:write",
+        "security-events:write"
+      ],
+      "pushes": false,
+      "reach": [],
+      "readers": [],
+      "runs": [],
+      "runsCount": 0,
+      "secrets": [],
+      "sends": {
+        "deploysPages": false,
+        "dispatchesTo": [],
+        "opensIssues": false,
+        "opensIssuesOnFailure": false,
+        "opensPullRequests": false,
+        "publishes": false,
+        "publishesTo": [],
+        "releases": false
+      },
+      "stages": [],
+      "triggers": [
+        {
+          "event": "branch_protection_rule"
+        },
+        {
+          "cron": "19 22 * * 1",
+          "event": "schedule"
+        },
+        {
+          "event": "workflow_dispatch"
+        }
+      ],
+      "uses": [
+        "actions/checkout",
+        "actions/upload-artifact",
+        "github/codeql-action/upload-sarif",
+        "ossf/scorecard-action"
       ],
       "usesWorkflowToken": false
     },
@@ -5467,8 +5603,8 @@
   ],
   "engine": "1.28.0",
   "generatedFrom": {
-    "commit": "5ae318e93f5f676a8a9b13a0a17e66623102efc2",
-    "tracked": 142
+    "commit": "085947e969d6e62565624b298ad298d065c2d115",
+    "tracked": 146
   },
   "landings": [
     {
@@ -5901,6 +6037,16 @@
       "field": "devDependencies",
       "kind": "registry",
       "manifest": "package.json",
+      "name": "fast-check",
+      "purl": "pkg:npm/fast-check",
+      "range": "^4.11.0",
+      "version": "4.11.0",
+      "versionFrom": "package-lock.json"
+    },
+    {
+      "field": "devDependencies",
+      "kind": "registry",
+      "manifest": "package.json",
       "name": "tsup",
       "purl": "pkg:npm/tsup",
       "range": "^8.5.1",
@@ -6014,6 +6160,6 @@
   ],
   "submodules": [],
   "symlinks": [],
-  "testFiles": 27,
+  "testFiles": 28,
   "unassigned": []
 }
