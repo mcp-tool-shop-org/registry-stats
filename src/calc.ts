@@ -21,7 +21,16 @@ export const calc = {
     const groups: Record<string, DailyDownloads[]> = {};
     for (const r of records) {
       const key = fn(r);
-      (groups[key] ??= []).push(r);
+      if (Object.hasOwn(groups, key)) {
+        groups[key].push(r);
+      } else {
+        Object.defineProperty(groups, key, {
+          value: [r],
+          enumerable: true,
+          configurable: true,
+          writable: true,
+        });
+      }
     }
     return groups;
   },
@@ -40,7 +49,12 @@ export const calc = {
   groupTotals(grouped: Record<string, DailyDownloads[]>): Record<string, number> {
     const result: Record<string, number> = {};
     for (const [key, records] of Object.entries(grouped)) {
-      result[key] = calc.total(records);
+      Object.defineProperty(result, key, {
+        value: calc.total(records),
+        enumerable: true,
+        configurable: true,
+        writable: true,
+      });
     }
     return result;
   },
@@ -49,7 +63,12 @@ export const calc = {
   groupAvgs(grouped: Record<string, DailyDownloads[]>): Record<string, number> {
     const result: Record<string, number> = {};
     for (const [key, records] of Object.entries(grouped)) {
-      result[key] = calc.avg(records);
+      Object.defineProperty(result, key, {
+        value: calc.avg(records),
+        enumerable: true,
+        configurable: true,
+        writable: true,
+      });
     }
     return result;
   },
@@ -59,7 +78,7 @@ export const calc = {
     records: DailyDownloads[],
     windowDays = 7,
   ): { slope: number; direction: 'up' | 'down' | 'flat'; changePercent: number } {
-    if (records.length < windowDays * 2) {
+    if (!Number.isInteger(windowDays) || windowDays < 1 || records.length < windowDays * 2) {
       return { slope: 0, direction: 'flat', changePercent: 0 };
     }
 
@@ -82,7 +101,7 @@ export const calc = {
 
   /** Compute a simple moving average over a sliding window. */
   movingAvg(records: DailyDownloads[], windowDays = 7): DailyDownloads[] {
-    if (records.length < windowDays) return [];
+    if (!Number.isInteger(windowDays) || windowDays < 1 || records.length < windowDays) return [];
     const sorted = [...records].sort((a, b) => a.date.localeCompare(b.date));
     const result: DailyDownloads[] = [];
 

@@ -5,8 +5,7 @@ on:
     - cron: "0 6 * * 1" # weekly Monday 06:00 UTC (daily had no stated reason)
   workflow_dispatch: {}
 
-permissions:
-  contents: read
+permissions: {}
 
 concurrency:
   group: daily-refresh
@@ -22,6 +21,7 @@ jobs:
       - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
         with:
           fetch-depth: 0
+          persist-credentials: false
 
       - uses: actions/setup-node@48b55a011bda9f5d6aeb4c2d9c7362e8dae4041e # v6.4.0
         with:
@@ -93,7 +93,6 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:
-      contents: read
       issues: write
     steps:
       - name: Open/update tracking issue on failure
@@ -131,6 +130,8 @@ jobs:
       contents: write
     steps:
       - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+        with:
+          persist-credentials: false
 
       - uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131 # v7.0.0
         with:
@@ -138,6 +139,8 @@ jobs:
           path: fresh-stats
 
       - name: Publish fresh stats to the data branch
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           # upload-artifact roots a multi-path upload at the least common
           # ancestor, which is site/. The zip contains src/ and public/.
@@ -158,5 +161,6 @@ jobs:
           # rather than pushing the checked-out default branch. The Pages deploy
           # builds from freshly fetched stats, so the deployed site never depends
           # on this branch; it is a machine-written snapshot for history/local dev.
+          gh auth setup-git
           git switch -c stats-data
           git push --force origin stats-data

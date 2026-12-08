@@ -37,17 +37,20 @@ registerHooks({
  * Returns { stdout, stderr, code }.
  */
 async function run(args: string[]): Promise<{ stdout: string; stderr: string; code: number }> {
+  const nodeFlags = [
+    '--experimental-strip-types',
+    ...(process.allowedNodeEnvironmentFlags.has('--experimental-transform-types')
+      ? ['--experimental-transform-types']
+      : []),
+    '--import',
+    TYPESCRIPT_RESOLVE_HOOK,
+    CLI_SOURCE,
+    ...args,
+  ];
   try {
     const { stdout, stderr } = await execFileAsync(
       process.execPath,
-      [
-        '--experimental-strip-types',
-        '--experimental-transform-types',
-        '--import',
-        TYPESCRIPT_RESOLVE_HOOK,
-        CLI_SOURCE,
-        ...args,
-      ],
+      nodeFlags,
       {
         timeout: 30_000,
         env: { ...process.env, NO_COLOR: '1' },
