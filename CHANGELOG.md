@@ -7,6 +7,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [3.5.1] - 2026-12-08
+
+### Security
+- **OpenSSF Scorecard & Best Practices hardening:** Pinned GitHub Actions to commit SHAs with scoped workflow permissions (`permissions: {}` at workflow level, minimal per-job grants, `persist-credentials: false`), added `.github/workflows/scorecard.yml`, `.github/dependabot.yml`, and OpenSSF Best Practices badge (`#17818`), and hardened prototype-pollution / input-validation paths in `calc.ts`, `inference.ts`, `server.ts`, and `index.ts`.
+- **Fuzzing:** Added `fast-check` property-based fuzz test suite (`test/fuzz.test.ts`).
+- **Dependency audits:** Updated `site/package-lock.json` (`astro`, `sharp`, `source-map-js`) and root dev dependencies (`vitest` / `@vitest/coverage-v8`) to clear audit advisories.
+
+### Changed & Fixed
+- **CI & scheduling:** Added `typecheck` (`tsc --noEmit`) to CI, switched `daily-refresh.yml` and `pages.yml` stats persistence to a weekly cadence writing to the `stats-data` branch instead of pushing directly to `main`, and pinned Atlas `1.28.0`.
+
 ## [3.5.0] - 2026-10-14
 
 ### Added
