@@ -16,27 +16,65 @@ on:
     - cron: '0 7 * * 1'  # Monday 07:00 UTC (staggered after daily-refresh 06:00)
   workflow_dispatch:
 
+# Schedule, push, and workflow_dispatch each get their own group, so a push
+# cannot cancel the Monday refresh. Duplicate pushes still cancel each other.
 concurrency:
-  group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}
+  group: pages-${{ github.event_name }}-${{ github.head_ref || github.ref }}
   cancel-in-progress: true
 
-permissions:
-  contents: write
-  pages: write
-  id-token: write
+permissions: {}
 
 jobs:
-  build:
+  verify:
+    if: github.event_name == 'pull_request'
     runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
     steps:
       - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@48b55a011bda9f5d6aeb4c2d9c7362e8dae4041e # v6.4.0
+        with:
+          node-version: 22
+
+      - name: Install library dependencies
+        run: npm ci
+
+      - name: Build library
+        run: npm run build
+
+      - name: Install site dependencies
+        working-directory: site
+        run: npm ci
+
+      - name: Audit site dependencies
+        working-directory: site
+        run: node scripts/audit.mjs
+
+      - name: Build site
+        working-directory: site
+        run: npm run build
+
+  build:
+    if: github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+        with:
+          persist-credentials: false
 
       - uses: actions/setup-node@48b55a011bda9f5d6aeb4c2d9c7362e8dae4041e # v6.4.0
         with:
           node-version: 22
 
       - name: Atlas check
-        run: npx --yes @dogfood-lab/atlas@1.21.0 check
+        run: npx --yes @dogfood-lab/atlas@1.28.0 check
 
       - name: Install library dependencies
         run: npm ci
@@ -53,7 +91,7 @@ jobs:
       # re-accumulate advisories (esbuild pinned via overrides to ^0.28.1).
       - name: Audit site dependencies
         working-directory: site
-        run: npm audit --audit-level=high
+        run: node scripts/audit.mjs
 
       # On pull_request we only verify (audit + build) — skip the live fetch, the
       # stats commit/push, the Pages artifact upload, and the deploy job. Those run
@@ -61,25 +99,31 @@ jobs:
       - name: Fetch live stats
         if: github.event_name != 'pull_request'
         working-directory: site
+        # This job's token is read-only (contents: read). With it, GitHub release
+        # requests use the 800ms authenticated lane instead of the 60s one.
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: npm run fetch-stats
 
-      # Best-effort persistence. The fresh stats are already baked into the Pages
-      # artifact built below, so the deploy reflects current data regardless of
-      # whether this push lands. `main` is a protected branch with required status
-      # checks that a [skip ci] data commit can never satisfy, so the push is
-      # expected to be rejected — that must NOT abort the build→deploy. Never let a
-      # persistence failure mask a successful, fresh deploy.
-      - name: Commit fresh stats back to repo (best-effort)
+      # fetch-stats exits 0 on degraded so daily-refresh can warn. Pages must not
+      # publish that snapshot. Failing here skips both artifact uploads.
+      - name: Refuse a zero-week snapshot
         if: github.event_name != 'pull_request'
-        run: |
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add site/src/data/stats.json site/src/data/snapshots.json
-          if ! git diff --cached --quiet; then
-            git commit -m "chore: update stats snapshot [skip ci]"
-            git pull --rebase --autostash origin main || true
-            git push || echo "::notice::stats commit-back push rejected (protected branch); deploying fresh data anyway"
-          fi
+        working-directory: site
+        run: node --input-type=module -e "import { readFileSync } from 'node:fs'; const q = JSON.parse(readFileSync('src/data/stats.json','utf8')).dataQuality; if (q === 'degraded' || q === 'unusable') { console.error('stats.json dataQuality is ' + q); process.exit(1); }"
+
+      - name: Upload fresh data for the commit-back job
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        with:
+          name: fresh-stats
+          path: |
+            site/src/data/stats.json
+            site/src/data/snapshots.json
+            site/src/data/history.json
+            site/public/data/stats.json
+            site/public/data/packages.json
+          if-no-files-found: error
+          retention-days: 1
 
       - name: Build site
         working-directory: site
@@ -90,10 +134,63 @@ jobs:
         with:
           path: site/dist
 
+  # contents: write lives only here, so npm ci and fetch-stats never see a token
+  # that can push. It publishes to a dedicated data branch (stats-data), never
+  # the checked-out default branch. The deploy job (which needs build, not this
+  # job) already baked the fresh stats into the Pages artifact, so a failure here
+  # never blocks the deploy.
+  persist:
+    needs: build
+    if: github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+        with:
+          persist-credentials: false
+
+      - uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131 # v7.0.0
+        with:
+          name: fresh-stats
+          path: fresh-stats
+
+      - name: Publish fresh stats to the data branch
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          # upload-artifact roots a multi-path upload at the least common
+          # ancestor, which is site/. The zip contains src/ and public/.
+          cp fresh-stats/src/data/stats.json site/src/data/stats.json
+          cp fresh-stats/src/data/snapshots.json site/src/data/snapshots.json
+          cp fresh-stats/src/data/history.json site/src/data/history.json
+          cp fresh-stats/public/data/stats.json site/public/data/stats.json
+          cp fresh-stats/public/data/packages.json site/public/data/packages.json
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add site/src/data/stats.json site/src/data/snapshots.json site/src/data/history.json site/public/data/stats.json site/public/data/packages.json
+          if git diff --cached --quiet; then
+            echo "No stats changes to commit."
+            exit 0
+          fi
+          git commit -m "chore: update stats snapshot [skip ci]"
+          # Studio rule: a scheduled job publishes to a dedicated data branch
+          # rather than pushing the checked-out default branch. The Pages deploy
+          # builds from freshly fetched stats, so the deployed site never depends
+          # on this branch; it is a machine-written snapshot for history/local dev.
+          gh auth setup-git
+          git switch -c stats-data
+          git push --force origin stats-data
+
   deploy:
     needs: build
     if: github.event_name != 'pull_request'
     runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      pages: write
+      id-token: write
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}

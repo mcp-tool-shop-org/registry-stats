@@ -5,6 +5,44 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/),
 and this project adheres to [Semantic Versioning](https://semver.org/).
 
+## [Unreleased]
+
+## [3.5.1] - 2026-12-08
+
+### Security
+- **OpenSSF Scorecard & Best Practices hardening:** Pinned GitHub Actions to commit SHAs with scoped workflow permissions (`permissions: {}` at workflow level, minimal per-job grants, `persist-credentials: false`), added `.github/workflows/scorecard.yml`, `.github/dependabot.yml`, and OpenSSF Best Practices badge (`#17818`), and hardened prototype-pollution / input-validation paths in `calc.ts`, `inference.ts`, `server.ts`, and `index.ts`.
+- **Fuzzing:** Added `fast-check` property-based fuzz test suite (`test/fuzz.test.ts`).
+- **Dependency audits:** Updated `site/package-lock.json` (`astro`, `sharp`, `source-map-js`) and root dev dependencies (`vitest` / `@vitest/coverage-v8`) to clear audit advisories.
+
+### Changed & Fixed
+- **CI & scheduling:** Added `typecheck` (`tsc --noEmit`) to CI, switched `daily-refresh.yml` and `pages.yml` stats persistence to a weekly cadence writing to the `stats-data` branch instead of pushing directly to `main`, and pinned Atlas `1.28.0`.
+
+## [3.5.0] - 2026-10-14
+
+### Added
+- **`signal` option** on `StatsOptions`. Aborting it stops every request, retry wait and throttle wait. `stats`, `stats.range`, and a `stats.mine` search that has not returned still reject with a `RegistryError`. `stats.bulk` keeps a name that already succeeded, records the abort on `.errors`, and rejects only when nothing usable came back. Results already in `options.cache` still come back.
+
+### Fixed
+- Build fake credentials at runtime in `test/github.test.ts` so secret scanners do not flag test fixtures.
+- The desktop package version is 3.4.0, and the Store package version is 3.4.0.0. The packaged setup page counts six registries. The package description matches the About dialog.
+- A queued GitHub request whose signal had already aborted waited out the full spacing gap (60s without a token) instead of returning at once.
+- The desktop leaderboard and CSV export show the all-time `total`. Week and month stay npm and PyPI only.
+- The site leaderboard's first paint counts GitHub with the other all-time registries.
+- The security writeup says a `githubToken` you add to `registry-stats.config.json` stays in that file. The handbook says `serve()` binds loopback and `listen(port)` with no host binds every interface.
+- Setup coverage counts six registries. The README scorecard matches SCORECARD (46/50). The weekly Pages rebuild is Monday 07:00 UTC. Live refresh is a same-origin `stats.json` fetch.
+- A PyPI all-time total of 0 stays 0. Desktop GitHub refresh walks release pages. An npm series of 30 days gets a trend. Two refreshes cannot share one temp file. The baked "Updated 3h ago" label follows the real timestamp.
+- A VS Code marketplace hit is kept only when the returned publisher and extension match the requested id. The health line follows the same timestamp as the header. The help modal says the assistant can send the snapshot through a local Ollama daemon that proxies a cloud model. Monday Pages builds refuse a snapshot whose weekly total is zero.
+- `registry-stats --json` exits 1 when every configured package misses, same as the table. The dashboard help describes the JSON portfolio, the Data Health marks, and a desktop reload. A registry filled from the previous snapshot is partial, not ok.
+- Shared PDF and Markdown reports show the all-time total for VS Code, NuGet, Docker, and GitHub. A package is marked New only when its row says so. The handbook says an empty `GET /stats/:package` body plus `X-Registry-Errors` is an outage.
+- The weekly share chart and the 30-day per-registry lines stay on npm and PyPI. The leaderboard order matches the Downloads column. A VS Code marketplace hit is kept only when the id matches. The desktop refresh names the portfolio fetch, and a failed refresh shows the stored cause. The bundled dashboard fills the Total column from the snapshot.
+- `registry-stats <pkg> --compare --json` exits 1 when every registry misses. A plain package name skips GitHub Releases unless the name is `owner/repo`. Weekly and monthly dashboard totals are labeled npm and PyPI. The breakdown chart no longer calls the all-time bars weekly. Help no longer says every package is ranked by weekly downloads.
+- Redrawn 30-day bars keep their scoped style, so the activity strip and the 30d cells stay visible. The handbook light theme uses light chrome, and status colors stay readable on white. Compare and portfolio tables widen each column to the numbers. The packaged app links to the privacy page.
+- npm `stats()` keeps the daily rows it already downloaded on `extra.daily`. The table prints the GitHub tag, the release and asset counts, and a note when a total stopped at the page cap. `-r` may be repeated or comma-separated, and that list applies to the one command. The desktop Refresh button comes back after a successful refresh. Export CSV reads the saved snapshot, so Setup and Privacy can export it. Use published snapshot removes the saved portfolio and downloads the Pages snapshot. The handbook names the REST rate limit, the timeout, and `trustProxy`. The README says how to build the desktop app.
+- The CLI reads `GITHUB_TOKEN` or `GH_TOKEN`, and `DOCKER_TOKEN`, when the config leaves those tokens unset. `--github-token` and `--docker-token` override the file and the environment, and the value is not written into the config or printed. `stats.bulk` and `stats.mine` keep rows that already arrived, list thrown names on `.errors`, and reject only when nothing usable came back. `--mine --json` still prints the package array, and those failures go to stderr. The packaged dashboard sums a registry's leaderboard when the rollup has no `total`, labels the snapshot by the path that wrote it, and fills the portfolio narrative from the saved rows. A refresh asks for every saved name. A desktop pull request builds the committed snapshot. The handbook says the site portfolio is six registry arrays plus an optional `npmMaintainer`, and that an explicit `registries` array, including an empty one, is the allowlist.
+
+### Changed
+- Dashboard (`site/`, not published): each fetch phase has a 6-minute budget and the whole fetch 30 minutes. A rate-limited registry falls back to its previous stats, marked stale, instead of holding the deploy for an hour.
+
 ## [3.4.0] - 2026-06-24
 
 ### Added

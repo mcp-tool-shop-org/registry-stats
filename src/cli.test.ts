@@ -12,18 +12,51 @@ const PKG = JSON.parse(readFileSync(resolve(__dirname, '..', 'package.json'), 'u
 const LIVE = process.env.LIVE_API === '1';
 const liveIt = LIVE ? it : it.skip;
 
+// Relative imports use .js specifiers, which Node will not rewrite to .ts.
+// Parameter properties (RegistryError) need transform-types; strip-only throws.
+const TYPESCRIPT_RESOLVE_HOOK =
+  'data:text/javascript,' +
+  encodeURIComponent(`
+import { registerHooks } from "node:module";
+registerHooks({
+  resolve(specifier, context, nextResolve) {
+    if ((specifier.startsWith("./") || specifier.startsWith("../")) && specifier.endsWith(".js")) {
+      try {
+        return nextResolve(specifier.slice(0, -3) + ".ts", context);
+      } catch {
+        return nextResolve(specifier, context);
+      }
+    }
+    return nextResolve(specifier, context);
+  },
+});
+`);
+
 /**
- * Run the CLI with given args via tsx (source) subprocess.
- * Uses tsx so tests work before `npm run build`.
+ * Run the CLI from source with Node's own type runner. No shell, no npx, no tsx.
  * Returns { stdout, stderr, code }.
  */
 async function run(args: string[]): Promise<{ stdout: string; stderr: string; code: number }> {
+  const nodeFlags = [
+    '--experimental-strip-types',
+    ...(process.allowedNodeEnvironmentFlags.has('--experimental-transform-types')
+      ? ['--experimental-transform-types']
+      : []),
+    '--import',
+    TYPESCRIPT_RESOLVE_HOOK,
+    CLI_SOURCE,
+    ...args,
+  ];
   try {
-    const { stdout, stderr } = await execFileAsync('npx', ['tsx', CLI_SOURCE, ...args], {
-      timeout: 30_000,
-      env: { ...process.env, NO_COLOR: '1' },
-      shell: true,
-    });
+    const { stdout, stderr } = await execFileAsync(
+      process.execPath,
+      nodeFlags,
+      {
+        timeout: 30_000,
+        env: { ...process.env, NO_COLOR: '1' },
+        shell: false,
+      },
+    );
     return { stdout, stderr, code: 0 };
   } catch (e: any) {
     return {
@@ -110,6 +143,24 @@ describe('CLI', () => {
       const r = await run(['serve', '--port', '-1']);
       expect(r.code).not.toBe(0);
       expect(r.stderr).toContain('--port must be a number between 1 and 65535');
+    });
+
+    it('rejects a port that only starts with digits', async () => {
+      for (const raw of ['12abc', '1.5', '8080foo']) {
+        const r = await run(['serve', '--port', raw]);
+        expect(r.code).not.toBe(0);
+        expect(r.stderr).toContain('--port must be a number between 1 and 65535');
+      }
+    });
+
+    it('rejects a trailing --port or --host with no value', async () => {
+      const port = await run(['serve', '--port']);
+      expect(port.code).not.toBe(0);
+      expect(port.stderr).toContain('--port requires a value');
+
+      const host = await run(['serve', '--host']);
+      expect(host.code).not.toBe(0);
+      expect(host.stderr).toContain('--host requires a value');
     });
   });
 

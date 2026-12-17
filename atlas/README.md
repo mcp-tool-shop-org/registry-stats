@@ -1,44 +1,49 @@
 # registry-stats: how it works
 
-Mapped at 2026-09-25 from commit 38f6612.
+Mapped at 2026-12-08 from commit 085947e by Atlas 1.28.0.
 
 ## What this is
 
-8 parts, mostly TypeScript (35 files) and JavaScript (2). Work enters through 7 doors; the busiest is Daily Refresh, which reaches 3 parts. It publishes to npm. People run registry-stats. People import @mcptoolshop/registry-stats.
+8 parts, mostly TypeScript (46 files), C# (10), JavaScript (9), Astro (6), HTML (4) and CSS (3). Work enters through 8 doors; Desktop CI (MSIX) and Daily Refresh each reach 3 parts, and Desktop CI (MSIX) is followed because a pull request goes through it. It publishes to npm. It deploys a site to GitHub Pages. People run registry-stats. People import @mcptoolshop/registry-stats.
 
-## What changed since the last map
+## What changed since 2026-12-05 (5ae318e)
 
-This is the first map.
+- Daily Refresh's schedule trigger now also names `0 6 * * 1` and no longer names `0 6 * * *`.
+- OpenSSF Scorecard (.github/workflows/scorecard.yml) is a new door. It starts on a `branch_protection_rule` event; on a schedule (`19 22 * * 1`), Monday at 22:19 UTC; or by hand. It runs no file this map can see.
+- 4 files added and 15 changed content, across 4 parts.
 
 ## What comes in
 
-1. **Daily Refresh.** On a schedule (`0 6 * * *`); or by hand. Runs site/scripts/fetch-stats.mjs, src/cache.test.ts, src/calc.test.ts and 16 more; builds src/index.ts.
-2. **CI.** On a pull request touching 7 paths; on a push to main touching 7 paths; or by hand. Runs src/cache.test.ts, src/calc.test.ts, src/cli.test.ts and 15 more; builds src/index.ts.
-3. **Deploy site to GitHub Pages.** On a pull request touching 3 paths; on a push to main touching 3 paths; on a schedule (`0 7 * * 1`), Monday at 07:00 UTC; or by hand. Runs site/astro.config.mjs and site/src/; builds src/index.ts. Except on a pull request, it also runs site/scripts/fetch-stats.mjs.
-4. **Desktop CI (MSIX).** On a pull request to main touching 2 paths; on a push to main touching 2 paths; or by hand. Runs site/scripts/fetch-stats.mjs, site/astro.config.mjs and site/src/; checks desktop/RegistryPulse.Tests/RegistryPulse.Tests.csproj.
-5. **Release.** When a release is published; or by hand. Runs src/cache.test.ts, src/calc.test.ts, src/cli.test.ts and 15 more; builds src/index.ts.
-6. **@mcptoolshop/registry-stats** (the package people import). Loads src/index.ts.
-7. **registry-stats** (a command people run). Runs src/cli.ts.
+1. **Desktop CI (MSIX).** On a pull request to main touching 2 paths; on a push to main touching 2 paths; or by hand. Runs site/scripts/audit.mjs, desktop/RegistryPulse.Tests/RegistryPulse.Tests.csproj, site/astro.config.mjs and 2 more; builds src/index.ts and desktop/RegistryPulse.Desktop/RegistryPulse.Desktop.csproj. On a push to main or by hand, it also runs site/scripts/fetch-stats.mjs.
+2. **Daily Refresh.** On a schedule (`0 6 * * 1`), Monday at 06:00 UTC; or by hand. Runs site/scripts/fetch-stats.mjs, src/backend-fixes.test.ts, src/bulk-settle.test.ts and 26 more; builds src/index.ts.
+3. **CI.** On a pull request; on a push to main touching 8 paths; or by hand. Runs src/backend-fixes.test.ts, src/bulk-settle.test.ts, src/cache.test.ts and 25 more; builds src/index.ts; checks src/.
+4. **Deploy site to GitHub Pages.** On a pull request touching 3 paths; on a push to main touching 3 paths; on a schedule (`0 7 * * 1`), Monday at 07:00 UTC; or by hand. Runs site/scripts/audit.mjs, site/astro.config.mjs and site/src/; builds src/index.ts. Except on a pull request, it also runs site/scripts/fetch-stats.mjs.
+5. **Release.** When a release is published; or by hand. Runs src/backend-fixes.test.ts, src/bulk-settle.test.ts, src/cache.test.ts and 25 more; builds src/index.ts.
+6. **OpenSSF Scorecard.** On a `branch_protection_rule` event; on a schedule (`19 22 * * 1`), Monday at 22:19 UTC; or by hand. Runs no file this map can see.
+7. **@mcptoolshop/registry-stats** (the package people import). Loads src/index.ts.
+8. **registry-stats** (a command people run). Runs src/cli.ts.
 
-## What happens through Daily Refresh
+## What happens through Desktop CI (MSIX)
 
-1. The workflow runs site/scripts/fetch-stats.mjs in the site, 5 files in src, and test/ in test; it builds src/index.ts in src.
-2. It writes to site/public/data/packages.json, site/public/data/stats.json, site/src/data/history.json, site/src/data/snapshots.json and site/src/data/stats.json.
-3. It commits site/src/data/history.json, site/src/data/snapshots.json and site/src/data/stats.json, then pushes.
+1. The workflow runs desktop/RegistryPulse.Tests/RegistryPulse.Tests.csproj in desktop and site/scripts/audit.mjs, site/astro.config.mjs and site/src/ in the site; it builds desktop/RegistryPulse.Desktop/RegistryPulse.Desktop.csproj in desktop and src/index.ts in src.
+2. On a push to main or by hand, it also runs site/scripts/fetch-stats.mjs.
+3. On a push to main or by hand, it writes to site/public/data/packages.json, site/public/data/stats.json, site/src/data/history.json, site/src/data/snapshots.json and site/src/data/stats.json.
 
 ## Who reads the results
 
-Only Daily Refresh itself reads what it writes.
+Only Desktop CI (MSIX) itself reads what it writes.
 
 ## The other doors
 
-**CI** runs src/cache.test.ts, src/calc.test.ts, src/cli.test.ts and 15 more, and builds src/index.ts.
+**Daily Refresh** runs site/scripts/fetch-stats.mjs, src/backend-fixes.test.ts, src/bulk-settle.test.ts and 26 more, builds src/index.ts, writes to site/public/data/packages.json, site/public/data/stats.json, site/src/data/history.json, site/src/data/snapshots.json and site/src/data/stats.json, and commits site/public/data/packages.json, site/public/data/stats.json, site/src/data/history.json, site/src/data/snapshots.json and site/src/data/stats.json, then pushes to a branch for review, never to main.
 
-**Deploy site to GitHub Pages** runs site/astro.config.mjs and site/src/, builds src/index.ts, runs site/scripts/fetch-stats.mjs except on a pull request, writes to site/public/data/packages.json, site/public/data/stats.json, site/src/data/history.json, site/src/data/snapshots.json and site/src/data/stats.json except on a pull request, and commits site/src/data/snapshots.json and site/src/data/stats.json, then pushes, and deploys the site, except on a pull request.
+**CI** runs src/backend-fixes.test.ts, src/bulk-settle.test.ts, src/cache.test.ts and 25 more, builds src/index.ts, and checks src/.
 
-**Desktop CI (MSIX)** runs site/scripts/fetch-stats.mjs, site/astro.config.mjs and site/src/, checks desktop/RegistryPulse.Tests/RegistryPulse.Tests.csproj, and writes to site/public/data/packages.json, site/public/data/stats.json, site/src/data/history.json, site/src/data/snapshots.json and site/src/data/stats.json.
+**Deploy site to GitHub Pages** runs site/scripts/audit.mjs, site/astro.config.mjs and site/src/, builds src/index.ts, runs site/scripts/fetch-stats.mjs except on a pull request, writes to site/public/data/packages.json, site/public/data/stats.json, site/src/data/history.json, site/src/data/snapshots.json and site/src/data/stats.json except on a pull request, and commits site/public/data/packages.json, site/public/data/stats.json, site/src/data/history.json, site/src/data/snapshots.json and site/src/data/stats.json, then pushes to a branch for review, never to main, and deploys the site, except on a pull request.
 
-**Release** runs src/cache.test.ts, src/calc.test.ts, src/cli.test.ts and 15 more, builds src/index.ts, and publishes to npm.
+**Release** runs src/backend-fixes.test.ts, src/bulk-settle.test.ts, src/cache.test.ts and 25 more, builds src/index.ts, and publishes to npm.
+
+**OpenSSF Scorecard** runs no file this map can see and uploads a SARIF report to code scanning.
 
 **@mcptoolshop/registry-stats** (the package people import) loads src/index.ts.
 
@@ -46,9 +51,10 @@ Only Daily Refresh itself reads what it writes.
 
 ## What breaks what
 
-- **src** is imported only from tests, by 1 part (test), and sits on the path of 6 doors.
+- **src** is imported by 1 part (the site), and by 1 more only from tests; it sits on the path of 7 doors.
 - **the site** is imported by no other part and sits on the path of 3 doors.
 - **test** is imported by no other part and sits on the path of 3 doors.
+- **site/src/data/stats.json** is written by .github and the site, and read by the site; a hand edit reaches every reader.
 
 ## What tends to change together
 
@@ -58,13 +64,14 @@ Window: 180 days; a pair counts from 3 shared commits, since 0 source files reac
 
 ## What no test touches
 
-Every code part is imported by at least one test.
+- **desktop** is imported by no test.
 
 ## Written but never read
 
-- **site/public/data/packages.json** is written by site/scripts/fetch-stats.mjs and read by nothing else in this repository.
-- **site/public/data/stats.json** is written by site/scripts/fetch-stats.mjs and read by nothing else in this repository.
-- **site/src/data/stats.json** is written by .github/workflows/daily-refresh.yml and site/scripts/fetch-stats.mjs, and read by nothing else in this repository.
+- **site/public/data/packages.json** is written by .github/workflows/daily-refresh.yml, .github/workflows/pages.yml and site/scripts/fetch-stats.mjs, and read by nothing else in this repository.
+- **site/public/data/stats.json** is written by .github/workflows/daily-refresh.yml, .github/workflows/pages.yml and site/scripts/fetch-stats.mjs, and read by nothing else in this repository.
+- **site/src/data/history.json** is written by .github/workflows/daily-refresh.yml, .github/workflows/pages.yml and site/scripts/fetch-stats.mjs, and read by nothing else in this repository.
+- **site/src/data/snapshots.json** is written by .github/workflows/daily-refresh.yml, .github/workflows/pages.yml and site/scripts/fetch-stats.mjs, and read by nothing else in this repository.
 
 ## Helpers that look duplicated
 
@@ -72,27 +79,28 @@ No two parts export a helper that looks alike.
 
 ## Generated, never hand-edited
 
-- **site/public/data/packages.json** is written by site/scripts/fetch-stats.mjs.
-- **site/public/data/stats.json** is written by site/scripts/fetch-stats.mjs.
-- **site/src/data/history.json** has a block written by site/scripts/fetch-stats.mjs.
-- **site/src/data/snapshots.json** has a block written by site/scripts/fetch-stats.mjs.
-- **site/src/data/stats.json** is written by .github/workflows/daily-refresh.yml and site/scripts/fetch-stats.mjs.
+- **site/public/data/packages.json** is written by .github/workflows/daily-refresh.yml, .github/workflows/pages.yml and site/scripts/fetch-stats.mjs.
+- **site/public/data/stats.json** is written by .github/workflows/daily-refresh.yml, .github/workflows/pages.yml and site/scripts/fetch-stats.mjs.
+- **site/src/data/history.json** is written by .github/workflows/daily-refresh.yml, .github/workflows/pages.yml and site/scripts/fetch-stats.mjs.
+- **site/src/data/snapshots.json** is written by .github/workflows/daily-refresh.yml, .github/workflows/pages.yml and site/scripts/fetch-stats.mjs.
+- **site/src/data/stats.json** is written by .github/workflows/daily-refresh.yml, .github/workflows/pages.yml and site/scripts/fetch-stats.mjs.
 
 ## Hand-authored
 
-People write .claude/, .github/, assets/ and the repository root. Nothing in this repository writes to them.
+People write .github/ and the repository root. Nothing in this repository writes to them. The data in .claude/ and assets/ is written by no code this map names.
 
 ## Where to start
 
-.github/workflows/ci.yml → src/index.ts → src/types.ts
+.github/workflows/desktop-ci.yml → src/index.ts → src/fetch.ts → src/types.ts
 
 Read those in order to follow one pull request end to end.
 
 ## What this map cannot see
 
-- 1 import could not be resolved: `site/scripts/fetch-stats.mjs` imports `@mcptoolshop/registry-stats`, which no workspace member provides.
-- 8 reads go to a path their caller passes, not to this repository.
+- 4 imports could not be resolved: `desktop/RegistryPulse.Desktop/Resources/Raw/wwwroot/registry-stats/vendor/chartjs-plugin-zoom.min.js` imports `chart.js`, which is not declared; `desktop/RegistryPulse.Desktop/Resources/Raw/wwwroot/registry-stats/vendor/chartjs-plugin-zoom.min.js` imports `chart.js/helpers`, which is not declared; `desktop/RegistryPulse.Desktop/Resources/Raw/wwwroot/registry-stats/vendor/chartjs-plugin-zoom.min.js` imports `hammerjs`, which is not declared; and 1 more.
+- 45 reads go to a path their caller passes, not to this repository.
 - 1 write and 3 reads go to the directory the command is run in (registry-stats.config.json), not to this repository.
-- Statistics confidence is low: fewer than 20 source files reach 10 revisions in the window.
+- 1 command is built at run time and not followed, and it is in tests.
+- Statistics confidence is low: fewer than 25 source files reach 10 revisions in the window.
 
 Regenerate with `npx --yes @dogfood-lab/atlas map`.

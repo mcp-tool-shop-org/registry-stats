@@ -18,16 +18,18 @@ registry-stats <package>
 registry-stats
 ```
 
+`registry-stats <package>` includes GitHub Releases when the name is `owner/repo`. A plain name skips GitHub and is not reported as a GitHub error. An explicit registries list that names `github` still queries it, and a plain name is then an error from github only.
+
 ## Options
 
 | Flag | Description |
 |------|-------------|
-| `-r, --registry` | Registry to query: `npm`, `pypi`, `nuget`, `vscode`, `docker` |
+| `-r, --registry` | Registry to query: `npm`, `pypi`, `nuget`, `vscode`, `docker`, `github` (`owner/repo`). Repeat the flag, or pass a comma-separated list. `--range` takes one registry. |
 | `--mine <username>` | Discover all npm packages by a maintainer and show stats |
 | `--json` | Raw JSON output (shorthand for `--format json`) |
 | `--range <start>:<end>` | Time series (YYYY-MM-DD format) |
 | `--format json\|csv\|chart` | Output format (default: `table`) |
-| `--compare` | Compare across all registries |
+| `--compare` | Compare across registries. With no `-r`, that is the registries the command already queries. With `-r`, only that list. |
 | `--init` | Create a config file |
 | `-V, --version` | Show version |
 | `-h, --help` | Show help |
@@ -78,6 +80,7 @@ Start a local REST API:
 
 ```bash
 registry-stats serve --port 3000
+registry-stats serve --host 127.0.0.1 --port 3000 --cors https://example.com
 ```
 
 Endpoints:

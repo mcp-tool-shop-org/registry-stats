@@ -1,6 +1,6 @@
 {
   "name": "@mcptoolshop/registry-stats",
-  "version": "3.4.0",
+  "version": "3.5.1",
   "description": "Multi-registry download stats — engine, AI-powered dashboard, and desktop app for npm, PyPI, NuGet, VS Code Marketplace, Docker Hub, and GitHub Releases",
   "type": "module",
   "main": "./dist/index.cjs",
@@ -29,7 +29,8 @@
   ],
   "scripts": {
     "build": "tsup",
-    "test": "vitest run",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run --coverage",
     "test:watch": "vitest",
     "prepublishOnly": "npm run build",
     "site:dev": "npm --prefix site run dev",
@@ -60,10 +61,11 @@
   },
   "devDependencies": {
     "@types/node": "^25.3.0",
-    "@vitest/coverage-v8": "4.1.8",
+    "@vitest/coverage-v8": "^4.1.12",
+    "fast-check": "^4.11.0",
     "tsup": "^8.5.1",
     "typescript": "^5.4.0",
-    "vitest": "^4.1.8"
+    "vitest": "^4.1.12"
   },
   "overrides": {
     "esbuild": "^0.28.1"

@@ -1,5 +1,5 @@
 <p align="center">
-  <a href="README.ja.md">日本語</a> | <a href="README.zh.md">中文</a> | <a href="README.es.md">Español</a> | <a href="README.fr.md">Français</a> | <a href="README.hi.md">हिन्दी</a> | <a href="README.it.md">Italiano</a> | <a href="README.pt-BR.md">Português (BR)</a>
+  <a href="README.md">English</a> | <a href="README.ja.md">日本語</a> | <a href="README.zh.md">中文</a> | <a href="README.es.md">Español</a> | <a href="README.fr.md">Français</a> | <a href="README.hi.md">हिन्दी</a> | <a href="README.it.md">Italiano</a> | <a href="README.pt-BR.md">Português (BR)</a>
 </p>
 
 <p align="center">
@@ -7,7 +7,7 @@
 </p>
 
 <p align="center">
-  Five registries. One engine. Dashboard included.
+  Six registries. One engine. Dashboard included.
 </p>
 
 <p align="center">
@@ -17,6 +17,8 @@
   <a href="https://www.npmjs.com/package/@mcptoolshop/registry-stats"><img src="https://img.shields.io/npm/v/@mcptoolshop/registry-stats" alt="npm version"></a>
   <a href="https://mcp-tool-shop-org.github.io/registry-stats/dashboard/"><img src="https://img.shields.io/badge/Dashboard-live-green" alt="Dashboard"></a>
   <a href="https://mcp-tool-shop-org.github.io/registry-stats/"><img src="https://img.shields.io/badge/Landing_Page-live-blue" alt="Landing Page"></a>
+  <a href="https://scorecard.dev/viewer/?uri=github.com/mcp-tool-shop-org/registry-stats"><img src="https://api.scorecard.dev/projects/github.com/mcp-tool-shop-org/registry-stats/badge" alt="OpenSSF Scorecard"></a>
+  <a href="https://www.bestpractices.dev/en/projects/17818"><img src="https://www.bestpractices.dev/projects/17818/badge" alt="OpenSSF Best Practices"></a>
 </p>
 
 <p align="center">
@@ -40,8 +42,8 @@ Zero runtime dependencies. Uses native `fetch()`. Node 18+.
 
 | Layer | What it does |
 |-------|-------------|
-| **Engine** | TypeScript library + CLI + REST server + AI inference. Query five registries with one interface. Published to npm as `@mcptoolshop/registry-stats`. |
-| **Dashboard** | Astro-powered web app with AI inference panel (health scores, forecasts, actionable advice), Pulse AI co-pilot (streaming voice, web search, fullscreen, GitHub data connectors), seven interactive charts with zoom/pan, live refresh, export reports (PDF / JSONL / Markdown), and tabbed Help guide. Rebuilt daily by CI; refreshable on demand. |
+| **Engine** | TypeScript library + CLI + REST server + AI inference. Query six registries — npm, PyPI, NuGet, the VS Code Marketplace, Docker Hub, and GitHub Releases — with one interface. A plain package name queries npm, PyPI, NuGet, the VS Code Marketplace, and Docker Hub. GitHub Releases is included when the name is owner/repo, or when the registries list names github. Published to npm as `@mcptoolshop/registry-stats`. |
+| **Dashboard** | Astro-powered web app with AI inference panel (health scores, forecasts, actionable advice), Pulse AI co-pilot (streaming voice, web search, fullscreen, GitHub data connectors), seven charts (scroll zoom and pan on the 30-day trend and the portfolio trend only), live refresh, export reports (PDF / JSONL / Markdown), and tabbed Help guide. Daily CI fetches the dashboard data. The site is rebuilt weekly, Mondays 07:00 UTC. |
 | **Desktop** | WinUI 3 + WebView2 native Windows app. Bundles the dashboard offline, fetches live stats on demand. |
 
 ## Dashboard
@@ -50,17 +52,17 @@ A self-updating stats dashboard lives at [`/dashboard/`](https://mcp-tool-shop-o
 
 - **Tabbed interface** — Home, Analytics, Leaderboard, and Help tabs
 - **Pulse AI co-pilot** — Ollama-powered conversational assistant with streaming voice synthesis (speaks as the LLM streams, 4 voices via [mcp-voice-soundboard](https://github.com/mcp-tool-shop-org/mcp-voice-soundboard)), web search (Wikipedia + optional SearXNG), auto-speak, fullscreen mode, GitHub org data connector, model selector, and conversation memory
-- **Executive snapshot** — health score (0–100), diversity index, weekly change, total downloads across all registries
-- **Seven interactive charts** — 30-day trend (aggregate / per-registry / top-5 toggles + click-to-drill-down + scroll zoom/pan), registry share (polar area), portfolio risk (histogram + Gini & P90), top-10 momentum, velocity tracker with sparklines, 30-day heatmap with spike detection (>2σ), and portfolio trend (stacked area, yearly)
+- **Executive snapshot** — health score (0–100), diversity index, and weekly change. The weekly and monthly download sums are npm and PyPI. VS Code, NuGet, Docker, and GitHub contribute their all-time total, not those two sums.
+- **Seven interactive charts** — 30-day trend (aggregate / per-registry / top-5 toggles + click-to-drill-down), registry share (polar area), portfolio risk (histogram + Gini & P90), top-10 momentum, velocity tracker with sparklines, 30-day heatmap with spike detection (>2σ), and portfolio trend (stacked area, yearly). Scroll zoom and pan are on the 30-day trend and the portfolio trend only.
 - **Smart growth engine** — handles small-denominator distortion with baseline threshold, percentage cap, and damped velocity formula
 - **AI Inference Panel** — portfolio momentum (-100 to +100), risk score, 7-day forecast with confidence intervals, automated recommendations, actionable advice with severity/urgency levels, and package health scoreboard (A–F grades)
 - **Actionable advice** — severity-tagged advice cards (critical/warning/info/success) with urgency levels, specific action steps, and affected package lists
 - **Package health scores** — 0–100 composite score (activity + consistency + growth + stability) with letter grades per package
 - **Yearly progress tracking** — persistent history layer accumulates monthly per-package and weekly portfolio aggregates; portfolio trend chart with per-registry stacking
 - **Pulse panel** — split view of Established Movers (≥ 50 downloads/wk) and Emerging & New packages, with inline 7-day sparklines, absolute + percentage deltas, baseline context, and a one-line executive summary
-- **Live refresh** — on-demand client-side fetch from npm and PyPI APIs with progress indicator; results cached in sessionStorage (5 min TTL) so tab switches are instant
+- **Live refresh** — the page re-fetches same-origin `data/stats.json` when that file is newer than the build. It does not call the npm or PyPI APIs from the browser. `sessionStorage` holds the optional GitHub PAT, not a stats cache.
 - **Export reports** — dropdown next to the Refresh button offering three formats: **Exec PDF** (via jsPDF), **LLM JSONL** (typed records for AI ingestion), and **Dev Markdown** (GFM tables)
-- **Leaderboard** — 132 packages ranked by weekly downloads with inline 30-day sparklines and smart trend badges
+- **Leaderboard** — 268 tracked ids in `packages.json` (168 npm, 43 PyPI, 6 VS Code, 27 NuGet, 24 GitHub), ranked by the Downloads column: week for npm and PyPI, all-time for VS Code, NuGet, Docker, and GitHub. The 30-day sparkline is the npm series. Smart trend badges avoid misleading percentages for low-volume packages.
 - **Setup page** — portfolio editor with validation, registry-sync companion section, and pipeline overview
 - **Leaderboard search** — instant text filter for finding packages by name or registry
 - **Keyboard navigation** — arrow keys to cycle between tabs
@@ -68,7 +70,7 @@ A self-updating stats dashboard lives at [`/dashboard/`](https://mcp-tool-shop-o
 - **Dark / light theme** — follows system preference
 - **Mobile responsive** — hamburger menu for small screens
 
-Data is refreshed daily by CI (06:00 UTC) and the full site is rebuilt weekly (Mondays 06:00 UTC). Live refresh pulls the latest numbers directly from registry APIs on demand. Configure tracked packages in `site/src/data/packages.json`.
+Data is refreshed daily by CI (06:00 UTC) and the full site is rebuilt weekly (Mondays 07:00 UTC). The dashboard re-fetches same-origin `data/stats.json`. Configure tracked packages in `site/src/data/packages.json`.
 
 ## AI Inference Engine
 
@@ -104,7 +106,8 @@ const progress = computeYearlyProgress('my-pkg', 'npm', monthlyHistory);
 
 // Full portfolio analysis (now includes health scores + actionable advice)
 const result = inferPortfolio(leaderboard, { gini: 0.6, npmPct: 85 });
-// → { packages, forecastTotal7, riskScore, portfolioMomentum, recommendations, healthScores, actionableAdvice }
+// → { packages, forecastTotal7, riskScore, diversityTrend, portfolioMomentum, recommendations, healthScores, actionableAdvice }
+// diversityTrend is 'improving' | 'stable' | 'declining'
 ```
 
 | Capability | Method | What it does |
@@ -124,7 +127,7 @@ const result = inferPortfolio(leaderboard, { gini: 0.6, npmPct: 85 });
 A native Windows app that wraps the dashboard in a local WebView2 shell:
 
 - **Offline-capable** — ships bundled HTML/CSS/JS; works without internet
-- **Live refresh** — fetches `stats.json` from GitHub Pages on demand
+- **Live refresh** — with no saved portfolio, downloads the GitHub Pages `stats.json`. With a saved portfolio, sends each name to the registry that holds it and does not upload the portfolio file.
 - **CSV export** — export leaderboard data with one click
 - **MSIX packaged** — built and signed in CI via `desktop-ci.yml`
 
@@ -158,6 +161,7 @@ registry-stats requests -r pypi
 registry-stats Newtonsoft.Json -r nuget
 registry-stats esbenp.prettier-vscode -r vscode
 registry-stats library/node -r docker
+registry-stats mcp-tool-shop-org/registry-stats -r github
 
 # Create a config file
 registry-stats --init
@@ -205,7 +209,7 @@ Create a `registry-stats.config.json` in your project root (or run `registry-sta
 }
 ```
 
-Run `registry-stats` with no arguments to fetch stats for all configured packages. The CLI walks up from cwd to find the nearest config file.
+Run `registry-stats` with no arguments to fetch stats for all configured packages. The CLI walks up from cwd to find the nearest config file. The `registries` array above is the default five. Add `"github"` to include GitHub Releases; those packages are `owner/repo` slugs. With no config file, a package query uses every built-in registry except GitHub Releases, unless the name is owner/repo. Naming github in the registries list still queries it, and a plain name is then an error from that registry.
 
 The config is also available programmatically:
 
@@ -229,7 +233,8 @@ const nuget = await stats('nuget', 'Newtonsoft.Json');
 const vscode = await stats('vscode', 'esbenp.prettier-vscode');
 const docker = await stats('docker', 'library/node');
 
-// All registries at once (uses Promise.allSettled — never throws)
+// All registries at once. Provider failures stay off the success list
+// and are listed on .errors. An invalid name throws RegistryError before any request.
 const all = await stats.all('express');
 
 // Bulk — multiple packages, concurrency-limited (default: 5)
@@ -273,6 +278,7 @@ await stats('npm', 'express', { cache });  // cache hit
 | `nuget` | `Newtonsoft.Json` | No | total |
 | `vscode` | `publisher.extension` | No | total (installs), rating, trends |
 | `docker` | `namespace/repo` | No | total (pulls), stars |
+| `github` | `owner/repo` | No | total (asset downloads), releases, assets, latest tag |
 
 ## Built-in Reliability
 
@@ -308,10 +314,12 @@ import { createHandler, serve } from '@mcptoolshop/registry-stats';
 // Option 1: Quick start
 serve({ port: 3000 });
 
-// Option 2: Bring your own server
+// Option 2: Bring your own server.
+// listen(port) with no host binds every interface. This sample stays on loopback.
+// createHandler defaults Access-Control-Allow-Origin to *. Pass corsOrigin to narrow it.
 import { createServer } from 'node:http';
 const handler = createHandler();
-createServer(handler).listen(3000);
+createServer(handler).listen(3000, '127.0.0.1');
 ```
 
 ## Custom Registries
@@ -360,14 +368,29 @@ npm run site:dev
 npm run site:build
 ```
 
+### Desktop app
+
+Windows, with the .NET 10 SDK. Run `npm run site:build` first so `site/dist` exists. The project copies that onto the output `wwwroot/registry-stats`.
+
+```bash
+dotnet workload install maui-windows
+npm run site:build
+dotnet build desktop/RegistryPulse.Desktop/RegistryPulse.Desktop.csproj
+# or
+dotnet publish desktop/RegistryPulse.Desktop/RegistryPulse.Desktop.csproj
+```
+
+The signed MSIX is a CI artifact from `desktop-ci.yml`. It is not a GitHub Release download and it is not the Store upload. Registry Pulse, the Windows desktop app, is listed at https://apps.microsoft.com/detail/9P9TR0055JG9. The package version in this repo is 3.4.0.0. Partner Center signs the file you upload.
+
 ## Security & Data Scope
 
 | Aspect | Detail |
 |--------|--------|
-| **Data touched** | Public download statistics from npm, PyPI, NuGet, VS Code Marketplace, Docker Hub, GitHub Releases. In-memory cache (optional) |
-| **Data NOT touched** | No telemetry. No analytics. No credential storage. No user data. No file writes |
-| **Permissions** | Read: public registry APIs via HTTPS. Write: stdout/stderr only |
-| **Network** | HTTPS outbound to public registry APIs. Optional localhost REST server |
+| **Data touched** | Public download statistics from npm, PyPI, NuGet, the VS Code Marketplace, Docker Hub, and GitHub Releases. Optional in-memory cache. `registry-stats --init` writes `registry-stats.config.json`. The desktop app writes `packages.json` and `stats.json` under `%LOCALAPPDATA%\RegistryPulse`. |
+| **Credentials** | `--init` does not write a token. The config file can hold a `dockerToken` or a `githubToken` if you add one, and that value stays in the file. The CLI sends `dockerToken` as a Bearer token to Docker Hub, and `githubToken` as a Bearer token only to `api.github.com`. The tool does not write either token itself. The dashboard can keep a GitHub PAT in `sessionStorage` and send it to `api.github.com`. |
+| **Data NOT touched** | No telemetry. No analytics. No user accounts. |
+| **Permissions** | Read: public registry APIs via HTTPS, plus those authenticated calls when a token is supplied. Write: stdout/stderr, `registry-stats.config.json` on `--init`, and desktop files under `%LOCALAPPDATA%\RegistryPulse`. Optional REST server on a user-specified port. |
+| **Network** | HTTPS outbound to `api.npmjs.org`, `registry.npmjs.org` (`--mine`), `pypistats.org`, `azuresearch-usnc.nuget.org`, `marketplace.visualstudio.com`, `hub.docker.com`, and `api.github.com` (GitHub Releases). Desktop refresh also downloads stats from `mcp-tool-shop-org.github.io`. Optional localhost REST server. |
 | **Telemetry** | None collected or sent |
 
 See [SECURITY.md](SECURITY.md) for vulnerability reporting.
@@ -377,11 +400,11 @@ See [SECURITY.md](SECURITY.md) for vulnerability reporting.
 | Category | Score |
 |----------|-------|
 | A. Security | 10 |
-| B. Error Handling | 10 |
+| B. Error Handling | 8 |
 | C. Operator Docs | 10 |
-| D. Shipping Hygiene | 10 |
+| D. Shipping Hygiene | 8 |
 | E. Identity (soft) | 10 |
-| **Overall** | **50/50** |
+| **Overall** | **46/50** |
 
 > Full audit: [SHIP_GATE.md](SHIP_GATE.md) · [SCORECARD.md](SCORECARD.md)
 

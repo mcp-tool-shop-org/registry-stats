@@ -25,7 +25,7 @@ const docker = await stats('docker', 'library/node');
 
 ### stats.all()
 
-Query all registries at once. Uses `Promise.allSettled` — never throws:
+Query all registries at once. A bad package name throws `RegistryError`. A registry that fails is recorded on `.errors` and does not reject the call. Pass `options.registries` to query a subset. An explicit array is the allowlist, including an empty array, and an empty array queries nothing. Omit the field to walk every built-in provider. GitHub Releases is included only when the package name is `owner/repo`. An explicit list that names `github` stays strict.
 
 ```typescript
 const all = await stats.all('express');
@@ -33,7 +33,7 @@ const all = await stats.all('express');
 
 ### stats.bulk()
 
-Fetch multiple packages from one registry, concurrency-limited:
+Fetch multiple packages from one registry, concurrency-limited. One thrown name keeps the other rows and is listed on `.errors`. The call rejects only when every name threw. A missing package stays `null` and is not an error. `JSON.stringify` drops `.errors`.
 
 ```typescript
 const bulk = await stats.bulk('npm', ['express', 'koa', 'fastify']);
@@ -69,7 +69,7 @@ const results = await stats.mine('mikefrilot', {
 // Returns PackageStats[] sorted by monthly downloads (descending)
 ```
 
-Uses the npm search API for discovery and the smart bulk API for stats (single HTTP call for unscoped packages, throttled sequential for scoped).
+Uses the npm search API for discovery and the smart bulk API for stats (single HTTP call for unscoped packages, throttled sequential for scoped). The bulk `.errors` channel rides on the returned array. `registry-stats --mine --json` prints that array, and the failures go to stderr.
 
 ## Calculations
 
@@ -130,21 +130,26 @@ const advice = generateActionableAdvice(packages, healthScores, { gini: 0.6, npm
 
 // Full portfolio analysis (the main entry point)
 const result = inferPortfolio(leaderboard, { gini: 0.6, npmPct: 85 });
-// → { packages, forecastTotal7, riskScore, portfolioMomentum, recommendations, healthScores, actionableAdvice }
+// → { packages, forecastTotal7, riskScore, diversityTrend, portfolioMomentum, recommendations, healthScores, actionableAdvice }
+// diversityTrend is 'improving' | 'stable' | 'declining'
 ```
 
 ## REST server
 
+`serve()` binds `127.0.0.1` unless `host` is set. `createHandler()` sends `Access-Control-Allow-Origin: *` unless `corsOrigin` is set. `createServer(handler).listen(port)` with no host binds every interface, so the sample below pins loopback.
+
+`serve()` and `createHandler()` take `rateLimitMax` (default 60), `rateLimitWindowSeconds` (default 60), `requestTimeoutMs` (default 30000), and `trustProxy` (default false). When `trustProxy` is false, the limiter uses the socket address. When it is true, the client is the rightmost trimmed `X-Forwarded-For` hop. When `requestTimeoutMs` elapses, the handler returns 504 Gateway timeout and aborts the upstream work. The CLI `serve` subcommand does not expose flags for these four.
+
 ```typescript
 import { createHandler, serve } from '@mcptoolshop/registry-stats';
 
-// Quick start
-serve({ port: 3000 });
+// Loopback only. Set host to '0.0.0.0' only when you mean to publish it.
+serve({ port: 3000, host: '127.0.0.1' });
 
-// Bring your own server
+// Bring your own server. listen(3000) with no host binds every interface.
 import { createServer } from 'node:http';
 const handler = createHandler();
-createServer(handler).listen(3000);
+createServer(handler).listen(3000, '127.0.0.1');
 ```
 
 ### Endpoints
@@ -152,9 +157,11 @@ createServer(handler).listen(3000);
 | Method | Path | Description |
 |--------|------|-------------|
 | `GET` | `/` | Health check (lists available endpoints) |
-| `GET` | `/stats/:package` | All registries for a package |
+| `GET` | `/stats/:package` | All registries. Failures go in `X-Registry-Errors`, not the JSON array. |
 | `GET` | `/stats/:registry/:package` | Single registry |
 | `GET` | `/compare/:package?registries=npm,pypi` | Cross-registry comparison |
 | `GET` | `/range/:registry/:package?start=...&end=...&format=json\|csv\|chart` | Time series data |
 
-All endpoints return JSON by default. The `/range` endpoint supports `format=csv` (returns CSV with `Content-Disposition` header) and `format=chart` (returns Chart.js-compatible JSON). CORS is enabled for all origins.
+All endpoints return JSON by default. The `/range` endpoint supports `format=csv` (returns CSV with `Content-Disposition` header) and `format=chart` (returns Chart.js-compatible JSON). `createHandler` defaults `Access-Control-Allow-Origin` to `*`. Pass `corsOrigin` to narrow it. `serve()` stays on `127.0.0.1` unless `host` is set.
+
+`GET /stats/:package` returns a JSON array. An empty array plus the `X-Registry-Errors` header is an outage. An empty array without that header means no registry returned the package. `GET /compare` returns an object, so a failure on that route stays in the JSON body.

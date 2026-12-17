@@ -49,6 +49,17 @@ export interface StatsOptions {
   cache?: StatsCache;
   /** Cache TTL in milliseconds (default: 300000 = 5 min) */
   cacheTtlMs?: number;
+  /**
+   * When set, stats.all queries only these registries, including an empty
+   * list (query nothing). Omitted means every registered provider.
+   */
+  registries?: string[];
+  /**
+   * Stops every request, retry sleep and throttle wait made on this call once
+   * aborted; they reject with a RegistryError. Results already cached are still
+   * returned.
+   */
+  signal?: AbortSignal;
 }
 
 export interface PackageConfig {
@@ -69,6 +80,11 @@ export interface Config {
   concurrency?: number;
   /** Docker Hub auth token */
   dockerToken?: string;
+  /**
+   * GitHub token. The CLI sends it as Authorization: Bearer on api.github.com.
+   * Raises the REST limit from 60/hour to 5000/hour. Not written by --init.
+   */
+  githubToken?: string;
 }
 
 export interface ComparisonResult {
@@ -83,13 +99,20 @@ export interface ChartData {
 }
 
 export class RegistryError extends Error {
+  registry: RegistryName | string;
+  statusCode: number;
+  retryAfter?: number;
+
   constructor(
-    public registry: RegistryName | string,
-    public statusCode: number,
+    registry: RegistryName | string,
+    statusCode: number,
     message: string,
-    public retryAfter?: number,
+    retryAfter?: number,
   ) {
     super(`[${registry}] ${message}`);
     this.name = 'RegistryError';
+    this.registry = registry;
+    this.statusCode = statusCode;
+    this.retryAfter = retryAfter;
   }
 }

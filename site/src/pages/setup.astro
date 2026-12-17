@@ -37,7 +37,7 @@ const notice = Astro.url.searchParams.get('notice');
         <h1 class="text-lg font-semibold tracking-tight text-heading">Portfolio Configuration</h1>
         <p class="mt-1 text-xs text-muted max-w-md">
           Select the registries and packages included in reporting.
-          All data remains local to this installation.
+          The portfolio file stays on this machine. Refresh reads public registry data and does not upload it.
         </p>
       </div>
 
@@ -50,11 +50,11 @@ const notice = Astro.url.searchParams.get('notice');
             <div class="text-[11px]">
               <span class="font-medium text-heading">Tracked Portfolio</span>
             </div>
-            <div id="editor-status" class="text-[10px] font-mono text-dim/40"></div>
+            <div id="editor-status" class="text-[10px] font-mono text-muted"></div>
           </div>
 
           <div class="p-3">
-            <p class="text-[10px] text-muted mb-2">Add packages by registry. One entry per line within each array.</p>
+            <p class="text-[10px] text-muted mb-2">Add packages by registry. One entry per line within each array. This file is the arrays npm, pypi, vscode, nuget, docker, and github, plus an optional npmMaintainer string. It is not registry-stats.config.json. A non-empty npmMaintainer is what the site fetch passes to stats.mine, which adds discovered names that are not already in the npm array. If discovery throws, the fetch warns and keeps the explicit npm list.</p>
             <textarea
               id="editor"
               class="w-full h-64 rounded border border-edge p-3 font-mono text-[13px] text-heading resize-y focus:outline-none focus:ring-1 focus:ring-setup-accent/30"
@@ -73,7 +73,7 @@ const notice = Astro.url.searchParams.get('notice');
           </div>
 
           <details class="border-t border-edge">
-            <summary class="cursor-pointer select-none px-3 py-2 text-[10px] font-medium text-dim/40 hover:text-dim uppercase tracking-widest">Supported Registries</summary>
+            <summary class="cursor-pointer select-none px-3 py-2 text-[10px] font-medium text-dim hover:text-heading uppercase tracking-widest">Supported Registries</summary>
             <div class="px-3 pb-2.5 grid gap-0.5 sm:grid-cols-2 lg:grid-cols-3">
               <div class="rounded border border-edge px-2.5 py-1 flex justify-between items-center text-[11px]">
                 <span class="font-medium text-heading">npm</span>
@@ -95,6 +95,10 @@ const notice = Astro.url.searchParams.get('notice');
                 <span class="font-medium text-heading">Docker Hub</span>
                 <span class="font-mono text-[10px] text-dim/60">user/image</span>
               </div>
+              <div class="rounded border border-edge px-2.5 py-1 flex justify-between items-center text-[11px]">
+                <span class="font-medium text-heading">GitHub</span>
+                <span class="font-mono text-[10px] text-dim/60">owner/repo</span>
+              </div>
             </div>
           </details>
         </section>
@@ -103,7 +107,7 @@ const notice = Astro.url.searchParams.get('notice');
         <aside>
           <section class="rounded border border-edge bg-surface-raised">
             <div class="px-3 py-2 border-b border-edge" style="background: color-mix(in srgb, var(--color-surface-strong) 40%, transparent);">
-              <h2 class="text-[10px] font-medium text-dim/50 uppercase tracking-widest">Portfolio Status</h2>
+              <h2 class="text-[10px] font-medium text-dim uppercase tracking-widest">Portfolio Status</h2>
             </div>
 
             <div class="p-3 space-y-2">
@@ -112,28 +116,29 @@ const notice = Astro.url.searchParams.get('notice');
                   <span class="inline-block h-2 w-2 rounded-full bg-surface-strong" id="status-config-dot"></span>
                   <span class="text-[11px] text-dim">Portfolio Defined</span>
                 </div>
-                <span class="text-[10px] font-mono text-dim/40" id="status-config-state">No</span>
+                <span class="text-[10px] font-mono text-muted" id="status-config-state">No</span>
               </div>
               <div class="flex items-center justify-between">
                 <div class="flex items-center gap-2">
                   <span class="inline-block h-2 w-2 rounded-full bg-surface-strong" id="status-snapshot-dot"></span>
                   <span class="text-[11px] text-dim">Latest Snapshot</span>
                 </div>
-                <span class="text-[10px] font-mono text-dim/40" id="status-snapshot-state">None</span>
+                <span class="text-[10px] font-mono text-muted" id="status-snapshot-state">None</span>
               </div>
               <div class="flex items-center justify-between">
                 <div class="flex items-center gap-2">
                   <span class="inline-block h-2 w-2 rounded-full bg-surface-strong" id="status-dashboard-dot"></span>
                   <span class="text-[11px] text-dim">Dashboard Availability</span>
                 </div>
-                <span class="text-[10px] font-mono text-dim/40" id="status-dashboard-state">Pending</span>
+                <span class="text-[10px] font-mono text-muted" id="status-dashboard-state">Pending</span>
               </div>
             </div>
 
             <div class="border-t border-edge p-3">
               <p class="text-[10px] text-muted mb-2.5" id="fetch-instructions">Retrieve current metrics from selected registries.</p>
               <button id="btn-fetch" class="w-full rounded border border-edge px-2.5 py-1.5 text-[11px] font-medium text-muted transition-colors" disabled>Refresh Portfolio Data</button>
-              <div id="fetch-status" class="mt-1.5 text-[10px] font-mono text-dim/40"></div>
+              <button id="btn-published" class="hidden mt-1.5 w-full rounded border border-edge px-2.5 py-1.5 text-[11px] font-medium text-muted hover:text-heading hover:bg-surface-strong transition-colors">Use published snapshot</button>
+              <div id="fetch-status" class="mt-1.5 text-[10px] font-mono text-muted"></div>
               <div id="fetch-output" class="mt-1.5 hidden rounded border border-edge p-2 font-mono text-[10px] text-dim/60 max-h-24 overflow-y-auto whitespace-pre-wrap" style="background: color-mix(in srgb, var(--color-surface) 92%, black 8%);"></div>
             </div>
 
@@ -145,52 +150,52 @@ const notice = Astro.url.searchParams.get('notice');
             </div>
           </section>
 
-          <div id="data-path" class="mt-3 text-[9px] text-dim/30 font-mono hidden"></div>
+          <div id="data-path" class="mt-3 text-[9px] text-dim font-mono hidden"></div>
         </aside>
       </div>
 
       {/* ── Advanced ── */}
       <details class="mt-6 rounded border border-edge bg-surface-raised" id="advanced">
-        <summary class="cursor-pointer select-none px-3 py-2 text-[10px] font-medium text-dim/40 hover:text-dim uppercase tracking-widest">Advanced</summary>
+        <summary class="cursor-pointer select-none px-3 py-2 text-[10px] font-medium text-dim hover:text-heading uppercase tracking-widest">Advanced</summary>
         <div class="px-3 pb-3 border-t border-edge pt-2.5">
           <div class="grid gap-3 sm:grid-cols-2 lg:grid-cols-4 text-[11px]">
             <div>
-              <div class="text-dim/30 uppercase tracking-widest text-[9px] mb-0.5">Engine</div>
+              <div class="text-dim uppercase tracking-widest text-[9px] mb-0.5">Engine</div>
               <div class="text-heading font-mono" id="adv-engine">registry-stats</div>
             </div>
             <div>
-              <div class="text-dim/30 uppercase tracking-widest text-[9px] mb-0.5">Schema</div>
+              <div class="text-dim uppercase tracking-widest text-[9px] mb-0.5">Schema</div>
               <div class="text-heading font-mono" id="adv-schema">1.0</div>
             </div>
             <div>
-              <div class="text-dim/30 uppercase tracking-widest text-[9px] mb-0.5">Last Snapshot</div>
+              <div class="text-dim uppercase tracking-widest text-[9px] mb-0.5">Last Snapshot</div>
               <div class="text-heading font-mono" id="adv-timestamp">None</div>
             </div>
             <div>
-              <div class="text-dim/30 uppercase tracking-widest text-[9px] mb-0.5">Coverage</div>
-              <div class="text-heading font-mono" id="adv-coverage">0 / 5</div>
+              <div class="text-dim uppercase tracking-widest text-[9px] mb-0.5">Coverage</div>
+              <div class="text-heading font-mono" id="adv-coverage">0 / 6</div>
             </div>
           </div>
           <div id="adv-paths" class="hidden mt-2.5 grid gap-3 sm:grid-cols-2 text-[11px]">
             <div>
-              <div class="text-dim/30 uppercase tracking-widest text-[9px] mb-0.5">Config Path</div>
+              <div class="text-dim uppercase tracking-widest text-[9px] mb-0.5">Config Path</div>
               <div class="text-heading font-mono truncate" id="adv-config-path"></div>
             </div>
             <div>
-              <div class="text-dim/30 uppercase tracking-widest text-[9px] mb-0.5">Data Path</div>
+              <div class="text-dim uppercase tracking-widest text-[9px] mb-0.5">Data Path</div>
               <div class="text-heading font-mono truncate" id="adv-data-path"></div>
             </div>
           </div>
           <!-- Branding -->
           <div class="mt-3 pt-2.5 border-t border-edge">
-            <div class="text-dim/30 uppercase tracking-widest text-[9px] mb-1.5">Branding</div>
+            <div class="text-dim uppercase tracking-widest text-[9px] mb-1.5">Branding</div>
             <div id="branding-info" class="grid gap-3 sm:grid-cols-2 text-[11px]">
               <div>
-                <span class="text-dim/40">Product:</span>
+                <span class="text-dim">Product:</span>
                 <span class="text-heading font-mono ml-1" id="adv-product-name">Registry Pulse</span>
               </div>
               <div>
-                <span class="text-dim/40">Organization:</span>
+                <span class="text-dim">Organization:</span>
                 <span class="text-heading font-mono ml-1" id="adv-company-name">MCP Tool Shop</span>
               </div>
             </div>
@@ -223,21 +228,21 @@ const notice = Astro.url.searchParams.get('notice');
 
           <div class="mt-3 grid gap-2 sm:grid-cols-3">
             <div class="rounded border border-edge px-2.5 py-2">
-              <div class="text-[9px] text-dim/40 uppercase tracking-widest mb-1">Install</div>
+              <div class="text-[9px] text-dim uppercase tracking-widest mb-1">Install</div>
               <code class="text-[11px] text-heading font-mono select-all">npm i -g @mcptoolshop/registry-sync</code>
             </div>
             <div class="rounded border border-edge px-2.5 py-2">
-              <div class="text-[9px] text-dim/40 uppercase tracking-widest mb-1">Audit</div>
+              <div class="text-[9px] text-dim uppercase tracking-widest mb-1">Audit</div>
               <code class="text-[11px] text-heading font-mono select-all">registry-sync audit --org my-org</code>
             </div>
             <div class="rounded border border-edge px-2.5 py-2">
-              <div class="text-[9px] text-dim/40 uppercase tracking-widest mb-1">Plan &amp; Apply</div>
+              <div class="text-[9px] text-dim uppercase tracking-widest mb-1">Plan &amp; Apply</div>
               <code class="text-[11px] text-heading font-mono select-all">registry-sync plan --org my-org</code>
             </div>
           </div>
 
           <details class="mt-3">
-            <summary class="cursor-pointer select-none text-[10px] font-medium text-dim/40 hover:text-dim uppercase tracking-widest">What it detects</summary>
+            <summary class="cursor-pointer select-none text-[10px] font-medium text-dim hover:text-heading uppercase tracking-widest">What it detects</summary>
             <div class="mt-2 grid gap-1.5 sm:grid-cols-2 text-[11px]">
               <div class="flex items-center gap-2 text-dim">
                 <span class="status-success">✓</span> <span><strong class="text-heading">Current</strong> — published version matches repo</span>
@@ -341,6 +346,7 @@ const notice = Astro.url.searchParams.get('notice');
   const fetchOutput = document.getElementById('fetch-output');
   const fetchStatus = document.getElementById('fetch-status');
   const btnFetch = document.getElementById('btn-fetch');
+  const btnPublished = document.getElementById('btn-published');
   const btnDashboard = document.getElementById('btn-dashboard');
   const stepDashboard = document.getElementById('step-dashboard');
 
@@ -359,8 +365,8 @@ const notice = Astro.url.searchParams.get('notice');
     dot.className = 'inline-block h-2 w-2 rounded-full';
     stateEl.className = 'text-[10px] font-mono';
     switch (state) {
-      case 'pending': dot.classList.add('bg-surface-strong'); stateEl.classList.add('text-dim/40'); break;
-      case 'active':  dot.classList.add('bg-blue-400'); stateEl.classList.add('text-blue-400'); break;
+      case 'pending': dot.classList.add('bg-surface-strong'); stateEl.classList.add('text-muted'); break;
+      case 'active':  dot.classList.add('bg-blue-400'); stateEl.classList.add('status-warning'); break;
       case 'complete':dot.classList.add('bg-emerald-400'); stateEl.classList.add('status-success'); break;
       case 'error':   dot.classList.add('bg-rose-400'); stateEl.classList.add('status-danger'); break;
     }
@@ -372,16 +378,18 @@ const notice = Astro.url.searchParams.get('notice');
     if (valid) {
       btnFetch.disabled = false;
       btnFetch.classList.remove('border-edge', 'text-muted');
-      btnFetch.classList.add('bg-setup-accent', 'text-white', 'border-transparent', 'hover:opacity-90');
+      btnFetch.classList.add('bg-action', 'text-action-text', 'border-transparent', 'hover:bg-action-hover');
     } else {
       btnFetch.disabled = true;
       btnFetch.classList.add('border-edge', 'text-muted');
-      btnFetch.classList.remove('bg-setup-accent', 'text-white', 'border-transparent', 'hover:opacity-90');
+      btnFetch.classList.remove('bg-action', 'text-action-text', 'border-transparent', 'hover:bg-action-hover');
     }
   }
 
   // ── Init ──
   async function init() {
+    if (isDesktop && btnPublished) btnPublished.classList.remove('hidden');
+
     if (!isDesktop) {
       document.getElementById('fetch-instructions').textContent =
         'In the desktop application this is automated. On the web, run npm run fetch-stats locally.';
@@ -389,6 +397,7 @@ const notice = Astro.url.searchParams.get('notice');
 
     if (isDesktop) {
       postBridge('getPackagesJson');
+      postBridge('getBranding');
     } else if (currentPackages) {
       editor.value = currentPackages;
     } else {
@@ -428,7 +437,7 @@ const notice = Astro.url.searchParams.get('notice');
       return false;
     }
 
-    const registries = ['npm', 'pypi', 'vscode', 'nuget', 'docker'];
+    const registries = ['npm', 'pypi', 'vscode', 'nuget', 'docker', 'github'];
     const hasArrays = registries.some(r => Array.isArray(parsed[r]) && parsed[r].length > 0);
     const hasMaintainer = typeof parsed.npmMaintainer === 'string' && parsed.npmMaintainer.trim().length > 0;
 
@@ -460,7 +469,7 @@ const notice = Astro.url.searchParams.get('notice');
     const totalPkgs = registries.reduce((n, r) => n + (Array.isArray(parsed[r]) ? parsed[r].length : 0), 0);
     const activeRegs = registries.filter(r => parsed[r]?.length).length;
 
-    advCoverage.textContent = activeRegs + ' / 5';
+    advCoverage.textContent = activeRegs + ' / ' + registries.length;
     editorStatus.textContent = totalPkgs + ' packages, ' + activeRegs + ' registries';
     setDot(cfgDot, cfgState, 'complete', 'Yes');
 
@@ -485,7 +494,7 @@ const notice = Astro.url.searchParams.get('notice');
   function unlockDashboard() {
     stepDashboard.classList.remove('opacity-35');
     btnDashboard.classList.remove('pointer-events-none', 'text-muted', 'border-edge');
-    btnDashboard.classList.add('bg-setup-accent', 'text-white', 'border-transparent', 'hover:opacity-90');
+    btnDashboard.classList.add('bg-action', 'text-action-text', 'border-transparent', 'hover:bg-action-hover');
     btnDashboard.removeAttribute('aria-disabled');
     setDot(snapDot, snapState, 'complete', 'Current');
     setDot(dashDot, dashState, 'complete', 'Ready');
@@ -494,7 +503,7 @@ const notice = Astro.url.searchParams.get('notice');
 
   // ── Actions ──
   async function resetToSample() {
-    const fallback = '{\n  "npm": [],\n  "pypi": [],\n  "vscode": [],\n  "nuget": [],\n  "docker": []\n}';
+    const fallback = '{\n  "npm": [],\n  "pypi": [],\n  "vscode": [],\n  "nuget": [],\n  "docker": [],\n  "github": []\n}';
     try {
       const res = await fetch(basePath + 'sample-packages.json');
       if (!res.ok) { editor.value = fallback; return; }
@@ -529,10 +538,11 @@ const notice = Astro.url.searchParams.get('notice');
   }
 
   function refreshData() {
+    const priorSnap = snapState.textContent;
     setDot(snapDot, snapState, 'active', 'Refreshing');
     btnFetch.disabled = true;
     btnFetch.textContent = 'Refreshing...';
-    btnFetch.classList.remove('bg-setup-accent', 'text-white', 'hover:opacity-90');
+    btnFetch.classList.remove('bg-action', 'text-action-text', 'border-transparent', 'hover:bg-action-hover');
     btnFetch.classList.add('border-edge', 'text-muted');
 
     if (isDesktop) {
@@ -548,7 +558,26 @@ const notice = Astro.url.searchParams.get('notice');
         '  npm run fetch-stats\n' +
         '  npm run build\n\n' +
         'The desktop application provides automated data refresh.';
+      btnFetch.textContent = 'Refresh Portfolio Data';
+      updateButtonEmphasis(true);
+      if (priorSnap === 'Current') setDot(snapDot, snapState, 'complete', 'Current');
+      else if (priorSnap === 'Failed') setDot(snapDot, snapState, 'error', 'Failed');
+      else setDot(snapDot, snapState, 'pending', priorSnap || 'None');
     }
+  }
+
+  function usePublishedSnapshot() {
+    if (!isDesktop) return;
+    if (btnPublished) btnPublished.disabled = true;
+    setDot(snapDot, snapState, 'active', 'Refreshing');
+    btnFetch.disabled = true;
+    btnFetch.textContent = 'Refreshing...';
+    btnFetch.classList.remove('bg-action', 'text-action-text', 'border-transparent', 'hover:bg-action-hover');
+    btnFetch.classList.add('border-edge', 'text-muted');
+    fetchOutput.classList.remove('hidden');
+    fetchOutput.textContent = '';
+    fetchStatus.textContent = 'Retrieving the published snapshot...';
+    postBridge('clearPackagesJson');
   }
 
   // ── Desktop bridge ──
@@ -568,16 +597,33 @@ const notice = Astro.url.searchParams.get('notice');
           break;
         case 'fetchComplete':
           btnFetch.textContent = 'Refresh Portfolio Data';
+          if (btnPublished) btnPublished.disabled = false;
           if (msg.ok) {
             fetchStatus.textContent = 'Data refreshed.';
             fetchOutput.textContent += '\nMetrics updated.';
             unlockDashboard();
+            btnFetch.disabled = false;
+            updateButtonEmphasis(true);
           } else {
             fetchStatus.textContent = 'Refresh failed.';
             fetchOutput.textContent += '\nError: ' + (msg.error || 'Unknown error.');
             setDot(snapDot, snapState, 'error', 'Failed');
             btnFetch.disabled = false;
             updateButtonEmphasis(true);
+          }
+          break;
+        case 'error':
+          if (btnPublished) btnPublished.disabled = false;
+          btnFetch.textContent = 'Refresh Portfolio Data';
+          btnFetch.disabled = false;
+          updateButtonEmphasis(true);
+          if (msg.forAction === 'savePackagesJson') {
+            showValidation('error', 'Save failed: ' + (msg.error || 'Unknown error.'));
+          } else {
+            fetchStatus.textContent = 'Refresh failed.';
+            fetchOutput.classList.remove('hidden');
+            fetchOutput.textContent += '\nError: ' + (msg.error || 'Unknown error.');
+            setDot(snapDot, snapState, 'error', 'Failed');
           }
           break;
         case 'status':
@@ -587,8 +633,9 @@ const notice = Astro.url.searchParams.get('notice');
             advTimestamp.textContent = new Date(msg.lastFetch).toLocaleString();
           }
           if (msg.dataPath) {
-            const cfgPath = msg.dataPath.replace(/\\data$/, '\\config') + '\\packages.json';
-            const dataPath = msg.dataPath + '\\stats.json';
+            const cfgPath = msg.packagesPath || (msg.dataPath.replace(/\\data$/, '\\config') + '\\packages.json');
+            const statsDir = msg.dataPath.endsWith('\\config') ? msg.dataPath.slice(0, -'\\config'.length) + '\\data' : msg.dataPath;
+            const dataPath = msg.statsPath || (statsDir + '\\stats.json');
 
             document.getElementById('adv-config-path').textContent = cfgPath;
             document.getElementById('adv-data-path').textContent = dataPath;
@@ -632,6 +679,7 @@ const notice = Astro.url.searchParams.get('notice');
   document.getElementById('btn-download').addEventListener('click', downloadFile);
   document.getElementById('btn-export-branding').addEventListener('click', exportBranding);
   btnFetch.addEventListener('click', refreshData);
+  if (btnPublished) btnPublished.addEventListener('click', usePublishedSnapshot);
 
   init();
 </script>

@@ -35,6 +35,7 @@ interface LeaderboardEntry {
   registry: string;
   week: number;
   month?: number;
+  total?: number;
   trendPct: number | null;
   range30?: number[];
   delta7?: number;
@@ -68,7 +69,7 @@ const fmt = new Intl.NumberFormat('en-US');
 const fmtCompact = new Intl.NumberFormat('en-US', { notation: 'compact', maximumFractionDigits: 1 });
 
 function registryLabel(key: string) {
-  return ({ npm: 'npm', pypi: 'PyPI', vscode: 'VS Code', nuget: 'NuGet', docker: 'Docker Hub' } as Record<string, string>)[key] ?? key;
+  return ({ npm: 'npm', pypi: 'PyPI', vscode: 'VS Code', nuget: 'NuGet', docker: 'Docker Hub', github: 'GitHub' } as Record<string, string>)[key] ?? key;
 }
 
 // Smart growth display — handles small-denominator distortion
@@ -127,10 +128,17 @@ const totals = data?.totals;
 const snapshotStale = !!data && (Date.now() - new Date(data.fetchedAt).getTime()) / 86_400_000 > 8;
 const registryTotals = data?.registryTotals ?? {};
 const leaderboard = data?.leaderboard ?? [];
+function displayDownloads(row: { registry?: string; week?: number; total?: number }) {
+  return ['vscode', 'nuget', 'docker', 'github'].includes(row.registry ?? '') ? Number(row.total ?? 0) : Number(row.week ?? 0);
+}
+const rankedLeaderboard = [...leaderboard].sort((a, b) =>
+  displayDownloads(b) - displayDownloads(a)
+  || Number(b.month ?? 0) - Number(a.month ?? 0)
+  || Number(b.total ?? 0) - Number(a.total ?? 0));
 const sparkline30 = data?.sparkline30 ?? [];
 const movers = data?.movers;
 
-const maxBar = Math.max(1, ...Object.entries(registryTotals).map(([k, r]: [string, RegistryTotal]) => ['vscode','nuget','docker'].includes(k) ? Number(r?.total ?? r?.week ?? 0) : Number(r?.week ?? 0)));
+const maxBar = Math.max(1, ...Object.entries(registryTotals).map(([k, r]: [string, RegistryTotal]) => ['vscode','nuget','docker','github'].includes(k) ? Number(r?.total ?? r?.week ?? 0) : Number(r?.week ?? 0)));
 const sparkMax = Math.max(1, ...sparkline30.map((n: number) => Number(n ?? 0)));
 
 const gainers = movers?.topGainers ?? [];
@@ -194,16 +202,10 @@ const npmDailyByPkg = (leaderboard as LeaderboardEntry[])
   .filter((r: LeaderboardEntry) => r.registry === 'npm' && r.range30?.length === 30);
 const perRegistryDaily: Record<string, number[]> = {};
 for (const reg of Object.keys(registryTotals)) {
-  if (reg === 'npm') {
-    // Aggregate all npm package range30 arrays
-    const agg = new Array(30).fill(0);
-    npmDailyByPkg.forEach((r: LeaderboardEntry) => r.range30!.forEach((v: number, i: number) => agg[i] += Number(v)));
-    perRegistryDaily.npm = agg;
-  } else {
-    // Estimate daily from weekly total (flat distribution — best available)
-    const weekVal = Number((registryTotals as Record<string, RegistryTotal>)[reg]?.week ?? 0);
-    perRegistryDaily[reg] = new Array(30).fill(Math.round(weekVal / 7));
-  }
+  if (reg !== 'npm') continue;
+  const agg = new Array(30).fill(0);
+  npmDailyByPkg.forEach((r: LeaderboardEntry) => r.range30!.forEach((v: number, i: number) => agg[i] += Number(v)));
+  perRegistryDaily.npm = agg;
 }
 
 // Top 5 per-package daily overlay
@@ -282,8 +284,8 @@ const attentionPkgs = (leaderboard as LeaderboardEntry[])
 
 // Auto-generated insights
 const insights: { icon: string; text: string; type: string }[] = [];
-if (weekDeltaPct > 0) insights.push({ icon: '\uD83D\uDCC8', text: `Portfolio grew ${Math.round(weekDeltaPct * 10) / 10}% week-over-week (${fmtCompact.format(npmLast7)} downloads)`, type: 'positive' });
-if (weekDeltaPct < -5) insights.push({ icon: '\u26A0\uFE0F', text: `Portfolio declined ${Math.abs(Math.round(weekDeltaPct * 10) / 10)}% week-over-week`, type: 'warning' });
+if (weekDeltaPct > 0) insights.push({ icon: '\uD83D\uDCC8', text: `npm grew ${Math.round(weekDeltaPct * 10) / 10}% week-over-week (${fmtCompact.format(npmLast7)} downloads)`, type: 'positive' });
+if (weekDeltaPct < -5) insights.push({ icon: '\u26A0\uFE0F', text: `npm declined ${Math.abs(Math.round(weekDeltaPct * 10) / 10)}% week-over-week`, type: 'warning' });
 if (top3Pct > 60) insights.push({ icon: '\uD83E\uDDF1', text: `${top3Pct}% of downloads come from top 3 packages — high concentration risk`, type: 'warning' });
 if (gini > 0.7) insights.push({ icon: '\u26A0\uFE0F', text: `Gini coefficient ${gini.toFixed(2)} — portfolio heavily skewed toward few packages`, type: 'warning' });
 if (anomalies.length > 0) {
@@ -384,7 +386,7 @@ const chatContext = !missing && data ? JSON.stringify({
 
 <AppShell
   title="Dashboard — Registry Pulse"
-  description="Live download statistics across npm, PyPI, NuGet, VS Code Marketplace, and Docker Hub"
+  description="Live download statistics across npm, PyPI, NuGet, VS Code Marketplace, Docker Hub, and GitHub Releases"
 >
   <AppNav active="dashboard" hasSnapshot={!missing} />
 
@@ -451,7 +453,7 @@ const chatContext = !missing && data ? JSON.stringify({
               <h2 class="text-lg font-semibold text-heading flex items-center gap-2">
                 <span class="text-xl">{"\uD83E\uDD99"}</span> Pulse
               </h2>
-              <p class="mt-0.5 text-xs text-dim">Your registry co-pilot &bull; Powered by Ollama &bull; Cloud models by default</p>
+              <p class="mt-0.5 text-xs text-dim">Your registry co-pilot &bull; Powered by Ollama &bull; Local model on this machine</p>
             </div>
             <div class="flex items-center gap-3">
               <div id="ollama-status" aria-live="polite" class="flex items-center gap-1.5 text-xs">
@@ -586,18 +588,18 @@ const chatContext = !missing && data ? JSON.stringify({
       {/* ── Summary cards ── */}
       <section id="summary" class="mb-8">
         <h2 class="text-xl font-semibold text-heading">Summary</h2>
-        <p class="mt-1 text-sm text-dim">Grand totals across all registries.</p>
+        <p class="mt-1 text-sm text-dim">Weekly and monthly downloads are npm and PyPI. VS Code, NuGet, Docker, and GitHub contribute their all-time total in the breakdown, not these two sums.</p>
         <div class="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
           <div class="rounded-2xl border border-edge bg-surface-raised p-5">
             <div class="text-sm text-dim">Total packages</div>
             <div id="stat-packages" class="mt-2 text-3xl font-semibold text-heading">{totals ? fmt.format(totals.packages) : '\u2014'}</div>
           </div>
           <div class="rounded-2xl border border-edge bg-surface-raised p-5">
-            <div class="text-sm text-dim">Weekly downloads</div>
+            <div class="text-sm text-dim">Weekly downloads (npm + PyPI)</div>
             <div id="stat-weekly" class="mt-2 text-3xl font-semibold text-heading">{totals ? fmtCompact.format(totals.week) : '\u2014'}</div>
           </div>
           <div class="rounded-2xl border border-edge bg-surface-raised p-5">
-            <div class="text-sm text-dim">Monthly downloads</div>
+            <div class="text-sm text-dim">Monthly downloads (npm + PyPI)</div>
             <div id="stat-monthly" class="mt-2 text-3xl font-semibold text-heading">{totals ? fmtCompact.format(totals.month) : '\u2014'}</div>
           </div>
           <div class="rounded-2xl border border-edge bg-surface-raised p-5">
@@ -822,11 +824,11 @@ const chatContext = !missing && data ? JSON.stringify({
       {/* ── Registry breakdown + sparkline ── */}
       <section id="breakdown" class="mb-8">
         <h2 class="text-xl font-semibold text-heading">Breakdown</h2>
-        <p class="mt-1 text-sm text-dim">Per-registry weekly downloads and 30-day activity.</p>
+        <p class="mt-1 text-sm text-dim">npm and PyPI bars are this week. VS Code, NuGet, Docker, and GitHub bars are all-time totals, so the lengths are not one weekly scale. The sparkline is npm.</p>
         <div class="mt-4 grid gap-6 lg:grid-cols-3">
           <div class="lg:col-span-2 rounded-2xl border border-edge bg-surface-raised p-6">
             <div class="flex items-center justify-between gap-3 flex-wrap">
-              <h3 class="text-lg font-semibold text-heading">Per-registry (weekly)</h3>
+              <h3 class="text-lg font-semibold text-heading">Per-registry (week or all-time)</h3>
               <div id="breakdown-max" class="text-sm text-dim">
                 Max: <span class="font-medium text-muted">{fmtCompact.format(maxBar)}</span>
               </div>
@@ -844,10 +846,13 @@ const chatContext = !missing && data ? JSON.stringify({
                       {key === 'docker' && (
                         <span class="ml-1.5 text-xs text-dim font-normal">(all-time pulls)</span>
                       )}
+                      {key === 'github' && (
+                        <span class="ml-1.5 text-xs text-dim font-normal">(all-time)</span>
+                      )}
                     </div>
                     <div class="text-dim">
                       <span class="text-muted font-medium">{fmtCompact.format(
-                        ['vscode','nuget','docker'].includes(key) ? (r.total ?? r.week) : r.week
+                        ['vscode','nuget','docker','github'].includes(key) ? (r.total ?? r.week) : r.week
                       )}</span>
                       <span class="mx-2 text-edge">&bull;</span>
                       {fmt.format(r.packages)} pkg
@@ -857,7 +862,7 @@ const chatContext = !missing && data ? JSON.stringify({
                     <div
                       class="h-2 rounded-full bg-accent"
                       style={`width:${Math.round((Number(
-                        ['vscode','nuget','docker'].includes(key) ? (r.total ?? r.week) : r.week
+                        ['vscode','nuget','docker','github'].includes(key) ? (r.total ?? r.week) : r.week
                       ) / maxBar) * 100)}%`}
                     />
                   </div>
@@ -1077,7 +1082,7 @@ const chatContext = !missing && data ? JSON.stringify({
                           </div>
                           <p class="mt-0.5 text-xs text-muted leading-relaxed">{adv.detail}</p>
                           <div class="mt-1.5 flex items-center gap-1.5">
-                            <span class="text-[10px] font-semibold text-violet-400">Action:</span>
+                            <span class="text-[10px] font-semibold tone-action">Action:</span>
                             <span class="text-[10px] text-muted">{adv.action}</span>
                           </div>
                           {adv.packages && adv.packages.length > 0 && (
@@ -1104,9 +1109,9 @@ const chatContext = !missing && data ? JSON.stringify({
                 {healthScores.slice(0, 12).map((h: any) => {
                   const gradeColor = {
                     A: 'status-success bg-emerald-500/10 border-emerald-500/30',
-                    B: 'text-blue-400 bg-blue-500/10 border-blue-500/30',
+                    B: 'tone-b bg-blue-500/10 border-blue-500/30',
                     C: 'status-warning bg-amber-500/10 border-amber-500/30',
-                    D: 'text-orange-400 bg-orange-500/10 border-orange-500/30',
+                    D: 'tone-d bg-orange-500/10 border-orange-500/30',
                     F: 'status-danger bg-rose-500/10 border-rose-500/30',
                   };
                   const barColor = {
@@ -1169,7 +1174,7 @@ const chatContext = !missing && data ? JSON.stringify({
           <div class="text-[10px] text-dim uppercase tracking-wide">Weekly Downloads</div>
           <div class="mt-1 text-2xl font-bold tabular-nums text-heading">{totals ? fmtCompact.format(totals.week) : '\u2014'}</div>
           <div class={`mt-0.5 text-xs tabular-nums ${weekDeltaPct >= 0 ? 'status-success' : 'status-danger'}`}>
-            {weekDeltaPct >= 0 ? '\u25B2' : '\u25BC'} {Math.abs(Math.round(weekDeltaPct * 10) / 10)}% vs prev week
+            npm {weekDeltaPct >= 0 ? '\u25B2' : '\u25BC'} {Math.abs(Math.round(weekDeltaPct * 10) / 10)}% vs prior 7 days
           </div>
         </div>
         <div class="rounded-xl border border-edge bg-surface-raised p-4">
@@ -1235,7 +1240,7 @@ const chatContext = !missing && data ? JSON.stringify({
             <div class="flex items-center justify-between gap-3 flex-wrap mb-1">
               <div>
                 <h3 class="text-lg font-semibold text-heading">30-Day Download Trend</h3>
-                <p class="mt-0.5 text-sm text-dim">Registry split • anomaly flags • 7d moving average</p>
+                <p class="mt-0.5 text-sm text-dim">Aggregate is the npm daily total. Per registry plots that npm series. VS Code, NuGet, Docker, and GitHub are all-time and are not on this chart.</p>
               </div>
               <div class="flex items-center gap-2" id="trend-toggles">
                 <button class="trend-toggle active" data-mode="aggregate">Aggregate</button>
@@ -1255,10 +1260,10 @@ const chatContext = !missing && data ? JSON.stringify({
             {/* ── 2. Registry Share (upgraded → stacked bar + metrics) ── */}
             <div class="rounded-2xl border border-edge bg-surface-raised p-6">
               <h3 class="text-lg font-semibold text-heading">Registry Share</h3>
-              <p class="mt-0.5 text-sm text-dim">Weekly distribution with absolute + delta.</p>
+              <p class="mt-0.5 text-sm text-dim">Weekly downloads, npm and PyPI.</p>
               <div id="registry-share-stats" class="mt-3 space-y-2"></div>
               <div class="mt-4" style="position:relative;height:220px;">
-                <canvas id="chart-share" role="img" aria-label="Registry share stacked bar chart showing weekly download distribution across registries"></canvas>
+                <canvas id="chart-share" role="img" aria-label="Weekly download share for npm and PyPI"></canvas>
               </div>
             </div>
 
@@ -1316,7 +1321,7 @@ const chatContext = !missing && data ? JSON.stringify({
       {/* ── Leaderboard ── */}
       <section id="leaderboard" class="mb-8">
         <h2 class="text-xl font-semibold text-heading">Leaderboard</h2>
-        <p class="mt-1 text-sm text-dim">Sorted by downloads. npm/PyPI = weekly; VS Code/NuGet/Docker = all-time total. Trend = last 7 vs prior 7 (npm only).</p>
+        <p class="mt-1 text-sm text-dim">Sorted by the Downloads column. npm and PyPI are the week. VS Code, NuGet, Docker, and GitHub are all-time. Month is npm and PyPI. Trend is last 7 vs prior 7, npm only.</p>
         <div class="mt-4 rounded-2xl border border-edge overflow-hidden">
           <div class="p-4 flex items-center justify-between gap-4 flex-wrap bg-surface-raised">
             <div class="flex items-center gap-3 flex-wrap">
@@ -1332,7 +1337,7 @@ const chatContext = !missing && data ? JSON.stringify({
               />
             </div>
             <div class="text-xs text-dim">
-              npm/PyPI = last 7d &bull; VS Code/NuGet/Docker = all-time
+              npm/PyPI = last 7d &bull; VS Code/NuGet/Docker/GitHub = all-time
             </div>
           </div>
 
@@ -1350,7 +1355,7 @@ const chatContext = !missing && data ? JSON.stringify({
                 </tr>
               </thead>
               <tbody id="leaderboard-body">
-                {leaderboard.map((row: any, i: number) => {
+                {rankedLeaderboard.map((row: any, i: number) => {
                   const prevW = row.range30?.length === 30 ? row.range30.slice(-14, -7).reduce((a: number, b: number) => a + Number(b), 0) : null;
                   const currW = row.range30?.length === 30 ? row.range30.slice(-7).reduce((a: number, b: number) => a + Number(b), 0) : row.week;
                   const t = trendBadge(row.trendPct, prevW, currW);
@@ -1361,7 +1366,7 @@ const chatContext = !missing && data ? JSON.stringify({
                       <td class="px-5 py-3 text-dim tabular-nums">{i + 1}</td>
                       <td class="px-5 py-3 font-medium text-heading">{row.name}</td>
                       <td class="px-5 py-3 text-dim">{registryLabel(row.registry)}</td>
-                      <td class="px-5 py-3 text-right tabular-nums text-body">{fmt.format(['vscode','nuget','docker'].includes(row.registry) ? (row.total ?? row.week) : row.week)}</td>
+                      <td class="px-5 py-3 text-right tabular-nums text-body">{fmt.format(['vscode','nuget','docker','github'].includes(row.registry) ? (row.total ?? row.week) : row.week)}</td>
                       <td class="px-5 py-3 text-right tabular-nums text-body">{fmt.format(row.month)}</td>
                       <td class="px-3 py-3">
                         {hasSparkline ? (
@@ -1408,8 +1413,8 @@ const chatContext = !missing && data ? JSON.stringify({
           <div class="rounded-2xl border border-edge bg-surface-raised p-6 mb-6">
             <h3 class="text-lg font-semibold text-heading mb-3">Quick start</h3>
             <ol class="list-decimal list-inside space-y-2 text-sm text-body leading-relaxed">
-              <li><strong class="text-heading">Set up your portfolio</strong> &mdash; go to the <a href={`${base}/setup/`} class="text-accent underline underline-offset-2 hover:brightness-125">Setup</a> page, paste your package names (one per line), and save.</li>
-              <li><strong class="text-heading">Wait for data</strong> &mdash; registry-stats fetches download counts from npm, PyPI, VS Code Marketplace, NuGet, and Docker Hub. The first snapshot takes about a minute.</li>
+              <li><strong class="text-heading">Set up your portfolio</strong> &mdash; on the <a href={`${base}/setup/`} class="text-accent underline underline-offset-2 hover:brightness-125">Setup</a> page, edit the JSON arrays in <code class="text-xs bg-surface-strong px-1 py-0.5 rounded">packages.json</code>: <code class="text-xs bg-surface-strong px-1 py-0.5 rounded">npm</code>, <code class="text-xs bg-surface-strong px-1 py-0.5 rounded">pypi</code>, <code class="text-xs bg-surface-strong px-1 py-0.5 rounded">vscode</code>, <code class="text-xs bg-surface-strong px-1 py-0.5 rounded">nuget</code>, <code class="text-xs bg-surface-strong px-1 py-0.5 rounded">docker</code>, and <code class="text-xs bg-surface-strong px-1 py-0.5 rounded">github</code>, plus an optional <code class="text-xs bg-surface-strong px-1 py-0.5 rounded">npmMaintainer</code> string. This file is not <code class="text-xs bg-surface-strong px-1 py-0.5 rounded">registry-stats.config.json</code>. Put one package name on each line inside the array for that registry, then save. A non-empty <code class="text-xs bg-surface-strong px-1 py-0.5 rounded">npmMaintainer</code> calls <code class="text-xs bg-surface-strong px-1 py-0.5 rounded">stats.mine</code> and adds discovered names that are not already in the npm array. If discovery throws, the site fetch warns and keeps the explicit npm list.</li>
+              <li><strong class="text-heading">Wait for data</strong> &mdash; registry-stats fetches download counts from npm, PyPI, VS Code Marketplace, NuGet, Docker Hub, and GitHub Releases. The first snapshot takes about a minute.</li>
               <li><strong class="text-heading">Explore the tabs</strong> &mdash; <em>Home</em> has the AI chat assistant, <em>Analytics</em> shows charts and insights, and <em>Leaderboard</em> ranks every package.</li>
             </ol>
           </div>
@@ -1420,15 +1425,15 @@ const chatContext = !missing && data ? JSON.stringify({
             <div class="space-y-4 text-sm text-body">
               <div>
                 <h4 class="font-semibold text-heading flex items-center gap-2"><span>{"\uD83C\uDFE0"}</span> Home</h4>
-                <p class="mt-1 leading-relaxed">The landing view with the executive snapshot (total downloads, weekly change, health score, diversity) and the <strong>Registry Assistant</strong> &mdash; an AI chat (Ollama, defaulting to cloud models so a small rig still gets big-model answers) that can answer questions about your data.</p>
+                <p class="mt-1 leading-relaxed">The landing view with the executive snapshot (health score, npm weekly change, diversity, coverage) and the summary cards. Weekly and monthly downloads on those cards are npm and PyPI. The <strong>Registry Assistant</strong> is a chat with Ollama on this machine. It starts on a local model.</p>
               </div>
               <div>
                 <h4 class="font-semibold text-heading flex items-center gap-2"><span>{"\uD83D\uDCCA"}</span> Analytics</h4>
-                <p class="mt-1 leading-relaxed">Six interactive charts: <strong>30-Day Trend</strong> (toggle between aggregate, per-registry, and top-5 views), <strong>Registry Share</strong> (polar area), <strong>Portfolio Risk</strong> (distribution histogram with Gini &amp; P90), <strong>Top 10 Momentum</strong> (bar chart colour-coded by velocity), <strong>Velocity Tracker</strong> (sparkline list sorted by growth rate), and <strong>30-Day Heatmap</strong> (per-package daily grid with spike detection).</p>
+                <p class="mt-1 leading-relaxed">Seven interactive charts: <strong>30-Day Trend</strong> (toggle between aggregate, per-registry, and top-5 views), <strong>Registry Share</strong> (polar area), <strong>Portfolio Risk</strong> (distribution histogram with Gini &amp; P90), <strong>Top 10 Momentum</strong> (bar chart colour-coded by velocity), <strong>Velocity Tracker</strong> (sparkline list sorted by growth rate), <strong>30-Day Heatmap</strong> (per-package daily grid with spike detection), and <strong>Portfolio Trend</strong> (stacked area of the weeks tracked).</p>
               </div>
               <div>
                 <h4 class="font-semibold text-heading flex items-center gap-2"><span>{"\uD83C\uDFC6"}</span> Leaderboard</h4>
-                <p class="mt-1 leading-relaxed">Every package ranked by weekly downloads with inline 30-day sparklines and a smart trend badge that avoids misleading percentages for low-volume packages.</p>
+                <p class="mt-1 leading-relaxed">Sorted by the Downloads column. npm and PyPI are the week. VS Code, NuGet, Docker, and GitHub are all-time. Month is npm and PyPI. The 30-day sparkline is the npm series; other rows show an em dash. Trend is last 7 versus the prior 7, npm only, and the badge avoids misleading percentages for low-volume packages.</p>
               </div>
             </div>
           </div>
@@ -1455,7 +1460,7 @@ const chatContext = !missing && data ? JSON.stringify({
               </div>
               <div>
                 <dt class="font-semibold text-heading">Confidence badges</dt>
-                <dd class="mt-0.5 leading-relaxed">{"\u2705"} <strong>ok</strong> = fresh data, {"\u26A0\uFE0F"} <strong>partial</strong> = some endpoints failed, {"\u26D4"} <strong>error</strong> = provider unreachable. Shown on the home executive snapshot and the setup page.</dd>
+                <dd class="mt-0.5 leading-relaxed">The marks are on the Data Health rows. {"\u2705"} <strong>ok</strong> means every package in that registry came back from this fetch. {"\u26A0\uFE0F"} <strong>partial</strong> means some failed or were filled from the previous snapshot. {"\u26D4"} means nothing came back, or the portfolio lists no packages for that registry.</dd>
               </div>
             </dl>
           </div>
@@ -1467,7 +1472,7 @@ const chatContext = !missing && data ? JSON.stringify({
               AI Inference Engine
             </h3>
             <div class="text-sm text-body space-y-2 leading-relaxed">
-              <p>The Analytics tab includes a built-in inference engine that runs at build time &mdash; no ML runtime, no external APIs, pure math. It powers four capabilities:</p>
+              <p>The Analytics tab includes a built-in inference engine that runs at build time &mdash; no ML runtime, no external APIs, pure math. It powers these capabilities:</p>
             </div>
             <dl class="mt-3 space-y-3 text-sm text-body">
               <div>
@@ -1484,7 +1489,15 @@ const chatContext = !missing && data ? JSON.stringify({
               </div>
               <div>
                 <dt class="font-semibold text-heading">Automated Recommendations</dt>
-                <dd class="mt-0.5 leading-relaxed">The engine generates prioritised recommendations across four types: <span class="status-success font-medium">growth</span> (high-momentum packages), <span class="status-danger font-medium">risk</span> (concentration, npm-dependence), <span class="text-blue-400 font-medium">opportunity</span> (under-diversified registries), and <span class="status-warning font-medium">attention</span> (declining packages needing review).</dd>
+                <dd class="mt-0.5 leading-relaxed">The engine generates prioritised recommendations across four types: <span class="status-success font-medium">growth</span> (high-momentum packages), <span class="status-danger font-medium">risk</span> (concentration, npm-dependence), <span class="tone-b font-medium">opportunity</span> (under-diversified registries), and <span class="status-warning font-medium">attention</span> (declining packages needing review).</dd>
+              </div>
+              <div>
+                <dt class="font-semibold text-heading">Package health grades</dt>
+                <dd class="mt-0.5 leading-relaxed">A 0&ndash;100 score from activity, consistency, growth, and stability, with an A&ndash;F letter grade per package.</dd>
+              </div>
+              <div>
+                <dt class="font-semibold text-heading">Actionable advice</dt>
+                <dd class="mt-0.5 leading-relaxed">Severity-tagged cards (critical, warning, info, success) with an urgency level and a specific next step for the packages named on the card.</dd>
               </div>
             </dl>
           </div>
@@ -1499,8 +1512,7 @@ const chatContext = !missing && data ? JSON.stringify({
                 <li>&ldquo;Summarise the npm vs PyPI split.&rdquo;</li>
                 <li>&ldquo;Why did site-theme spike on day 27?&rdquo;</li>
               </ul>
-              <p class="mt-2"><strong>Cloud models by default.</strong> The model picker defaults to a cloud model (e.g. <code class="text-xs bg-surface-strong px-1 py-0.5 rounded">gpt-oss:120b-cloud</code>) that runs on Ollama&rsquo;s servers — so a small rig still gets big-model answers. Run <code class="text-xs bg-surface-strong px-1 py-0.5 rounded">ollama signin</code> once (free) to enable them; the browser can only reach the local daemon, which proxies cloud models for you. Full list: <a href="https://ollama.com/search?c=cloud" class="text-accent underline underline-offset-2 hover:brightness-125" target="_blank" rel="noopener">ollama.com/search?c=cloud</a>.</p>
-              <p class="mt-2"><strong>Prefer fully local?</strong> Pick a model from the &ldquo;Local&rdquo; group (e.g. after <code class="text-xs bg-surface-strong px-1 py-0.5 rounded">ollama pull llama3.2</code>) — it runs entirely on your machine, no sign-in. If Ollama is offline the chat shows a friendly fallback &mdash; everything else works normally.</p>
+              <p class="mt-2"><strong>Local model.</strong> The picker starts on a model installed on this machine. If Ollama is offline the chat shows a fallback, and the rest of the dashboard still works.</p>
             </div>
           </div>
 
@@ -1519,7 +1531,7 @@ const chatContext = !missing && data ? JSON.stringify({
                 <span class="text-lg shrink-0">{"\uD83D\uDDA5\uFE0F"}</span>
                 <div>
                   <span class="font-semibold text-heading">Desktop app (MAUI WebView2)</span>
-                  <p class="mt-0.5 leading-relaxed">When served inside the .NET MAUI host the dashboard auto-refreshes from a local cache. The <code class="text-xs bg-surface-strong px-1 py-0.5 rounded">window.__registryStatsBridge</code> API lets the native layer push fresh snapshots.</p>
+                  <p class="mt-0.5 leading-relaxed">When the .NET MAUI host refreshes, it writes the local cache and reloads the dashboard.</p>
                 </div>
               </div>
             </div>
@@ -1531,7 +1543,7 @@ const chatContext = !missing && data ? JSON.stringify({
             <div class="text-sm text-body leading-relaxed">
               <p class="mb-3">The pipeline runs each time you build the site (or on a schedule in CI):</p>
               <div class="flex flex-wrap items-center gap-2 text-xs font-mono">
-                <span class="rounded-md bg-surface-strong px-2 py-1 border border-edge">portfolio.txt</span>
+                <span class="rounded-md bg-surface-strong px-2 py-1 border border-edge">packages.json</span>
                 <span class="text-dim">&rarr;</span>
                 <span class="rounded-md bg-surface-strong px-2 py-1 border border-edge">fetch providers</span>
                 <span class="text-dim">&rarr;</span>
@@ -1543,7 +1555,7 @@ const chatContext = !missing && data ? JSON.stringify({
                 <span class="text-dim">&rarr;</span>
                 <span class="rounded-md bg-surface-strong px-2 py-1 border border-edge">static HTML</span>
               </div>
-              <p class="mt-3">The engine queries five registries in parallel: <strong>npm</strong> (weekly + 30-day range), <strong>PyPI</strong> (weekly), <strong>VS Code Marketplace</strong> (installs), <strong>NuGet</strong> (total), and <strong>Docker Hub</strong> (pulls). Each provider has retries with exponential back-off.</p>
+              <p class="mt-3">The site fetch walks the six registries one after another: <strong>npm</strong> (weekly + 30-day range), <strong>PyPI</strong> (weekly), <strong>VS Code Marketplace</strong> (installs), <strong>NuGet</strong> (total), <strong>Docker Hub</strong> (pulls), and <strong>GitHub Releases</strong> (owner/repo, cumulative asset downloads). Each provider has retries with exponential back-off. The tracked list is <code class="text-xs bg-surface-strong px-1 py-0.5 rounded">site/src/data/packages.json</code>.</p>
             </div>
           </div>
 
@@ -1607,6 +1619,14 @@ const chatContext = !missing && data ? JSON.stringify({
     background: var(--color-accent);
     opacity: 0.7;
   }
+
+  /* Bright on the dark card, dark on the light card. The 400 utilities fail on white. */
+  .tone-b { color: #60a5fa; }
+  .tone-d { color: #fb923c; }
+  .tone-action { color: #a78bfa; }
+  :global([data-theme="light"]) .tone-b { color: #1e40af; }
+  :global([data-theme="light"]) .tone-d { color: #9a3412; }
+  :global([data-theme="light"]) .tone-action { color: #5b21b6; }
 
   /* Tabs */
   .tab-btn {
@@ -1817,16 +1837,18 @@ const chatContext = !missing && data ? JSON.stringify({
   }
 </style>
 
-<!-- CDN scripts pinned to exact versions with SRI hashes (F-003). Regenerate hashes if bumping versions. -->
-<script is:inline src="https://cdn.jsdelivr.net/npm/chart.js@4.5.1/dist/chart.umd.min.js" integrity="sha384-jb8JQMbMoBUzgWatfe6COACi2ljcDdZQ2OxczGA3bGNeWe+6DChMTBJemed7ZnvJ" crossorigin="anonymous"></script>
-<script is:inline src="https://cdn.jsdelivr.net/npm/chartjs-plugin-zoom@2.2.0/dist/chartjs-plugin-zoom.min.js" integrity="sha384-dwwI6ICEN/0ZQlS5owhUa/6ZzvwUPmjH45bFVCAcjgjTulbHJvlE+TGU3g1k0N3R" crossorigin="anonymous"></script>
-<script is:inline src="https://cdn.jsdelivr.net/npm/hammerjs@2.0.8/hammer.min.js" integrity="sha384-Cs3dgUx6+jDxxuqHvVH8Onpyj2LF1gKZurLDlhqzuJmUqVYMJ0THTWpxK5Z086Zm" crossorigin="anonymous"></script>
+<!-- Chart libraries ship with the app. The WebView does not depend on a CDN. -->
+<script is:inline src="/registry-stats/vendor/hammer.min.js"></script>
+<script is:inline src="/registry-stats/vendor/chart.umd.min.js"></script>
+<script is:inline src="/registry-stats/vendor/chartjs-plugin-zoom.min.js"></script>
 
 <script is:inline>
   // Shared helper — cumulative registries show total instead of weekly
-  var __CUMULATIVE = ['vscode', 'nuget', 'docker'];
+  var __CUMULATIVE = ['vscode', 'nuget', 'docker', 'github'];
   function regDisplayVal(key, r) {
-    return __CUMULATIVE.indexOf(key) !== -1 ? Number((r || {}).total || (r || {}).week || 0) : Number((r || {}).week || 0);
+    var row = r || {};
+    if (__CUMULATIVE.indexOf(key) !== -1 && typeof row.total === 'number') return row.total;
+    return Number(row.week || 0);
   }
 
   // Shared smart growth display (F-002) — single copy used by both chart and runtime IIFEs
@@ -1873,7 +1895,10 @@ const chatContext = !missing && data ? JSON.stringify({
       panels.forEach(function (p) {
         p.classList.toggle('hidden', p.id !== 'tab-' + name);
       });
-      if (name === 'analytics' && !chartsInitialized) initCharts();
+      if (name === 'analytics' && (!chartsInitialized || window.__rpChartsDirty)) {
+        window.__rpChartsDirty = false;
+        initCharts();
+      }
       history.replaceState(null, '', '#' + name);
     }
 
@@ -2115,8 +2140,8 @@ const chatContext = !missing && data ? JSON.stringify({
       // ═══════════════════════════════════════════════
       // 2. Registry Share — polar area + stat rows
       // ═══════════════════════════════════════════════
-      var regKeys = Object.keys(cdata.registryTotals || {});
-      var regVals = regKeys.map(function (k) { return regDisplayVal(k, cdata.registryTotals[k] || {}); });
+      var regKeys = Object.keys(cdata.registryTotals || {}).filter(function (k) { return __CUMULATIVE.indexOf(k) === -1; });
+      var regVals = regKeys.map(function (k) { return Number((cdata.registryTotals[k] || {}).week || 0); });
       var regTotal = regVals.reduce(function (a, b) { return a + b; }, 0);
 
       // Stat rows
@@ -2637,6 +2662,12 @@ const chatContext = !missing && data ? JSON.stringify({
 
     // Expose for runtime refresh
     window.__rpInitCharts = function () { chartsInitialized = false; initCharts(); };
+
+    document.addEventListener('rp-theme-change', function () {
+      if (!chartsInitialized) return;
+      chartsInitialized = false;
+      initCharts();
+    });
   })();
 </script>
 
@@ -2648,7 +2679,7 @@ const chatContext = !missing && data ? JSON.stringify({
     var fmt = new Intl.NumberFormat('en-US');
     var fmtCompact = new Intl.NumberFormat('en-US', { notation: 'compact', maximumFractionDigits: 1 });
 
-    var REG_LABELS = { npm: 'npm', pypi: 'PyPI', vscode: 'VS Code', nuget: 'NuGet', docker: 'Docker Hub' };
+    var REG_LABELS = { npm: 'npm', pypi: 'PyPI', vscode: 'VS Code', nuget: 'NuGet', docker: 'Docker Hub', github: 'GitHub' };
     function regLabel(k) { return REG_LABELS[k] || k; }
 
     // formatGrowth/trendBadge now live in the shared global script block (F-002 dedup)
@@ -2669,6 +2700,23 @@ const chatContext = !missing && data ? JSON.stringify({
     }
 
     // Safe DOM builder: creates element with optional class and children (strings become text nodes)
+    function copyScope(node) {
+      var from = node.parentElement;
+      while (from) {
+        var attrs = from.attributes;
+        var stamped = false;
+        for (var i = 0; i < attrs.length; i++) {
+          var name = attrs[i].name;
+          if (name.indexOf('data-astro-cid-') === 0) {
+            node.setAttribute(name, attrs[i].value);
+            stamped = true;
+          }
+        }
+        if (stamped) return;
+        from = from.parentElement;
+      }
+    }
+
     function el(tag, cls, children) {
       var e = document.createElement(tag);
       if (cls) e.className = cls;
@@ -2694,6 +2742,108 @@ const chatContext = !missing && data ? JSON.stringify({
       if (data.leaderboard && !Array.isArray(data.leaderboard)) return false;
       if (data.sparkline30 && !Array.isArray(data.sparkline30)) return false;
       return true;
+    }
+
+    function sumNums(arr) {
+      return (arr || []).reduce(function (a, b) { return a + Number(b); }, 0);
+    }
+
+    // The baked chart payload is the site build. The desktop window fetches a
+    // newer stats.json, so the charts have to be derived again or Analytics
+    // stays on the build-time snapshot.
+    function chartPayloadFromStats(data) {
+      var sparkline30 = data.sparkline30 || [];
+      var leaderboard = data.leaderboard || [];
+      var registryTotals = data.registryTotals || {};
+      var npmDaily = leaderboard.filter(function (r) {
+        return r.registry === 'npm' && r.range30 && r.range30.length === 30;
+      });
+      var perRegistryDaily = {};
+      if (registryTotals.npm) {
+        var agg = new Array(30).fill(0);
+        npmDaily.forEach(function (r) {
+          r.range30.forEach(function (v, i) { agg[i] += Number(v); });
+        });
+        perRegistryDaily.npm = agg;
+      }
+      var top5Daily = npmDaily.slice().sort(function (a, b) {
+        return (b.week || 0) - (a.week || 0);
+      }).slice(0, 5).map(function (r) {
+        return { name: String(r.name || '').replace('@mcptoolshop/', ''), range30: r.range30 };
+      });
+      var spMean = sparkline30.length ? sumNums(sparkline30) / sparkline30.length : 0;
+      var spVar = sparkline30.length > 1
+        ? sparkline30.reduce(function (s, v) { return s + Math.pow(Number(v) - spMean, 2); }, 0) / sparkline30.length
+        : 1;
+      var spStd = Math.sqrt(spVar);
+      var anomalies = sparkline30.map(function (v, i) {
+        var z = spStd > 0 ? (Number(v) - spMean) / spStd : 0;
+        return Math.abs(z) >= 2 ? { day: i, value: Number(v), z: Math.round(z * 10) / 10 } : null;
+      }).filter(Boolean);
+      var weeks = leaderboard.map(function (r) { return Number(r.week || 0); }).sort(function (a, b) { return a - b; });
+      var n = weeks.length;
+      var totalDl = sumNums(weeks);
+      var giniNum = 0;
+      weeks.forEach(function (x, i) { giniNum += (2 * (i + 1) - n - 1) * x; });
+      var gini = n > 1 && totalDl > 0 ? Math.round((giniNum / (n * totalDl)) * 100) / 100 : 0;
+      var median = n ? weeks[Math.floor(n / 2)] : 0;
+      var p90 = n ? weeks[Math.floor(n * 0.9)] : 0;
+      var top3Pct = totalDl > 0 ? Math.round(sumNums(weeks.slice(-3)) / totalDl * 100) : 0;
+      var npmPrev7 = sumNums(sparkline30.slice(-14, -7));
+      var weekDeltaPct = npmPrev7 > 0 ? ((sumNums(sparkline30.slice(-7)) - npmPrev7) / npmPrev7 * 100) : 0;
+      var regWeeks = Object.keys(registryTotals).map(function (k) { return Number((registryTotals[k] || {}).week || 0); });
+      var totalWeekAll = sumNums(regWeeks);
+      var npmWeek = Number((registryTotals.npm || {}).week || 0);
+      var velocityBoard = leaderboard.slice(0, 30).map(function (r) {
+        var velocity = null;
+        var prevWeek = null;
+        var isEmerging = false;
+        var absDelta = null;
+        if (r.range30 && r.range30.length === 30) {
+          prevWeek = sumNums(r.range30.slice(-14, -7));
+          var currWeek = sumNums(r.range30.slice(-7));
+          absDelta = currWeek - prevWeek;
+          if (prevWeek < 20) isEmerging = true;
+          else velocity = Math.round((currWeek - prevWeek) / Math.sqrt(prevWeek + 10) * 10) / 10;
+        }
+        return {
+          name: String(r.name || '').replace('@mcptoolshop/', ''),
+          registry: r.registry,
+          week: r.week,
+          month: r.month,
+          trendPct: r.trendPct,
+          prevWeek: prevWeek,
+          absDelta: absDelta,
+          range30: r.range30,
+          velocity: velocity,
+          isEmerging: isEmerging
+        };
+      });
+      var inference = data.inference || null;
+      return {
+        sparkline30: sparkline30,
+        registryTotals: registryTotals,
+        perRegistryDaily: perRegistryDaily,
+        top5Daily: top5Daily,
+        anomalies: anomalies,
+        monthOverMonthPct: npmPrev7 > 0 ? Math.round(weekDeltaPct * 10) / 10 : 0,
+        gini: gini,
+        median: median,
+        p90: p90,
+        top3Pct: top3Pct,
+        insights: [],
+        attentionPkgs: [],
+        npmPctOfTotal: totalWeekAll > 0 ? Math.round(npmWeek / totalWeekAll * 100) : 0,
+        leaderboard: velocityBoard,
+        inference: inference ? {
+          forecastTotal7: inference.forecastTotal7 || [],
+          riskScore: inference.riskScore || 0,
+          portfolioMomentum: inference.portfolioMomentum || 0,
+          packages: (inference.packages || []).slice(0, 10)
+        } : null,
+        healthScores: (inference && inference.healthScores ? inference.healthScores : []).slice(0, 30),
+        history: data.history || null
+      };
     }
 
     function renderDashboard(data) {
@@ -2788,8 +2938,7 @@ const chatContext = !missing && data ? JSON.stringify({
         nameSpan.title = r.name || name;
         nameSpan.appendChild(document.createTextNode(clipName(name)));
         if (isNew) {
-          var badge = el('span', 'ml-1.5 text-[10px] font-semibold uppercase rounded', 'new');
-          badge.style.cssText = 'background:rgba(251,191,36,0.15);color:#fbbf24;padding:1px 6px;';
+          var badge = el('span', 'ml-1.5 text-[10px] font-semibold uppercase bg-amber-400/15 status-warning px-1.5 py-0.5 rounded', 'new');
           nameSpan.appendChild(badge);
         }
         row1.appendChild(nameSpan);
@@ -2941,6 +3090,9 @@ const chatContext = !missing && data ? JSON.stringify({
           } else if (key === 'docker') {
             labelChildren.push(document.createTextNode(' '));
             labelChildren.push(el('span', 'ml-1.5 text-xs text-dim font-normal', '(all-time pulls)'));
+          } else if (key === 'github') {
+            labelChildren.push(document.createTextNode(' '));
+            labelChildren.push(el('span', 'ml-1.5 text-xs text-dim font-normal', '(all-time)'));
           }
           var barInner = document.createElement('div');
           barInner.className = 'h-2 rounded-full bg-accent';
@@ -2978,10 +3130,15 @@ const chatContext = !missing && data ? JSON.stringify({
           s.style.height = h + '%';
           s.title = fmt.format(n) + ' downloads';
           spEl.appendChild(s);
+          copyScope(s);
         });
       }
 
-      var lb = data.leaderboard || [];
+      var lb = (data.leaderboard || []).slice().sort(function (a, b) {
+        var av = regDisplayVal(a.registry, a);
+        var bv = regDisplayVal(b.registry, b);
+        return bv - av || Number(b.month || 0) - Number(a.month || 0) || Number(b.total || 0) - Number(a.total || 0);
+      });
       var lbCount = document.getElementById('leaderboard-count');
       if (lbCount) lbCount.textContent = String(lb.length);
       var tbody = document.getElementById('leaderboard-body');
@@ -3026,6 +3183,11 @@ const chatContext = !missing && data ? JSON.stringify({
           tr.appendChild(td('px-3 py-3', sparkCell));
           tr.appendChild(td('px-5 py-3 text-right tabular-nums ' + tb.cls, tb.text));
           tbody.appendChild(tr);
+          if (has30) {
+            copyScope(sparkCell);
+            var rsNodes = sparkCell.children;
+            for (var rsi = 0; rsi < rsNodes.length; rsi++) copyScope(rsNodes[rsi]);
+          }
         });
       }
 
@@ -3071,10 +3233,15 @@ const chatContext = !missing && data ? JSON.stringify({
       if (!validateStats(data)) return;
       // Always seed __rpCurrentData so export works from build-time data
       if (!window.__rpCurrentData) window.__rpCurrentData = data;
-      var existing = document.getElementById('updated-at');
-      var buildTime = existing ? existing.getAttribute('data-fetched') : null;
-      if (buildTime && data.fetchedAt === buildTime) return;
+      var chartEl = document.getElementById('chart-data');
+      if (chartEl) chartEl.setAttribute('data-json', JSON.stringify(chartPayloadFromStats(data)));
       renderDashboard(data);
+      window.__rpChartsDirty = true;
+      var analytics = document.getElementById('tab-analytics');
+      if (analytics && !analytics.classList.contains('hidden') && typeof window.__rpInitCharts === 'function') {
+        window.__rpInitCharts();
+        window.__rpChartsDirty = false;
+      }
     }).catch(function () {
       // Runtime fetch failed — build-time data is still displayed. Silent fallback.
     });
@@ -3168,7 +3335,7 @@ const chatContext = !missing && data ? JSON.stringify({
     var rawCtx = '';
     if (ctxEl) { try { rawCtx = ctxEl.getAttribute('data-json') || ''; } catch (e) {} }
 
-    var SYSTEM = 'You are Pulse — a sharp, friendly co-pilot for an open-source team shipping packages across npm, PyPI, NuGet, VS Code Marketplace, and Docker Hub.\n\n' +
+    var SYSTEM = 'You are Pulse — a sharp, friendly co-pilot for an open-source team shipping packages across npm, PyPI, NuGet, VS Code Marketplace, Docker Hub, and GitHub Releases.\n\n' +
       'Personality: direct, warm, concise. Talk like a smart teammate on a call — not a report generator. ' +
       'Lead with the insight, skip the preamble. Two to three sentences is your sweet spot. ' +
       'Use numbers from the data when they matter, but don\'t recite tables back. ' +
@@ -3277,9 +3444,11 @@ const chatContext = !missing && data ? JSON.stringify({
             if (localGroup.childNodes.length > 0) modelSelect.appendChild(localGroup);
           }
 
-          // Default to a cloud model unless the user has a saved preference that
-          // still exists in the list (respect a returning user's explicit choice).
-          if (!saved || !seen[saved]) modelSelect.value = DEFAULT_CLOUD;
+          // Start on a local model. A saved cloud tag is not reused.
+          if (!saved || !seen[saved] || isCloudModel(saved)) {
+            var localPick = localModels.filter(function (n) { return n && !isCloudModel(n); })[0];
+            if (localPick) modelSelect.value = localPick;
+          }
 
           modelSelect.disabled = false;
           chatInput.disabled = false;
@@ -4124,7 +4293,13 @@ const chatContext = !missing && data ? JSON.stringify({
     function fc(n) { return fmtC.format(Number(n || 0)); }
     function pct(v) { return v !== null && v !== undefined ? (Math.round(Math.abs(v) * 10) / 10) + '%' : 'N/A'; }
     function iso() { return new Date().toISOString(); }
-    function regL(k) { return ({ npm: 'npm', pypi: 'PyPI', vscode: 'VS Code', nuget: 'NuGet', docker: 'Docker Hub' })[k] || k; }
+    function regL(k) { return ({ npm: 'npm', pypi: 'PyPI', vscode: 'VS Code', nuget: 'NuGet', docker: 'Docker Hub', github: 'GitHub' })[k] || k; }
+    function regWindow(k) {
+      if (k === 'vscode' || k === 'nuget') return 'all-time installs';
+      if (k === 'docker') return 'all-time pulls';
+      if (k === 'github') return 'all-time';
+      return 'week';
+    }
 
     function getData() {
       return window.__rpCurrentData || null;
@@ -4195,13 +4370,13 @@ const chatContext = !missing && data ? JSON.stringify({
       // Per-registry
       L.push('## Per-Registry Breakdown');
       L.push('');
-      L.push('| Registry | Packages | Weekly | Monthly | Status |');
-      L.push('|:---------|:--------:|-------:|--------:|:------:|');
+      L.push('| Registry | Packages | Downloads | Window | Status |');
+      L.push('|:---------|:--------:|----------:|:-------|:------:|');
       Object.keys(rt).forEach(function (reg) {
         var r = rt[reg];
         var c = conf[reg] || '?';
         var icon = c === 'ok' ? '\u2705' : '\u26A0\uFE0F';
-        L.push('| ' + regL(reg) + ' | ' + fi(r.packages) + ' | ' + fi(r.week) + ' | ' + fi(r.month) + ' | ' + icon + ' ' + c + ' |');
+        L.push('| ' + regL(reg) + ' | ' + fi(r.packages) + ' | ' + fi(regDisplayVal(reg, r)) + ' | ' + regWindow(reg) + ' | ' + icon + ' ' + c + ' |');
       });
       L.push('');
 
@@ -4245,14 +4420,16 @@ const chatContext = !missing && data ? JSON.stringify({
       // Leaderboard (top 30)
       L.push('## Leaderboard (Top 30)');
       L.push('');
-      L.push('| # | Package | Registry | Weekly | Monthly | WoW % | Trend |');
-      L.push('|--:|:--------|:---------|-------:|--------:|------:|:------|');
+      L.push('Downloads are the week for npm and PyPI, and all-time for VS Code, NuGet, Docker, and GitHub. Month is npm and PyPI. New appears only when the row is marked new.');
+      L.push('');
+      L.push('| # | Package | Registry | Downloads | Month | WoW % | Trend |');
+      L.push('|--:|:--------|:---------|----------:|------:|------:|:------|');
       lb.slice(0, 30).forEach(function (r, i) {
         var name = String(r.name || '').replace('@mcptoolshop/', '');
         var tp = r.trendPct;
-        var tpStr = tp !== null && tp !== undefined ? (tp >= 0 ? '+' : '') + pct(tp) : 'New';
-        var label = tp !== null && tp !== undefined ? (tp >= 50 ? '\u{1F525} Rising fast' : tp >= 10 ? '\u2197\uFE0F Up' : tp >= -10 ? '\u2194\uFE0F Steady' : tp >= -50 ? '\u2198\uFE0F Down' : '\u{1F53B} Falling') : '\u{1F195} New';
-        L.push('| ' + (i + 1) + ' | ' + name + ' | ' + regL(r.registry) + ' | ' + fi(r.week) + ' | ' + fi(r.month) + ' | ' + tpStr + ' | ' + label + ' |');
+        var tpStr = r.isNew === true ? 'New' : (tp !== null && tp !== undefined ? (tp >= 0 ? '+' : '') + pct(tp) : 'n/a');
+        var label = r.isNew === true ? '\u{1F195} New' : (tp !== null && tp !== undefined ? (tp >= 50 ? '\u{1F525} Rising fast' : tp >= 10 ? '\u2197\uFE0F Up' : tp >= -10 ? '\u2194\uFE0F Steady' : tp >= -50 ? '\u2198\uFE0F Down' : '\u{1F53B} Falling') : 'n/a');
+        L.push('| ' + (i + 1) + ' | ' + name + ' | ' + regL(r.registry) + ' | ' + fi(regDisplayVal(r.registry, r)) + ' | ' + fi(r.month) + ' | ' + tpStr + ' | ' + label + ' |');
       });
       L.push('');
 
@@ -4385,7 +4562,7 @@ const chatContext = !missing && data ? JSON.stringify({
             trendPct: r.trendPct !== null && r.trendPct !== undefined ? Math.round(r.trendPct * 10) / 10 : null,
             velocity: vel
           },
-          isNew: r.trendPct === null || r.trendPct === undefined,
+          isNew: r.isNew === true,
           range30: r.range30 || null
         }));
       });
@@ -4564,8 +4741,8 @@ const chatContext = !missing && data ? JSON.stringify({
 
         // ── Registry Breakdown ──
         heading('Per-Registry Breakdown');
-        var cols = [M, M + 32, M + 55, M + 80, M + 110];
-        tableHeader(['Registry', 'Packages', 'Weekly', 'Monthly', 'Status'], cols);
+        var cols = [M, M + 32, M + 54, M + 80, M + 122];
+        tableHeader(['Registry', 'Packages', 'Downloads', 'Window', 'Status'], cols);
         doc.setFontSize(8);
         doc.setFont('helvetica', 'normal');
         Object.keys(rt).forEach(function (reg) {
@@ -4575,8 +4752,8 @@ const chatContext = !missing && data ? JSON.stringify({
           doc.text(regL(reg), cols[0], y);
           doc.setTextColor(80, 80, 80);
           doc.text(fi(r.packages), cols[1], y);
-          doc.text(fi(r.week), cols[2], y);
-          doc.text(fi(r.month), cols[3], y);
+          doc.text(fi(regDisplayVal(reg, r)), cols[2], y);
+          doc.text(regWindow(reg), cols[3], y);
           var status = (d.confidence || {})[reg] || '?';
           doc.setTextColor(status === 'ok' ? 34 : 150, status === 'ok' ? 139 : 80, status === 'ok' ? 34 : 80);
           doc.text(status, cols[4], y);
@@ -4611,8 +4788,14 @@ const chatContext = !missing && data ? JSON.stringify({
         // ── Leaderboard (Top 25) ──
         checkPage(20);
         heading('Leaderboard (Top 25)');
-        var lc = [M, M + 8, M + 55, M + 78, M + 100, M + 125, M + 148];
-        tableHeader(['#', 'Package', 'Registry', 'Weekly', 'Monthly', 'WoW %', 'Trend'], lc);
+        doc.setFontSize(8);
+        doc.setFont('helvetica', 'normal');
+        doc.setTextColor(110, 110, 110);
+        var dlNote = doc.splitTextToSize('Downloads are the week for npm and PyPI, and all-time for VS Code, NuGet, Docker, and GitHub.', CW);
+        doc.text(dlNote, M, y);
+        y += dlNote.length * 4 + 2;
+        var lc = [M, M + 8, M + 52, M + 76, M + 102, M + 124, M + 146];
+        tableHeader(['#', 'Package', 'Registry', 'Downloads', 'Month', 'WoW %', 'Trend'], lc);
         doc.setFontSize(8);
         doc.setFont('helvetica', 'normal');
         lb.slice(0, 25).forEach(function (r, i) {
@@ -4632,20 +4815,22 @@ const chatContext = !missing && data ? JSON.stringify({
           doc.setTextColor(100, 100, 100);
           doc.text(regL(r.registry), lc[2], y);
           doc.setTextColor(60, 60, 60);
-          doc.text(fi(r.week), lc[3], y);
+          doc.text(fi(regDisplayVal(r.registry, r)), lc[3], y);
           doc.text(fi(r.month), lc[4], y);
-          // Colour-coded trend
           var tp = r.trendPct;
-          if (tp !== null && tp !== undefined) {
+          if (r.isNew === true) {
+            doc.setTextColor(170, 130, 40);
+            doc.text('New', lc[5], y);
+            doc.text('New', lc[6], y);
+          } else if (tp !== null && tp !== undefined) {
             doc.setTextColor(tp >= 0 ? 22 : 200, tp >= 0 ? 163 : 50, tp >= 0 ? 74 : 50);
             doc.text((tp >= 0 ? '+' : '') + pct(tp), lc[5], y);
-            // Simple arrow
             doc.setTextColor(tp >= 0 ? 22 : 200, tp >= 0 ? 163 : 50, tp >= 0 ? 74 : 50);
             doc.text(tp >= 50 ? 'Rising fast' : tp >= 10 ? 'Up' : tp >= -10 ? 'Steady' : tp >= -50 ? 'Down' : 'Falling', lc[6], y);
           } else {
             doc.setTextColor(170, 170, 170);
-            doc.text('New', lc[5], y);
-            doc.text('--', lc[6], y);
+            doc.text('n/a', lc[5], y);
+            doc.text('n/a', lc[6], y);
           }
           y += 4.5;
         });
@@ -4667,7 +4852,7 @@ const chatContext = !missing && data ? JSON.stringify({
     }
 
     // Dispatch export clicks
-    exportMenu.querySelectorAll('[data-export]').forEach(function (btn) {
+    document.querySelectorAll('[data-export]').forEach(function (btn) {
       btn.addEventListener('click', function () {
         var type = btn.getAttribute('data-export');
         exportMenu.classList.add('hidden');
