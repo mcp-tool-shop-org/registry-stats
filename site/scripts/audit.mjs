@@ -6,13 +6,7 @@ import { execFileSync } from 'node:child_process';
 
 // Each entry: advisory id → why it is ignored. Remove an entry once a
 // patched release exists; the script prints a reminder when it stops matching.
-const IGNORED = {
-  // http-cache-semantics <= 4.2.0, no patched release (checked 2026-10-03).
-  // The flaw is a shared cache disclosing one user's responses to another.
-  // Astro uses it at build time only; this site is static on Pages, with no
-  // shared cache and no users at build time.
-  'GHSA-ch52-4w7c-c8xp': 'no fix upstream; build-time only on a static site',
-};
+const IGNORED = {};
 
 const LEVELS = { info: 0, low: 1, moderate: 2, high: 3, critical: 4 };
 const FAIL_AT = LEVELS.high;

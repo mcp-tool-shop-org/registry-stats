@@ -578,12 +578,15 @@ export function computeYearlyProgress(
       return { threshold, crossed, ...(crossedAt ? { crossedAt } : {}) };
     });
 
+  const roundedYoy = yoyGrowthPct !== null ? Math.round(yoyGrowthPct * 10) / 10 : null;
+  const safeYoyGrowthPct = roundedYoy !== null && Number.isFinite(roundedYoy) ? roundedYoy : null;
+
   return {
     name,
     registry,
     currentYearTotal,
     previousYearTotal,
-    yoyGrowthPct: yoyGrowthPct !== null ? Math.round(yoyGrowthPct * 10) / 10 : null,
+    yoyGrowthPct: safeYoyGrowthPct,
     projectedYearEnd,
     monthlyTotals: currentMonths,
     bestMonth,
