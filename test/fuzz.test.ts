@@ -207,6 +207,19 @@ describe("property-based fuzz suite", () => {
     );
   });
 
+  it("computeYearlyProgress guards yoyGrowthPct rounding overflow near Number.MAX_VALUE", () => {
+    const year = new Date().getFullYear();
+    const history: Record<string, MonthlyAggregate> = {
+      [`${year - 1}-03`]: { week: 14, month: Number.POSITIVE_INFINITY, total: 0, lastUpdated: "" },
+      [`${year}-03`]: { week: 0, month: 1e308, total: 0, lastUpdated: "" },
+    };
+    const yp = computeYearlyProgress("pkg", "npm", history);
+    expect(Number.isFinite(yp.currentYearTotal)).toBe(true);
+    expect(Number.isFinite(yp.projectedYearEnd)).toBe(true);
+    expect(yp.previousYearTotal).toBe(56);
+    expect(yp.yoyGrowthPct).toBeNull();
+  });
+
   it("dailyToRange30 filters non-finite rows cleanly", () => {
     fc.assert(
       fc.property(
