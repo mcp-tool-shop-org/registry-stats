@@ -80,6 +80,31 @@ function makeDaily(values: number[]) {
 }
 
 describe('fetch-stats pipeline optimizations', () => {
+  it('shares both npm phases and keeps other registries on one phase', async () => {
+    const timers = new Map<AbortSignal, number>();
+    const clock = vi.spyOn(AbortSignal, 'timeout').mockImplementation(ms => {
+      const signal = new AbortController().signal;
+      timers.set(signal, ms);
+      return signal;
+    });
+    const combine = vi.spyOn(AbortSignal, 'any').mockImplementation(signals => signals[1]);
+    try {
+      statsMock.discover.mockResolvedValueOnce(['two']);
+      statsMock.bulk.mockImplementation(async (_, names) =>
+        Object.assign(names.map(() => null), { errors: [{ statusCode: 429 }] }));
+      const track = vi.fn();
+      await mod.fetchAllRegistries({ npm: ['one'], pypi: ['other'] }, {}, track, {}, 'owner');
+      const budgets = Object.fromEntries(statsMock.bulk.mock.calls.map(([r, , opts]) => [r, timers.get(opts.signal)]));
+      expect(budgets).toEqual({ npm: 720000, pypi: 360000 });
+      expect(timers.get(statsMock.discover.mock.calls[0][1].signal)).toBe(360000);
+      expect(track).toHaveBeenCalledWith('npm.bulk', 'Request failed (status 429)');
+      console.log('PROOF phase budgets in ms', budgets, 'partial failure reported');
+    } finally {
+      combine.mockRestore();
+      clock.mockRestore();
+    }
+  });
+
   it('runs discovery alongside PyPI and fetches the npm union once', async () => {
     let release!: (names: string[]) => void;
     statsMock.discover.mockImplementation(() => new Promise(resolve => { release = resolve; }));
