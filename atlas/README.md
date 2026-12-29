@@ -1,17 +1,14 @@
 # registry-stats: how it works
 
-Mapped at 2026-12-29 from commit b04e123 by Atlas 1.28.0.
+Mapped at 2026-12-29 from commit 8e92276 by Atlas 1.28.0.
 
 ## What this is
 
 8 parts, mostly TypeScript (48 files), C# (10), JavaScript (9), Astro (7), HTML (4) and CSS (3). Work enters through 8 doors; Desktop CI (MSIX) and Daily Refresh each reach 3 parts, and Desktop CI (MSIX) is followed because a pull request goes through it. It publishes to npm. It deploys a site to GitHub Pages. People run registry-stats. People import @mcptoolshop/registry-stats.
 
-## What changed since 2026-12-08 (085947e)
+## What changed since 2026-12-29 (b04e123)
 
-- CI's push trigger now also names `codecov.yml`.
-- package.json is now also read by test/site-a11y.test.ts.
-- In site/scripts/fetch-stats.mjs, `main` gained a step, `dailyToRange30`, before `range`.
-- 4 files added and 25 changed content, across 5 parts.
+Nothing structural changed since 2026-12-29; 4 files changed content.
 
 ## What comes in
 

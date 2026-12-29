@@ -48,55 +48,33 @@
   ],
   "changes": {
     "fileCounts": {
-      "added": 4,
+      "added": 0,
       "assigned": 0,
-      "changed": 25,
+      "changed": 4,
       "moved": 0,
-      "parts": 5,
+      "parts": 1,
       "removed": 0,
       "unassigned": 0
     },
     "items": [
       {
-        "kind": "door",
-        "sentence": "CI's push trigger now also names `codecov.yml`.",
-        "subjects": [
-          ".github/workflows/ci.yml"
-        ]
-      },
-      {
-        "kind": "landing",
-        "sentence": "package.json is now also read by test/site-a11y.test.ts.",
-        "subjects": [
-          "package.json",
-          "test/site-a11y.test.ts"
-        ]
-      },
-      {
-        "kind": "sequence",
-        "sentence": "In site/scripts/fetch-stats.mjs, `main` gained a step, `dailyToRange30`, before `range`.",
-        "subjects": [
-          "site/scripts/fetch-stats.mjs"
-        ]
-      },
-      {
         "kind": "counts",
-        "sentence": "4 files added and 25 changed content, across 5 parts.",
+        "sentence": "Nothing structural changed since 2026-12-29; 4 files changed content.",
         "subjects": []
       }
     ],
     "since": {
-      "commit": "085947e969d6e62565624b298ad298d065c2d115",
-      "generatedAt": "2026-12-08T20:04:23.251Z"
+      "commit": "b04e1232ca6cbc94cbc1b4f1680bd182f8ba0735",
+      "generatedAt": "2026-12-29T18:36:42.423Z"
     },
-    "unchanged": false
+    "unchanged": true
   },
   "changesTogether": [],
   "changesTogetherNote": [
     "Window: 180 days; a pair counts from 3 shared commits, since 0 source files reach 10 revisions; the floor rises to 10 when 25 do."
   ],
   "changesTogetherWithTests": 0,
-  "commit": "b04e1232ca6cbc94cbc1b4f1680bd182f8ba0735",
+  "commit": "8e9227675342c22f162c6db00f894e3d8af48e78",
   "defaultBranch": "main",
   "derived": "8 parts, mostly TypeScript (48 files), C# (10), JavaScript (9), Astro (7), HTML (4) and CSS (3). Work enters through 8 doors; Desktop CI (MSIX) and Daily Refresh each reach 3 parts, and Desktop CI (MSIX) is followed because a pull request goes through it. It publishes to npm. It deploys a site to GitHub Pages. People run registry-stats. People import @mcptoolshop/registry-stats.",
   "doors": [
@@ -533,7 +511,7 @@
       ]
     }
   ],
-  "generatedAt": "2026-12-29T18:36:42.423Z",
+  "generatedAt": "2026-12-29T18:51:57.119Z",
   "limits": [
     "5 imports could not be resolved: `desktop/RegistryPulse.Desktop/Resources/Raw/wwwroot/registry-stats/vendor/chartjs-plugin-zoom.min.js` imports `chart.js`, which is not declared; `desktop/RegistryPulse.Desktop/Resources/Raw/wwwroot/registry-stats/vendor/chartjs-plugin-zoom.min.js` imports `chart.js/helpers`, which is not declared; `desktop/RegistryPulse.Desktop/Resources/Raw/wwwroot/registry-stats/vendor/chartjs-plugin-zoom.min.js` imports `hammerjs`, which is not declared; and 2 more.",
     "45 reads go to a path their caller passes, not to this repository.",
