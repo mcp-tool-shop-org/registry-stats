@@ -36,7 +36,7 @@
           "path": ".github/dependabot.yml"
         },
         {
-          "hash": "e1ebf26a5980b74de516032d855d4712f32c297c8dd174670e468b0fd7f04379",
+          "hash": "b61e0a8da4f0c4e54cdc66a2490a3e0397017ff1f460fa3b9917552b0be8dc78",
           "path": ".github/workflows/ci.yml"
         },
         {
@@ -421,7 +421,7 @@
           "path": ".gitignore"
         },
         {
-          "hash": "88be1b072fea54d319dbb19345411e991bab9fc69a849327237fa949e16a75b7",
+          "hash": "7e21539e0e07428c5f251c7f2994855b270c2bc786fa408b859bd58d0cc0b5c4",
           "path": "CHANGELOG.md"
         },
         {
@@ -453,7 +453,7 @@
           "path": "README.ja.md"
         },
         {
-          "hash": "3cd5f45dd8e932bc516f580dc91086cc80d7a7ffb449e178df0e8eab29af2c55",
+          "hash": "ed5cdff9bb1f81084be51f204efe0df691bb3bc8c1735d7755d3da556c18d05d",
           "path": "README.md"
         },
         {
@@ -465,7 +465,7 @@
           "path": "README.zh.md"
         },
         {
-          "hash": "7aaeede5c590a8c1020159df0e3196a9f80b944262679692a47792caf5aa46ab",
+          "hash": "0cd89a7acb59de09d71b60dd0e83aac7ffa1bdcc15996817af7f51af3e6794a4",
           "path": "SCORECARD.md"
         },
         {
@@ -477,11 +477,15 @@
           "path": "SHIP_GATE.md"
         },
         {
-          "hash": "8acdfc9f479beebdd21b979313984fbb590e69318ac3898424611f9781c533c9",
+          "hash": "59ca3f6a5be96b80fee73bebf2b778211208d17cd3fb82e2134608dff0729c76",
+          "path": "codecov.yml"
+        },
+        {
+          "hash": "82b36bf90a8c825bdc9e7e97caa8ac96d6b9a275fd2905148083b973f666aace",
           "path": "package-lock.json"
         },
         {
-          "hash": "6e77c4dabd568bf0fe5a3a74f6de55387a5663a96449c41c9a29aa9c4bbcde2b",
+          "hash": "4cc0b0231f78066ad309e6dac1607d6b5fe962a0be2f4a051507e882a6eaafd3",
           "path": "package.json"
         },
         {
@@ -557,7 +561,7 @@
       "externals": 0,
       "files": [
         {
-          "hash": "94e96b76d85eaa5475cf84dc366e272e69227c2750ffc3f4a10e41d4357a2b2b",
+          "hash": "98c1aa7bdd6f95859da69cc10df73b9ea6a298040fcaa742b0ade2c4a41a514a",
           "importNames": [
             {
               "form": "import",
@@ -613,11 +617,11 @@
           "path": "site/astro.config.mjs"
         },
         {
-          "hash": "bf6e3db9ee2845cfcdbb94103bf09766f1dac7ec24bed77e3578d5297de650b1",
+          "hash": "1a666ea64451aa6f4899f343a80074d99c34404be4dbebf6c4ee633809b7d8a0",
           "path": "site/package-lock.json"
         },
         {
-          "hash": "68f2ab53ab05c88c927215daa0988bd1068d0c3edbad53710ad70332985b84a7",
+          "hash": "e8e2c01aa6e4c59aed4e13901bacb119d4827801d16d4e9adca297179a7979c1",
           "path": "site/package.json"
         },
         {
@@ -768,31 +772,33 @@
           "failurePaths": [
             {
               "kind": "catch",
-              "line": 23
+              "line": 17
             }
           ],
-          "hash": "749dc8bffde71d71cac0610f2180000b4840f35368cc89858d47c13ec1388af2",
+          "hash": "f8b1c70d2122151e3a69f5916ee02d24696b018c4130dadd191d7482cac79832",
           "path": "site/scripts/audit.mjs",
           "sequences": []
         },
         {
           "entry": "main",
           "entryRule": 1,
+          "exports": [
+            "applyRange30",
+            "buildLeaderboard",
+            "enrichNpmRanges",
+            "fetchAllRegistries",
+            "serializeStatsPayload"
+          ],
           "failurePaths": [
             {
               "in": "validateManifest",
               "kind": "throw",
-              "line": 44
+              "line": 48
             },
             {
               "in": "validateManifest",
               "kind": "throw",
-              "line": 47
-            },
-            {
-              "in": "validateManifest",
-              "kind": "throw",
-              "line": 52
+              "line": 51
             },
             {
               "in": "validateManifest",
@@ -800,47 +806,52 @@
               "line": 56
             },
             {
+              "in": "validateManifest",
+              "kind": "throw",
+              "line": 60
+            },
+            {
               "in": "validateOutputPayload",
               "kind": "throw",
-              "line": 72
+              "line": 76
             },
             {
               "in": "loadHistory",
               "kind": "catch",
-              "line": 104
+              "line": 108
+            },
+            {
+              "in": "enrichNpmRanges",
+              "kind": "catch",
+              "line": 294
             },
             {
               "in": "fetchAllRegistries",
               "kind": "catch",
-              "line": 284
+              "line": 346
             },
             {
               "in": "fetchAllRegistries",
               "kind": "catch",
-              "line": 303
+              "line": 365
             },
             {
               "in": "main",
               "kind": "catch",
-              "line": 381
+              "line": 479
             },
             {
               "in": "main",
               "kind": "catch",
-              "line": 397
+              "line": 495
             },
             {
               "in": "main",
               "kind": "catch",
-              "line": 413
-            },
-            {
-              "in": "main",
-              "kind": "catch",
-              "line": 461
+              "line": 511
             }
           ],
-          "hash": "965b8186f525be3292b854d1ca89b046c0db5018e5d46a4fdbd5548e6f8ab01a",
+          "hash": "ecbbdfe604895b1e540f4ecccd87d3d1ca94fa0dfa31b3b4fb4bd421857f9f75",
           "importNames": [
             {
               "form": "import",
@@ -857,6 +868,9 @@
                 },
                 {
                   "name": "inferPortfolio"
+                },
+                {
+                  "name": "dailyToRange30"
                 }
               ],
               "purl": "pkg:npm/%40mcptoolshop/registry-stats",
@@ -878,17 +892,17 @@
             {
               "calls": [
                 {
-                  "line": 110,
+                  "line": 114,
                   "name": "getFullYear",
                   "target": null
                 },
                 {
-                  "line": 110,
+                  "line": 114,
                   "name": "getMonth",
                   "target": null
                 },
                 {
-                  "line": 110,
+                  "line": 114,
                   "name": "getDate",
                   "target": null
                 }
@@ -901,19 +915,19 @@
             {
               "calls": [
                 {
-                  "line": 110,
+                  "line": 114,
                   "name": "getFullYear",
                   "target": null,
                   "via": "getISOWeek"
                 },
                 {
-                  "line": 110,
+                  "line": 114,
                   "name": "getMonth",
                   "target": null,
                   "via": "getISOWeek"
                 },
                 {
-                  "line": 110,
+                  "line": 114,
                   "name": "getDate",
                   "target": null,
                   "via": "getISOWeek"
@@ -927,21 +941,59 @@
             {
               "calls": [
                 {
-                  "line": 258,
+                  "line": 277,
+                  "name": "dailyToRange30",
+                  "target": {
+                    "file": "src/index.ts"
+                  }
+                },
+                {
+                  "line": 292,
+                  "name": "range",
+                  "target": {
+                    "file": "src/index.ts"
+                  }
+                }
+              ],
+              "exported": true,
+              "invokedAtTopLevel": false,
+              "isDefaultExport": false,
+              "name": "enrichNpmRanges"
+            },
+            {
+              "calls": [
+                {
+                  "line": 320,
                   "name": "bulk",
                   "target": {
                     "file": "src/index.ts"
                   }
                 },
                 {
-                  "line": 290,
+                  "line": 352,
                   "name": "stats",
                   "target": {
                     "file": "src/index.ts"
                   }
+                },
+                {
+                  "line": 277,
+                  "name": "dailyToRange30",
+                  "target": {
+                    "file": "src/index.ts"
+                  },
+                  "via": "enrichNpmRanges"
+                },
+                {
+                  "line": 292,
+                  "name": "range",
+                  "target": {
+                    "file": "src/index.ts"
+                  },
+                  "via": "enrichNpmRanges"
                 }
               ],
-              "exported": false,
+              "exported": true,
               "invokedAtTopLevel": false,
               "isDefaultExport": false,
               "name": "fetchAllRegistries"
@@ -949,7 +1001,7 @@
             {
               "calls": [
                 {
-                  "line": 347,
+                  "line": 445,
                   "name": "inferPortfolio",
                   "target": {
                     "file": "src/index.ts"
@@ -964,21 +1016,21 @@
             {
               "calls": [
                 {
-                  "line": 361,
+                  "line": 459,
                   "name": "createCache",
                   "target": {
                     "file": "src/index.ts"
                   }
                 },
                 {
-                  "line": 406,
+                  "line": 504,
                   "name": "mine",
                   "target": {
                     "file": "src/index.ts"
                   }
                 },
                 {
-                  "line": 258,
+                  "line": 320,
                   "name": "bulk",
                   "target": {
                     "file": "src/index.ts"
@@ -997,7 +1049,7 @@
                       "via": "withSignal"
                     }
                   ],
-                  "line": 290,
+                  "line": 352,
                   "name": "stats",
                   "target": {
                     "file": "src/index.ts"
@@ -1005,14 +1057,23 @@
                   "via": "fetchAllRegistries"
                 },
                 {
-                  "line": 440,
+                  "line": 277,
+                  "name": "dailyToRange30",
+                  "target": {
+                    "file": "src/index.ts"
+                  },
+                  "via": "enrichNpmRanges"
+                },
+                {
+                  "line": 292,
                   "name": "range",
                   "target": {
                     "file": "src/index.ts"
-                  }
+                  },
+                  "via": "enrichNpmRanges"
                 },
                 {
-                  "line": 347,
+                  "line": 445,
                   "name": "inferPortfolio",
                   "target": {
                     "file": "src/index.ts"
@@ -1020,19 +1081,19 @@
                   "via": "runInference"
                 },
                 {
-                  "line": 110,
+                  "line": 114,
                   "name": "getFullYear",
                   "target": null,
                   "via": "getISOWeek"
                 },
                 {
-                  "line": 110,
+                  "line": 114,
                   "name": "getMonth",
                   "target": null,
                   "via": "getISOWeek"
                 },
                 {
-                  "line": 110,
+                  "line": 114,
                   "name": "getDate",
                   "target": null,
                   "via": "getISOWeek"
@@ -1046,15 +1107,39 @@
           ]
         },
         {
-          "hash": "4ca193e4368cdaf8e30ed13dd15e74bf18f521e80eecaad80af1084b0d82ffb5",
+          "hash": "80caafbcc6caaa36d075b9aa5cd11bd06fee3f92300bf0ee0aa29b10f5cacece",
           "path": "site/src/components/AppNav.astro"
         },
         {
-          "hash": "e1e9eb6e3d318280a56cd6b101e7d11f3e9a347b3ed6dae2fa013b783f2b3cae",
+          "hash": "13b13b67968d151e225d50c0c00c0d1886092e601bb60d1c7a04ceaca61f9aa8",
           "importsFiles": [
             "site/src/styles/global.css"
           ],
           "path": "site/src/components/AppShell.astro"
+        },
+        {
+          "hash": "4a7b60c965c8e1a96f494751e78b4a08b77702dcd029e7c671730414cc371c71",
+          "importNames": [
+            {
+              "form": "import",
+              "line": 2,
+              "names": [
+                {
+                  "name": "default"
+                }
+              ],
+              "purl": "pkg:npm/%40astrojs/starlight",
+              "specifier": "@astrojs/starlight/components/Search.astro",
+              "typeOnly": false
+            }
+          ],
+          "packages": [
+            {
+              "manifest": "site/package.json",
+              "purl": "pkg:npm/%40astrojs/starlight"
+            }
+          ],
+          "path": "site/src/components/Search.astro"
         },
         {
           "constantOnly": true,
@@ -1148,7 +1233,7 @@
               "line": 63
             }
           ],
-          "hash": "589d9ada7d4baa90838785dd75a00d8ff6738fc08c85a4077a0bbef426a81854",
+          "hash": "6c44f278c858e79c3e8aec36673bdbb7589b55500dcac5bdb7b2a39c20243356",
           "importOrder": [
             "site/src/components/AppShell.astro",
             "site/src/components/AppNav.astro",
@@ -1272,7 +1357,7 @@
               "line": 6
             }
           ],
-          "hash": "84cbb88e16662549b71a4a993eb94acf20365c8c1379e2c153489fc8b4f1191b",
+          "hash": "db396512e152c24ba478b78b0e72e8c1196397fc1d3d82b463619b072756d063",
           "importOrder": [
             "site/src/components/AppShell.astro",
             "site/src/components/AppNav.astro",
@@ -1296,7 +1381,7 @@
               "line": 17
             }
           ],
-          "hash": "0ec1c0d554651f058d2490b9365982f2b1ca0f5e3bf4ab23f8430f25dba8f6da",
+          "hash": "d5456fbd519d193f7a7c42d89d9fa03960bdb2f5308944843a71a36cafeff7df",
           "importOrder": [
             "site/src/components/AppShell.astro",
             "site/src/components/AppNav.astro",
@@ -1338,11 +1423,11 @@
           "path": "site/src/site-config.ts"
         },
         {
-          "hash": "6848cd0601491b3a4e0cc710dc209ce6793687a86b463739f75c54c42339c287",
+          "hash": "6e13b1c4e5617d202d53c7a8f67da26b5b6e8c6474afc1dcc733fbc99dedaf05",
           "path": "site/src/styles/global.css"
         },
         {
-          "hash": "9a6377a2eca98da37b8834756f8538c0343b98fc89809d0ef9eab5393f708990",
+          "hash": "5748164215bbb2ffe0b9ff7b9a80c994fa8df7f6e65a7591092b89ecbe06ca52",
           "path": "site/src/styles/starlight-custom.css"
         },
         {
@@ -1389,7 +1474,7 @@
       "externals": 0,
       "files": [
         {
-          "hash": "5c55e17dc241c4fa0467b5785b7e935fd53c43170c7d80a7d09e1f29a9b22943",
+          "hash": "1c57949ac0eb219fe841ed24c2619e2b4ddaf024bc44fecb720778e84adb87e7",
           "importNames": [
             {
               "form": "import",
@@ -1421,13 +1506,17 @@
           ],
           "importOrder": [
             "src/providers/npm.ts",
+            "src/types.ts",
             "src/inference.ts",
-            "src/cli.ts"
+            "src/cli.ts",
+            "src/server.ts"
           ],
           "importsFiles": [
             "src/cli.ts",
             "src/inference.ts",
-            "src/providers/npm.ts"
+            "src/providers/npm.ts",
+            "src/server.ts",
+            "src/types.ts"
           ],
           "packages": [
             {
@@ -2122,7 +2211,7 @@
           "testFramework": "vitest"
         },
         {
-          "hash": "61c432179809ce851a3730fbafb4d9c1f0040aa953de471da3dd5bdf60c44b16",
+          "hash": "afadd5e876c2acf71249c32f76d43301a8ba5995f040e212eefc35a012b7b5b4",
           "importNames": [
             {
               "form": "import",
@@ -2174,55 +2263,55 @@
             {
               "in": "fetchRetryCore",
               "kind": "throw",
-              "line": 167
+              "line": 171
             },
             {
               "in": "fetchRetryCore",
               "kind": "throw",
-              "line": 170
-            },
-            {
-              "in": "fetchRetryCore",
-              "kind": "catch",
-              "line": 180
-            },
-            {
-              "in": "fetchRetryCore",
-              "kind": "throw",
-              "line": 182
+              "line": 174
             },
             {
               "in": "fetchRetryCore",
               "kind": "catch",
-              "line": 206
+              "line": 184
             },
             {
               "in": "fetchRetryCore",
               "kind": "throw",
-              "line": 208
+              "line": 186
+            },
+            {
+              "in": "fetchRetryCore",
+              "kind": "catch",
+              "line": 210
             },
             {
               "in": "fetchRetryCore",
               "kind": "throw",
-              "line": 230
+              "line": 212
+            },
+            {
+              "in": "fetchRetryCore",
+              "kind": "throw",
+              "line": 234
             },
             {
               "in": "sleepOrStop",
               "kind": "catch",
-              "line": 291
-            },
-            {
-              "in": "sleepOrStop",
-              "kind": "throw",
-              "line": 293
-            },
-            {
-              "in": "sleepOrStop",
-              "kind": "throw",
               "line": 295
+            },
+            {
+              "in": "sleepOrStop",
+              "kind": "throw",
+              "line": 297
+            },
+            {
+              "in": "sleepOrStop",
+              "kind": "throw",
+              "line": 299
             }
           ],
-          "hash": "5c489045283b35735140afcfcc806512069a06acd95fd593f0df6682ca9c0cd8",
+          "hash": "a4977984f1ea6853c86f5b2056a5f36ee2554bf89bc5fa51f45acbed93d8a450",
           "importsFiles": [
             "src/types.ts"
           ],
@@ -2231,13 +2320,13 @@
             {
               "calls": [
                 {
-                  "line": 307,
+                  "line": 311,
                   "name": "removeEventListener",
                   "target": null,
                   "via": "sleep"
                 },
                 {
-                  "line": 314,
+                  "line": 318,
                   "name": "addEventListener",
                   "target": null,
                   "via": "sleep"
@@ -2251,13 +2340,13 @@
             {
               "calls": [
                 {
-                  "line": 307,
+                  "line": 311,
                   "name": "removeEventListener",
                   "target": null,
                   "via": "sleep"
                 },
                 {
-                  "line": 314,
+                  "line": 318,
                   "name": "addEventListener",
                   "target": null,
                   "via": "sleep"
@@ -2271,12 +2360,12 @@
             {
               "calls": [
                 {
-                  "line": 307,
+                  "line": 311,
                   "name": "removeEventListener",
                   "target": null
                 },
                 {
-                  "line": 314,
+                  "line": 318,
                   "name": "addEventListener",
                   "target": null
                 }
@@ -2289,13 +2378,13 @@
             {
               "calls": [
                 {
-                  "line": 307,
+                  "line": 311,
                   "name": "removeEventListener",
                   "target": null,
                   "via": "sleep"
                 },
                 {
-                  "line": 314,
+                  "line": 318,
                   "name": "addEventListener",
                   "target": null,
                   "via": "sleep"
@@ -2309,13 +2398,13 @@
             {
               "calls": [
                 {
-                  "line": 307,
+                  "line": 311,
                   "name": "removeEventListener",
                   "target": null,
                   "via": "sleep"
                 },
                 {
-                  "line": 314,
+                  "line": 318,
                   "name": "addEventListener",
                   "target": null,
                   "via": "sleep"
@@ -2496,7 +2585,7 @@
             "inferPortfolio",
             "segmentTrends"
           ],
-          "hash": "37157ece7de13b1dd1bf7e5910b401ebc921291d40fbc8b086a1ea811df91fba",
+          "hash": "353b8906dfa206e6ed36381594ebfb42cd4dd6bc4e6a67d1b30e073ad6d86cd2",
           "path": "src/inference.ts"
         },
         {
@@ -2556,15 +2645,20 @@
             {
               "in": "getRange",
               "kind": "throw",
-              "line": 64
+              "line": 68
             },
             {
               "in": "getRange",
               "kind": "throw",
-              "line": 67
+              "line": 71
+            },
+            {
+              "in": "getRange",
+              "kind": "throw",
+              "line": 75
             }
           ],
-          "hash": "cf9a8fbfd746d67302b46e2c138a96d374f819e1ba665905db49d94754d407c2",
+          "hash": "55acb6b9540424d0ee0c1725153494c7ad5a56d3a1737f122b1cd0e3100a666f",
           "importOrder": [
             "src/types.ts",
             "src/fetch.ts"
@@ -2850,7 +2944,7 @@
       "testRunners": [
         "vitest"
       ],
-      "testedBy": 25,
+      "testedBy": 26,
       "unresolvedSites": 0
     },
     {
@@ -3103,7 +3197,56 @@
           "testFramework": "vitest"
         },
         {
-          "hash": "602445c0ca83648ce7d953236ee6d329da7e05badce469dc3c464ab702b60ac3",
+          "hash": "f2468c900b9b22b6ec7e6be8e73f6fb8b6e894e4f50bd21fd9bfa7bc2f7a6ecd",
+          "importNames": [
+            {
+              "form": "import",
+              "line": 5,
+              "names": [
+                {
+                  "name": "describe"
+                },
+                {
+                  "name": "it"
+                },
+                {
+                  "name": "expect"
+                },
+                {
+                  "name": "vi"
+                },
+                {
+                  "name": "beforeAll"
+                },
+                {
+                  "name": "beforeEach"
+                },
+                {
+                  "name": "afterAll"
+                }
+              ],
+              "purl": "pkg:npm/vitest",
+              "specifier": "vitest",
+              "typeOnly": false
+            }
+          ],
+          "importsFiles": [
+            "src/providers/npm.ts"
+          ],
+          "names": [
+            "site/scripts/fetch-stats.mjs"
+          ],
+          "packages": [
+            {
+              "manifest": "package.json",
+              "purl": "pkg:npm/vitest"
+            }
+          ],
+          "path": "test/fetch-stats-pipeline.test.ts",
+          "testFramework": "vitest"
+        },
+        {
+          "hash": "5036220a81dc650595b16f0bb89459cef1bdaf71336b3f62bb83d2c7e76ef815",
           "importNames": [
             {
               "form": "import",
@@ -3198,7 +3341,7 @@
           "testFramework": "vitest"
         },
         {
-          "hash": "f339f963ded720a0a929678e3c0ac525a720b487aa7ce1c99b3e63a1c10bc041",
+          "hash": "cc67018774ef91243f423274c939df4544bb8e1f4d47e8cbacda07a1209fea31",
           "importNames": [
             {
               "form": "import",
@@ -3554,6 +3697,40 @@
           "testFramework": "vitest"
         },
         {
+          "hash": "9d99648f16495ad8f5b3adb299af8a14573a63bf30f951c24520442a886cd76f",
+          "importNames": [
+            {
+              "form": "import",
+              "line": 3,
+              "names": [
+                {
+                  "name": "describe"
+                },
+                {
+                  "name": "it"
+                },
+                {
+                  "name": "expect"
+                }
+              ],
+              "purl": "pkg:npm/vitest",
+              "specifier": "vitest",
+              "typeOnly": false
+            }
+          ],
+          "names": [
+            "site/astro.config.mjs"
+          ],
+          "packages": [
+            {
+              "manifest": "package.json",
+              "purl": "pkg:npm/vitest"
+            }
+          ],
+          "path": "test/site-a11y.test.ts",
+          "testFramework": "vitest"
+        },
+        {
           "hash": "f90b5720f05ab935911e40f93197accf56553989328825171f5d8ec236d2981f",
           "importNames": [
             {
@@ -3640,7 +3817,14 @@
         "vitest"
       ],
       "testedBy": 0,
-      "unresolvedSites": 0
+      "unresolvedNamed": [
+        {
+          "path": "test/fetch-stats-pipeline.test.ts",
+          "specifier": null,
+          "why": "dynamic"
+        }
+      ],
+      "unresolvedSites": 1
     }
   ],
   "doors": [
@@ -3677,23 +3861,23 @@
           "programs": [
             "npm"
           ],
-          "step": "5"
-        },
-        {
-          "dir": "",
-          "job": "build-test",
-          "programs": [
-            "npm"
-          ],
-          "step": "6"
-        },
-        {
-          "dir": "",
-          "job": "build-test",
-          "programs": [
-            "npm"
-          ],
           "step": "7"
+        },
+        {
+          "dir": "",
+          "job": "build-test",
+          "programs": [
+            "npm"
+          ],
+          "step": "8"
+        },
+        {
+          "dir": "",
+          "job": "build-test",
+          "programs": [
+            "npm"
+          ],
+          "step": "9"
         }
       ],
       "elsewhere": [],
@@ -3727,13 +3911,30 @@
               "version": "22"
             }
           ]
+        },
+        {
+          "basis": "declared",
+          "name": "codecov",
+          "runsOn": [
+            {
+              "labels": [
+                "ubuntu-latest"
+              ],
+              "platform": {
+                "cpu": "x64",
+                "libc": "glibc",
+                "os": "linux"
+              }
+            }
+          ]
         }
       ],
       "landings": [],
       "mentions": [],
       "name": "CI",
       "permissions": [
-        "contents:read"
+        "contents:read",
+        "id-token:write"
       ],
       "pushes": false,
       "reach": [
@@ -3745,7 +3946,7 @@
         {
           "boundary": "test",
           "depth": 0,
-          "files": 19
+          "files": 21
         }
       ],
       "readers": [],
@@ -3853,8 +4054,9 @@
         {
           "config": "vitest.config.ts",
           "coverage": true,
-          "files": 28,
+          "files": 30,
           "job": "build-test",
+          "junit": true,
           "runner": "vitest",
           "step": "4",
           "through": [
@@ -3873,6 +4075,7 @@
           "event": "push",
           "paths": [
             ".github/workflows/ci.yml",
+            "codecov.yml",
             "package-lock.json",
             "package.json",
             "src/**",
@@ -3888,7 +4091,10 @@
       ],
       "uses": [
         "actions/checkout",
-        "actions/setup-node"
+        "actions/download-artifact",
+        "actions/setup-node",
+        "actions/upload-artifact",
+        "codecov/codecov-action"
       ],
       "usesWorkflowToken": false
     },
@@ -4075,7 +4281,7 @@
         {
           "boundary": "test",
           "depth": 0,
-          "files": 19
+          "files": 21
         }
       ],
       "readers": [
@@ -4242,7 +4448,7 @@
         {
           "config": "vitest.config.ts",
           "coverage": true,
-          "files": 28,
+          "files": 30,
           "job": "refresh",
           "runner": "vitest",
           "step": "Run tests",
@@ -4496,7 +4702,7 @@
         {
           "boundary": "site",
           "depth": 0,
-          "files": 14
+          "files": 15
         },
         {
           "boundary": "src",
@@ -4996,7 +5202,7 @@
         {
           "boundary": "site",
           "depth": 0,
-          "files": 14
+          "files": 15
         },
         {
           "boundary": "src",
@@ -5293,7 +5499,7 @@
         {
           "boundary": "test",
           "depth": 0,
-          "files": 19
+          "files": 21
         }
       ],
       "readers": [],
@@ -5407,7 +5613,7 @@
         {
           "config": "vitest.config.ts",
           "coverage": true,
-          "files": 28,
+          "files": 30,
           "job": "publish",
           "runner": "vitest",
           "step": "6",
@@ -5603,8 +5809,8 @@
   ],
   "engine": "1.28.0",
   "generatedFrom": {
-    "commit": "085947e969d6e62565624b298ad298d065c2d115",
-    "tracked": 146
+    "commit": "b04e1232ca6cbc94cbc1b4f1680bd182f8ba0735",
+    "tracked": 150
   },
   "landings": [
     {
@@ -5743,6 +5949,12 @@
           "by": "src/cli.ts",
           "call": "readFileSync",
           "confidence": "ast"
+        },
+        {
+          "by": "test/site-a11y.test.ts",
+          "call": "literal",
+          "confidence": "ast",
+          "fromTests": true
         },
         {
           "by": "test/version.test.ts",
@@ -6000,7 +6212,7 @@
       "path": "package.json",
       "role": "root",
       "roleFrom": "the root manifest",
-      "version": "3.5.0"
+      "version": "3.5.1"
     },
     {
       "name": "site",
@@ -6089,8 +6301,8 @@
       "manifest": "site/package.json",
       "name": "@mcptoolshop/site-theme",
       "purl": "pkg:npm/%40mcptoolshop/site-theme",
-      "range": "^0.2.4",
-      "version": "0.2.6",
+      "range": "^2.4.1",
+      "version": "2.4.1",
       "versionFrom": "site/package-lock.json"
     },
     {
@@ -6155,11 +6367,11 @@
       "name": "@mcptoolshop/registry-stats",
       "purl": "pkg:npm/%40mcptoolshop/registry-stats",
       "repository": "https://github.com/mcp-tool-shop-org/registry-stats",
-      "version": "3.5.0"
+      "version": "3.5.1"
     }
   ],
   "submodules": [],
   "symlinks": [],
-  "testFiles": 28,
+  "testFiles": 30,
   "unassigned": []
 }
