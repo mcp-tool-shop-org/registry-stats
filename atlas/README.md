@@ -1,12 +1,12 @@
 # registry-stats: how it works
 
-Mapped at 2026-12-29 from commit e01f92b by Atlas 1.28.0.
+Mapped at 2026-12-29 from commit 28de78d by Atlas 1.28.0.
 
 ## What this is
 
 8 parts, mostly TypeScript (49 files), C# (10), JavaScript (9), Astro (7), HTML (4) and CSS (3). Work enters through 8 doors; Desktop CI (MSIX) and Daily Refresh each reach 3 parts, and Desktop CI (MSIX) is followed because a pull request goes through it. It publishes to npm. It deploys a site to GitHub Pages. People run registry-stats. People import @mcptoolshop/registry-stats.
 
-## What changed since 2026-12-29 (c2fd874)
+## What changed since 2026-12-29 (e01f92b)
 
 Nothing structural changed since 2026-12-29; 2 files changed content.
 

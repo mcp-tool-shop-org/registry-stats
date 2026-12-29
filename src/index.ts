@@ -437,11 +437,14 @@ async function npmBulkStats(
   };
 
   const limit = pLimit(options?.concurrency ?? 5);
+  // A scoped retry must finish its cooldown before another name starts.
+  // The independent bulk points can still overlap this lane.
+  const scopedLimit = pLimit(1);
   const [bulkMonth, bulkWeek, bulkDay, scopedSettled] = await Promise.all([
     limit(() => loadPeriod('last-month')),
     limit(() => loadPeriod('last-week')),
     limit(() => loadPeriod('last-day')),
-    Promise.allSettled(scoped.map(pkg => limit(() => stats('npm', pkg, options)))),
+    Promise.allSettled(scoped.map(pkg => scopedLimit(() => limit(() => stats('npm', pkg, options))))),
   ]);
   // Total period failure is fatal only when scoped lookups also produce
   // nothing usable. Those lookups settle below so a scoped hit is kept.
