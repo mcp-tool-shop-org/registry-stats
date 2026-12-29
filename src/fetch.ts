@@ -47,13 +47,23 @@ const DEFAULT_DELAY = 100;
 const GITHUB_UNAUTH_DELAY_MS = 60_000;
 const GITHUB_AUTH_DELAY_MS = 800;
 
-interface GithubLaneMark {
-  start: number;
-  delay: number;
+interface GithubLane {
+  queue: Promise<void>;
+  lastStart: number | null;
+  readonly delay: number;
 }
 
-let githubLane: Promise<void> = Promise.resolve();
-let githubMark: GithubLaneMark | null = null;
+const githubAuthLane: GithubLane = {
+  queue: Promise.resolve(),
+  lastStart: null,
+  delay: GITHUB_AUTH_DELAY_MS,
+};
+
+const githubUnauthLane: GithubLane = {
+  queue: Promise.resolve(),
+  lastStart: null,
+  delay: GITHUB_UNAUTH_DELAY_MS,
+};
 
 function hasAuthorizationHeader(init?: RequestInit): boolean {
   const headers = init?.headers;
@@ -77,26 +87,20 @@ function hasAuthorizationHeader(init?: RequestInit): boolean {
   return false;
 }
 
-function githubDelayMs(init?: RequestInit): number {
-  return hasAuthorizationHeader(init) ? GITHUB_AUTH_DELAY_MS : GITHUB_UNAUTH_DELAY_MS;
-}
-
 /**
- * Space GitHub starts. The wait is the larger of the previous request's gap
- * and this request's own floor, so a tokenless call is never closer than 60s
- * to the previous start, and a call that carries Authorization is never
- * closer than 800ms. No timer is armed after the last start (a one-shot CLI
- * must not sit on a 60s hold).
+ * Space GitHub starts across independent authenticated (800ms) and
+ * unauthenticated (60s) lanes so a tokenless call never stalls an
+ * authenticated request. No timer is armed after the last start (a one-shot
+ * CLI must not sit on a 60s hold).
  */
 function acquireGithubSlot(init?: RequestInit): Promise<void> {
-  const minDelay = githubDelayMs(init);
-  const ticket = githubLane.then(() => new Promise<void>((resolve) => {
+  const lane = hasAuthorizationHeader(init) ? githubAuthLane : githubUnauthLane;
+  const ticket = lane.queue.then(() => new Promise<void>((resolve) => {
     const now = Date.now();
-    const mark = githubMark;
-    const earliest = mark ? mark.start + Math.max(mark.delay, minDelay) : now;
+    const earliest = lane.lastStart !== null ? lane.lastStart + lane.delay : now;
     const wait = Math.max(0, earliest - now);
     const release = () => {
-      githubMark = { start: Date.now(), delay: minDelay };
+      lane.lastStart = Date.now();
       resolve();
     };
     const signal = requestSignals.getStore();
@@ -110,7 +114,7 @@ function acquireGithubSlot(init?: RequestInit): Promise<void> {
       }, { once: true });
     }
   }));
-  githubLane = ticket;
+  lane.queue = ticket;
   return ticket;
 }
 

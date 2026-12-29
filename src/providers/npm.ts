@@ -3,6 +3,10 @@ import { RegistryError } from '../types.js';
 import { fetchWithRetry, fetchDirect } from '../fetch.js';
 
 const API = 'https://api.npmjs.org/downloads';
+const MS_PER_DAY = 86_400_000;
+const MAX_RANGE_CHUNK_DAYS = 549;
+/** Maximum inclusive calendar days allowed in a single npm.getRange() call (5 chunks). */
+export const MAX_RANGE_DAYS = MAX_RANGE_CHUNK_DAYS * 5;
 
 interface PointResponse {
   downloads: number;
@@ -66,7 +70,15 @@ export const npm: RegistryProvider = {
     if (startDate.getTime() > endDate.getTime()) {
       throw new RegistryError('npm', 400, `Invalid date range "${start}:${end}". Start is after end.`);
     }
-    const maxDays = 549;
+    const spanDays = Math.round((endDate.getTime() - startDate.getTime()) / MS_PER_DAY) + 1;
+    if (spanDays > MAX_RANGE_DAYS) {
+      throw new RegistryError(
+        'npm',
+        400,
+        `Date range "${start}:${end}" spans ${spanDays} days; maximum is ${MAX_RANGE_DAYS} days.`,
+      );
+    }
+    const maxDays = MAX_RANGE_CHUNK_DAYS;
     const chunks: DailyDownloads[] = [];
 
     let cursor = startDate;
