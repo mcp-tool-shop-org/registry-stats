@@ -173,3 +173,113 @@ describe('fetch edges', () => {
     await assertion;
   });
 });
+
+describe('GitHub throttle lane isolation', () => {
+  async function loadFreshFetch() {
+    vi.resetModules();
+    return await import('./fetch.js');
+  }
+
+  it('lets an authenticated call proceed immediately after an unauthenticated call', async () => {
+    vi.useFakeTimers();
+    vi.setSystemTime(new Date('2026-01-01T00:00:00.000Z'));
+    const { fetchWithRetry: freshFetch } = await loadFreshFetch();
+    const starts: Array<{ auth: boolean; at: number }> = [];
+    globalThis.fetch = vi.fn(async (_url: unknown, init?: RequestInit) => {
+      const headers = init?.headers as Record<string, string> | undefined;
+      starts.push({ auth: Boolean(headers?.Authorization), at: Date.now() });
+      return response(200, { ok: true });
+    });
+
+    await freshFetch('https://example.test/gh/unauth', 'github');
+    const authDone = freshFetch('https://example.test/gh/auth', 'github', {
+      headers: { Authorization: 'Bearer tok' },
+    });
+    // Must not wait 60_000ms (or even exceed a 30_000ms server timeout).
+    await vi.advanceTimersByTimeAsync(0);
+    await authDone;
+
+    expect(starts).toEqual([
+      { auth: false, at: new Date('2026-01-01T00:00:00.000Z').getTime() },
+      { auth: true, at: new Date('2026-01-01T00:00:00.000Z').getTime() },
+    ]);
+  });
+
+  it('spaces consecutive authenticated calls by 800ms and unauthenticated calls by 60_000ms', async () => {
+    vi.useFakeTimers();
+    vi.setSystemTime(new Date('2026-01-01T00:00:00.000Z'));
+    const { fetchWithRetry: freshFetch } = await loadFreshFetch();
+    const starts: Array<{ auth: boolean; at: number }> = [];
+    globalThis.fetch = vi.fn(async (_url: unknown, init?: RequestInit) => {
+      const headers = init?.headers as Record<string, string> | undefined;
+      starts.push({ auth: Boolean(headers?.Authorization), at: Date.now() });
+      return response(200, { ok: true });
+    });
+
+    await freshFetch('https://example.test/gh/a1', 'github', {
+      headers: { Authorization: 'Bearer tok' },
+    });
+    const auth2 = freshFetch('https://example.test/gh/a2', 'github', {
+      headers: { Authorization: 'Bearer tok' },
+    });
+    await vi.advanceTimersByTimeAsync(799);
+    expect(starts).toHaveLength(1);
+    await vi.advanceTimersByTimeAsync(1);
+    await auth2;
+    expect(starts).toHaveLength(2);
+    expect(starts[1].at - starts[0].at).toBe(800);
+
+    await freshFetch('https://example.test/gh/u1', 'github');
+    expect(starts).toHaveLength(3);
+    expect(starts[2].at - starts[0].at).toBe(800);
+
+    const unauth2 = freshFetch('https://example.test/gh/u2', 'github');
+    await vi.advanceTimersByTimeAsync(59_999);
+    expect(starts).toHaveLength(3);
+    await vi.advanceTimersByTimeAsync(1);
+    await unauth2;
+    expect(starts).toHaveLength(4);
+    expect(starts[3].at - starts[2].at).toBe(60_000);
+  });
+
+  it('does not advance lastStart when a queued GitHub wait is aborted', async () => {
+    vi.useFakeTimers();
+    vi.setSystemTime(new Date('2026-01-01T00:00:00.000Z'));
+    const { bindRequestSignal: freshBind, fetchWithRetry: freshFetch } = await loadFreshFetch();
+    const starts: number[] = [];
+    globalThis.fetch = vi.fn(async () => {
+      starts.push(Date.now());
+      return response(200, { ok: true });
+    });
+
+    await freshFetch('https://example.test/gh/first', 'github', {
+      headers: { Authorization: 'Bearer tok' },
+    });
+    const t0 = starts[0];
+
+    // Queue an aborted wait 100ms after first call, abort at 300ms.
+    await vi.advanceTimersByTimeAsync(100);
+    const ac = new AbortController();
+    const aborted = freshBind(ac.signal, () =>
+      freshFetch('https://example.test/gh/aborted', 'github', {
+        headers: { Authorization: 'Bearer tok' },
+      }),
+    );
+    const abortedAssertion = expect(aborted).rejects.toThrow(/Request aborted/);
+    await vi.advanceTimersByTimeAsync(200);
+    ac.abort();
+    await abortedAssertion;
+
+    // A follow-up call at t0 + 300ms should only wait the remaining 500ms
+    // (until t0 + 800ms), proving the aborted wait did not advance lastStart.
+    const next = freshFetch('https://example.test/gh/next', 'github', {
+      headers: { Authorization: 'Bearer tok' },
+    });
+    await vi.advanceTimersByTimeAsync(499);
+    expect(starts).toHaveLength(1);
+    await vi.advanceTimersByTimeAsync(1);
+    await next;
+    expect(starts).toHaveLength(2);
+    expect(starts[1] - t0).toBe(800);
+  });
+});

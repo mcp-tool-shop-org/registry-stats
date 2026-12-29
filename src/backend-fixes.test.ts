@@ -1,5 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { npm, dailyToRange30 } from './providers/npm.js';
+import type { IncomingMessage, ServerResponse } from 'node:http';
+import { npm, dailyToRange30, MAX_RANGE_DAYS } from './providers/npm.js';
+import { RegistryError } from './types.js';
 import { inferPortfolio } from './inference.js';
 
 /**
@@ -367,5 +369,100 @@ describe('registry list flags', () => {
     expect(missed.stderr).toContain('not found on any registry');
     expect(missed.stdout.trim()).toBe('');
     expect(h.stats.compare).toHaveBeenCalledWith('left-pad', ['npm', 'pypi'], expect.anything());
+  });
+});
+
+describe('npm.getRange date span cap', () => {
+  afterEach(() => {
+    vi.useRealTimers();
+    vi.doMock('./index.js', () => ({
+      stats: h.stats,
+      createCache: h.createCache,
+      calc: h.calc,
+    }));
+    vi.doMock('./server.js', () => ({ serve: h.serve }));
+  });
+
+  it('allows multi-chunk spans up to exact MAX_RANGE_DAYS', async () => {
+    vi.resetModules();
+    vi.useFakeTimers();
+    const { npm: freshNpm, MAX_RANGE_DAYS: freshMax } = await import('./providers/npm.js');
+    const calls: string[] = [];
+    globalThis.fetch = vi.fn(async (input: string | URL | Request) => {
+      const url = typeof input === 'string' ? input : input instanceof URL ? input.toString() : input.url;
+      calls.push(url);
+      return {
+        ok: true,
+        status: 200,
+        statusText: 'OK',
+        headers: { get: () => null },
+        json: async () => ({ downloads: [{ day: '2020-01-01', downloads: 1 }], start: '2020-01-01', end: '2020-01-01', package: 'express' }),
+      } as unknown as Response;
+    });
+
+    const start = '2020-01-01';
+    const maxEnd = new Date(Date.UTC(2020, 0, 1) + (freshMax - 1) * 86_400_000).toISOString().slice(0, 10);
+    const pending = freshNpm.getRange!('express', start, maxEnd);
+    let settled = false;
+    pending.finally(() => { settled = true; });
+    for (let i = 0; i < 10 && !settled; i++) {
+      await vi.advanceTimersByTimeAsync(1_000);
+    }
+    const rows = await pending;
+    expect(freshMax).toBe(549 * 5);
+    expect(calls).toHaveLength(5);
+    expect(rows).toHaveLength(5);
+  });
+
+  it('rejects spans exceeding MAX_RANGE_DAYS with RegistryError 400 and zero fetches', async () => {
+    const fetchMock = vi.fn();
+    globalThis.fetch = fetchMock;
+
+    const start = '2020-01-01';
+    const overEnd = new Date(Date.UTC(2020, 0, 1) + MAX_RANGE_DAYS * 86_400_000).toISOString().slice(0, 10);
+    await expect(npm.getRange!('express', start, overEnd)).rejects.toMatchObject({
+      registry: 'npm',
+      statusCode: 400,
+    });
+    await expect(npm.getRange!('express', '1900-01-01', '2100-01-01')).rejects.toThrow(RegistryError);
+    expect(fetchMock).not.toHaveBeenCalled();
+  });
+
+  it('returns HTTP 400 from real createHandler with zero upstream fetches for excessive range', async () => {
+    const fetchMock = vi.fn();
+    globalThis.fetch = fetchMock;
+
+    vi.resetModules();
+    vi.doUnmock('./index.js');
+    vi.doUnmock('./server.js');
+    const { createHandler } = await import('./server.js');
+    const handler = createHandler({ cache: false });
+
+    let status = 0;
+    let body = '';
+    const req = {
+      method: 'GET',
+      url: '/range/npm/express?start=1900-01-01&end=2100-01-01',
+      headers: {},
+      socket: { remoteAddress: '127.0.0.1' },
+    } as unknown as IncomingMessage;
+    const resObj = {
+      headersSent: false,
+      setHeader() {},
+      writeHead(code: number) {
+        status = code;
+        resObj.headersSent = true;
+      },
+      end(chunk?: string) {
+        if (chunk) body += String(chunk);
+      },
+      destroy() {},
+    };
+    const res = resObj as unknown as ServerResponse;
+
+    await handler(req, res);
+    expect(status).toBe(400);
+    expect(JSON.parse(body).error).toContain(`maximum is ${MAX_RANGE_DAYS} days`);
+    expect(fetchMock).not.toHaveBeenCalled();
   });
 });

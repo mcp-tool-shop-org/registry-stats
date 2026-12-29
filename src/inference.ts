@@ -236,8 +236,7 @@ const DAY_NAMES = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
  *   (see inline comment) and an approximate DoF correction for weighted RSE.
  *   Both are adequate for windows of 7-14 points but not for long series.
  */
-export function forecast(series: number[], days = 7): ForecastPoint[] {
-  series = sanitize(series);
+function forecastClean(series: number[], days = 7): ForecastPoint[] {
   if (series.length < 7 || !Number.isFinite(days) || days <= 0) return [];
 
   // Use last 14 days (or all if fewer)
@@ -303,6 +302,9 @@ export function forecast(series: number[], days = 7): ForecastPoint[] {
   return results;
 }
 
+export function forecast(series: number[], days = 7): ForecastPoint[] {
+  return forecastClean(sanitize(series), days);
+}
 /**
  * Detect anomalies using adaptive z-score with rolling baseline.
  * More sophisticated than simple global z-score — uses a 14-day rolling
@@ -313,11 +315,11 @@ export function forecast(series: number[], days = 7): ForecastPoint[] {
  * - NaN/Infinity values are filtered before processing.
  * - Uses sample stddev (n-1) for z-score computation.
  */
-export function detectAnomalies(series: number[], threshold = 2.0): Anomaly[] {
-  series = sanitize(series);
-  if (series.length < 7) return [];
+function detectAnomaliesClean(series: number[], threshold = 2.0): { anomalies: Anomaly[]; severeCount: number } {
+  if (series.length < 7) return { anomalies: [], severeCount: 0 };
 
   const anomalies: Anomaly[] = [];
+  let severeCount = 0;
   const windowSize = Math.min(14, Math.floor(series.length * 0.7));
 
   for (let i = windowSize; i < series.length; i++) {
@@ -328,7 +330,10 @@ export function detectAnomalies(series: number[], threshold = 2.0): Anomaly[] {
     if (s < 1) continue; // skip if basically no variance
 
     const zscore = (series[i] - m) / s;
-    if (Number.isFinite(zscore) && Math.abs(zscore) >= threshold) {
+    if (!Number.isFinite(zscore)) continue;
+    const absZ = Math.abs(zscore);
+    if (absZ >= 2.5) severeCount++;
+    if (absZ >= threshold) {
       const roundedZ = Math.round(zscore * 10) / 10;
       anomalies.push({
         day: i,
@@ -340,23 +345,25 @@ export function detectAnomalies(series: number[], threshold = 2.0): Anomaly[] {
     }
   }
 
-  return anomalies;
+  return { anomalies, severeCount };
+}
+
+export function detectAnomalies(series: number[], threshold = 2.0): Anomaly[] {
+  return detectAnomaliesClean(sanitize(series), threshold).anomalies;
 }
 
 /**
  * Segment a time series into directional trend segments.
- * Uses a simple piecewise linear approach with minimum segment length.
+ * Uses incremental scaled sums for O(n) piecewise linear segmentation.
  *
  * @remarks
  * - NaN/Infinity values are filtered before processing.
- * - O(n^2) complexity: calls linearRegression in a nested loop. Designed for
- *   series of up to ~365 points. Input is capped at 1000 elements as a safety guard.
+ * - Input is capped at the last 1000 elements as a safety guard.
  */
-export function segmentTrends(series: number[], minSegmentLength = 5): TrendSegment[] {
-  series = sanitize(series);
+function segmentTrendsClean(series: number[], minSegmentLength = 5): TrendSegment[] {
   if (series.length < minSegmentLength) return [];
 
-  // Cap input length to avoid O(n^2) blowup on unexpectedly large series
+  // Cap input length to bound work on unexpectedly large series
   if (series.length > 1000) {
     series = series.slice(-1000);
   }
@@ -365,30 +372,77 @@ export function segmentTrends(series: number[], minSegmentLength = 5): TrendSegm
   let segStart = 0;
 
   while (segStart < series.length - minSegmentLength + 1) {
+    let scale = 0;
+    let sumY = 0;
+    let sumXY = 0;
+
+    // Seed running scaled sums with the minimum segment window
+    for (let i = 0; i < minSegmentLength; i++) {
+      const v = series[segStart + i];
+      const absV = Math.abs(v);
+      if (absV > scale) {
+        if (scale > 0) {
+          const ratio = scale / absV;
+          sumY *= ratio;
+          sumXY *= ratio;
+        }
+        scale = absV;
+      }
+      if (scale > 0) {
+        const sy = v / scale;
+        sumY += sy;
+        sumXY += i * sy;
+      }
+    }
+
+    const slopeAt = (n: number): number => {
+      if (n < 2 || scale === 0) return 0;
+      const sumX = (n * (n - 1)) / 2;
+      const sumX2 = ((n - 1) * n * (2 * n - 1)) / 6;
+      const denom = n * sumX2 - sumX * sumX;
+      if (denom === 0) return 0;
+      const slope = ((n * sumXY - sumX * sumY) / denom) * scale;
+      return Number.isFinite(slope) ? slope : 0;
+    };
+
     // Find the longest consistent-direction segment
     let bestEnd = segStart + minSegmentLength - 1;
-    const initialSlope = linearRegression(series.slice(segStart, segStart + minSegmentLength)).slope;
-    const initialDir = initialSlope > 0.5 ? 'up' : initialSlope < -0.5 ? 'down' : 'flat';
+    let bestSlope = slopeAt(minSegmentLength);
+    const initialDir = bestSlope > 0.5 ? 'up' : bestSlope < -0.5 ? 'down' : 'flat';
 
     for (let end = segStart + minSegmentLength; end < series.length; end++) {
-      const seg = series.slice(segStart, end + 1);
-      const { slope } = linearRegression(seg);
+      const i = end - segStart;
+      const v = series[end];
+      const absV = Math.abs(v);
+      if (absV > scale) {
+        if (scale > 0) {
+          const ratio = scale / absV;
+          sumY *= ratio;
+          sumXY *= ratio;
+        }
+        scale = absV;
+      }
+      if (scale > 0) {
+        const sy = v / scale;
+        sumY += sy;
+        sumXY += i * sy;
+      }
+
+      const slope = slopeAt(i + 1);
       const dir = slope > 0.5 ? 'up' : slope < -0.5 ? 'down' : 'flat';
       if (dir !== initialDir) break;
       bestEnd = end;
+      bestSlope = slope;
     }
 
-    const seg = series.slice(segStart, bestEnd + 1);
-    const { slope } = linearRegression(seg);
-    const direction = slope > 0.5 ? 'up' : slope < -0.5 ? 'down' : 'flat';
-    const roundedSlope = Math.round(slope * 10) / 10;
-    const rawMagnitude = seg[seg.length - 1] - seg[0];
+    const roundedSlope = Math.round(bestSlope * 10) / 10;
+    const rawMagnitude = series[bestEnd] - series[segStart];
 
     segments.push({
       start: segStart,
       end: bestEnd,
-      direction,
-      slope: Number.isFinite(roundedSlope) ? roundedSlope : slope,
+      direction: initialDir,
+      slope: Number.isFinite(roundedSlope) ? roundedSlope : bestSlope,
       magnitude: Number.isFinite(rawMagnitude) ? Math.round(rawMagnitude) : 0,
     });
 
@@ -396,6 +450,10 @@ export function segmentTrends(series: number[], minSegmentLength = 5): TrendSegm
   }
 
   return segments;
+}
+
+export function segmentTrends(series: number[], minSegmentLength = 5): TrendSegment[] {
+  return segmentTrendsClean(sanitize(series), minSegmentLength);
 }
 
 /**
@@ -411,8 +469,7 @@ export function segmentTrends(series: number[], minSegmentLength = 5): TrendSegm
  * @remarks
  * - NaN/Infinity values are filtered before processing.
  */
-export function detectSeasonality(series: number[], _startDaysAgo?: number, referenceDate?: Date): { dayOfWeek: number[]; peakDay: string } | null {
-  series = sanitize(series);
+function detectSeasonalityClean(series: number[], _startDaysAgo?: number, referenceDate?: Date): { dayOfWeek: number[]; peakDay: string } | null {
   if (series.length < 14) return null;
 
   // Group by day of week. Anchor the NEWEST element (last index) to
@@ -443,6 +500,10 @@ export function detectSeasonality(series: number[], _startDaysAgo?: number, refe
   };
 }
 
+export function detectSeasonality(series: number[], _startDaysAgo?: number, referenceDate?: Date): { dayOfWeek: number[]; peakDay: string } | null {
+  return detectSeasonalityClean(sanitize(series), _startDaysAgo, referenceDate);
+}
+
 /**
  * Compute a composite momentum score (-100 to +100).
  * Combines: short-term trend, acceleration, volume, and consistency.
@@ -451,8 +512,7 @@ export function detectSeasonality(series: number[], _startDaysAgo?: number, refe
  * - Requires at least 14 data points; returns 0 otherwise.
  * - NaN/Infinity values are filtered before processing.
  */
-export function computeMomentum(series: number[]): number {
-  series = sanitize(series);
+function computeMomentumClean(series: number[]): number {
   if (series.length < 14) return 0;
 
   const last7 = series.slice(-7);
@@ -486,6 +546,10 @@ export function computeMomentum(series: number[]): number {
   const rawDir = Number.isFinite(dirScore) ? dirScore : 0;
   const rawAccel = Number.isFinite(accelScore) ? accelScore : 0;
   return Math.round(Math.max(-100, Math.min(100, rawDir + rawAccel + consistencyScore + volumeScore)));
+}
+
+export function computeMomentum(series: number[]): number {
+  return computeMomentumClean(sanitize(series));
 }
 
 // ── Yearly Progress ──────────────────────────────────────────
@@ -600,20 +664,19 @@ export function computeYearlyProgress(
  * Compute a health score (0-100) for a package based on its 30-day series.
  * Grade scale: A (80-100), B (60-79), C (40-59), D (20-39), F (0-19).
  */
-export function computeHealthScore(
+function computeHealthScoreClean(
   name: string,
   registry: string,
-  series: number[] | null,
+  clean: number[] | null,
   momentum: number,
+  severeAnomalyCount?: number,
 ): PackageHealthScore {
   const empty: PackageHealthScore = {
     name, registry, score: 0, grade: 'F',
     components: { activity: 0, consistency: 0, growth: 0, stability: 0 },
   };
 
-  if (!series) return empty;
-  const clean = sanitize(series);
-  if (clean.length < 7) return empty;
+  if (!clean || clean.length < 7) return empty;
 
   // Activity (0-25): does the package have meaningful downloads?
   const last7SumRaw = clean.slice(-7).reduce((a, b) => a + Math.max(0, b), 0);
@@ -634,8 +697,8 @@ export function computeHealthScore(
   const growth = Math.round(Math.max(0, Math.min(25, (safeMomentum + 100) / 8)));
 
   // Stability (0-25): fewer anomalies = more stable
-  const anomalies = detectAnomalies(clean, 2.5);
-  const anomalyPenalty = Math.min(25, anomalies.length * 8);
+  const anomalyCount = severeAnomalyCount ?? detectAnomaliesClean(clean, 2.5).severeCount;
+  const anomalyPenalty = Math.min(25, anomalyCount * 8);
   const stability = Math.max(0, 25 - anomalyPenalty);
 
   const score = activity + consistency + growth + stability;
@@ -646,6 +709,15 @@ export function computeHealthScore(
     name, registry, score, grade,
     components: { activity, consistency, growth, stability },
   };
+}
+
+export function computeHealthScore(
+  name: string,
+  registry: string,
+  series: number[] | null,
+  momentum: number,
+): PackageHealthScore {
+  return computeHealthScoreClean(name, registry, series ? sanitize(series) : null, momentum);
 }
 
 // ── Actionable Advice ────────────────────────────────────────
@@ -881,10 +953,15 @@ export function inferPortfolio(
   }>,
   opts: { gini?: number; npmPct?: number; totalWeekly?: number } = {},
 ): PortfolioInference {
+  const cleanedSeries: Array<number[] | null> = leaderboard.map((row) =>
+    row.range30 ? sanitize(row.range30) : null,
+  );
   const packages: PackageInference[] = [];
+  const severeAnomalyCounts: number[] = [];
 
-  for (const row of leaderboard) {
-    const series = row.range30 ? sanitize(row.range30) : null;
+  for (let i = 0; i < leaderboard.length; i++) {
+    const row = leaderboard[i];
+    const series = cleanedSeries[i];
     if (!series || series.length < 7) {
       packages.push({
         name: row.name,
@@ -895,17 +972,20 @@ export function inferPortfolio(
         seasonality: null,
         momentum: 0,
       });
+      severeAnomalyCounts.push(0);
       continue;
     }
 
+    const { anomalies, severeCount } = detectAnomaliesClean(series, 2.0);
+    severeAnomalyCounts.push(severeCount);
     packages.push({
       name: row.name,
       registry: row.registry,
-      forecast7: forecast(series, 7),
-      anomalies: detectAnomalies(series),
-      trendSegments: segmentTrends(series),
-      seasonality: detectSeasonality(series, 30),
-      momentum: computeMomentum(series),
+      forecast7: forecastClean(series, 7),
+      anomalies,
+      trendSegments: segmentTrendsClean(series),
+      seasonality: detectSeasonalityClean(series, 30),
+      momentum: computeMomentumClean(series),
     });
   }
 
@@ -924,9 +1004,10 @@ export function inferPortfolio(
   const safeWeek = (w: number | undefined): number => (typeof w === 'number' && Number.isFinite(w) && w > 0 ? w : 0);
   const totalWeek = leaderboard.reduce((s, r) => s + safeWeek(r.week), 0);
   let weightedMomentum = 0;
-  for (const pkg of packages) {
-    const row = leaderboard.find((r) => r.name === pkg.name && r.registry === pkg.registry);
-    const weight = Number.isFinite(totalWeek) && totalWeek > 0 ? safeWeek(row?.week) / totalWeek : 1 / Math.max(1, packages.length);
+  for (let i = 0; i < packages.length; i++) {
+    const pkg = packages[i];
+    const row = leaderboard[i];
+    const weight = Number.isFinite(totalWeek) && totalWeek > 0 ? safeWeek(row.week) / totalWeek : 1 / Math.max(1, packages.length);
     weightedMomentum += pkg.momentum * (Number.isFinite(weight) ? weight : 0);
   }
   if (!Number.isFinite(weightedMomentum)) weightedMomentum = 0;
@@ -948,8 +1029,8 @@ export function inferPortfolio(
   // A drop in concentration means the portfolio became MORE diverse.
   const firstHalfTotals: number[] = [];
   const lastHalfTotals: number[] = [];
-  for (const row of leaderboard) {
-    const series = row.range30 ? sanitize(row.range30) : null;
+  for (let i = 0; i < cleanedSeries.length; i++) {
+    const series = cleanedSeries[i];
     // Need at least 2 days to split into two non-empty halves.
     if (!series || series.length < 2) continue;
     const split = Math.floor(series.length / 2);
@@ -970,10 +1051,9 @@ export function inferPortfolio(
   const recommendations = generateRecommendations(packages, opts);
 
   // Health scores for each package
-  const healthScores = leaderboard.map((row) => {
-    const pkg = packages.find((p) => p.name === row.name && p.registry === row.registry);
-    return computeHealthScore(row.name, row.registry, row.range30 ?? null, pkg?.momentum ?? 0);
-  });
+  const healthScores = leaderboard.map((row, i) =>
+    computeHealthScoreClean(row.name, row.registry, cleanedSeries[i], packages[i].momentum, severeAnomalyCounts[i]),
+  );
 
   // Actionable advice (richer than recommendations)
   const actionableAdvice = generateActionableAdvice(packages, healthScores, opts);
