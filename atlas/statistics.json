@@ -97,7 +97,7 @@
       "confidence": "low",
       "highWater": null,
       "name": "site",
-      "qualifyingSourceCommits": 10,
+      "qualifyingSourceCommits": 11,
       "rebaseline": null
     },
     {
@@ -116,7 +116,7 @@
       "confidence": "low",
       "highWater": null,
       "name": "src",
-      "qualifyingSourceCommits": 16,
+      "qualifyingSourceCommits": 17,
       "rebaseline": null
     },
     {
@@ -132,7 +132,7 @@
       "confidence": "low",
       "highWater": null,
       "name": "test",
-      "qualifyingSourceCommits": 14,
+      "qualifyingSourceCommits": 15,
       "rebaseline": null
     }
   ],
@@ -245,8 +245,8 @@
         "path": "SHIP_GATE.md"
       },
       {
-        "commits": 17,
-        "lines": 618,
+        "commits": 18,
+        "lines": 644,
         "path": "atlas/README.md"
       },
       {
@@ -255,18 +255,18 @@
         "path": "atlas/boundaries.yaml"
       },
       {
-        "commits": 17,
-        "lines": 2443,
+        "commits": 18,
+        "lines": 2507,
         "path": "atlas/page.json"
       },
       {
-        "commits": 17,
-        "lines": 4999,
+        "commits": 18,
+        "lines": 5079,
         "path": "atlas/statistics.json"
       },
       {
-        "commits": 17,
-        "lines": 13236,
+        "commits": 18,
+        "lines": 13664,
         "path": "atlas/structure.json"
       },
       {
@@ -415,8 +415,8 @@
         "path": "site/scripts/audit.mjs"
       },
       {
-        "commits": 5,
-        "lines": 387,
+        "commits": 6,
+        "lines": 424,
         "path": "site/scripts/fetch-stats.mjs"
       },
       {
@@ -490,8 +490,8 @@
         "path": "site/src/site-config.ts"
       },
       {
-        "commits": 1,
-        "lines": 58,
+        "commits": 2,
+        "lines": 86,
         "path": "site/src/styles/global.css"
       },
       {
@@ -520,8 +520,8 @@
         "path": "src/calc.ts"
       },
       {
-        "commits": 5,
-        "lines": 720,
+        "commits": 6,
+        "lines": 751,
         "path": "src/cli.cover.test.ts"
       },
       {
@@ -530,8 +530,8 @@
         "path": "src/cli.test.ts"
       },
       {
-        "commits": 6,
-        "lines": 406,
+        "commits": 7,
+        "lines": 461,
         "path": "src/cli.ts"
       },
       {
@@ -550,13 +550,13 @@
         "path": "src/fetch.cover.test.ts"
       },
       {
-        "commits": 6,
-        "lines": 323,
+        "commits": 7,
+        "lines": 327,
         "path": "src/fetch.ts"
       },
       {
-        "commits": 8,
-        "lines": 279,
+        "commits": 9,
+        "lines": 378,
         "path": "src/index.ts"
       },
       {
@@ -575,8 +575,8 @@
         "path": "src/providers/github.ts"
       },
       {
-        "commits": 3,
-        "lines": 61,
+        "commits": 4,
+        "lines": 66,
         "path": "src/providers/npm.ts"
       },
       {
@@ -585,8 +585,8 @@
         "path": "src/providers/nuget.ts"
       },
       {
-        "commits": 3,
-        "lines": 48,
+        "commits": 4,
+        "lines": 106,
         "path": "src/providers/pypi.ts"
       },
       {
@@ -635,8 +635,8 @@
         "path": "test/engine-gaps.test.ts"
       },
       {
-        "commits": 1,
-        "lines": 261,
+        "commits": 2,
+        "lines": 282,
         "path": "test/fetch-stats-pipeline.test.ts"
       },
       {
@@ -665,13 +665,18 @@
         "path": "test/nuget.test.ts"
       },
       {
+        "commits": 1,
+        "lines": 60,
+        "path": "test/performance.test.ts"
+      },
+      {
         "commits": 3,
         "lines": 48,
         "path": "test/published-surfaces.test.ts"
       },
       {
-        "commits": 3,
-        "lines": 100,
+        "commits": 4,
+        "lines": 235,
         "path": "test/pypi.test.ts"
       },
       {
@@ -690,8 +695,8 @@
         "path": "test/server.test.ts"
       },
       {
-        "commits": 4,
-        "lines": 195,
+        "commits": 5,
+        "lines": 204,
         "path": "test/signal.test.ts"
       },
       {
@@ -720,9 +725,9 @@
     "level": "low",
     "reason": "fewer than 25 source files reach 10 revisions in the window"
   },
-  "generatedAt": "2026-12-29T22:47:27.768Z",
+  "generatedAt": "2026-12-29T23:00:18.304Z",
   "generatedFrom": {
-    "commit": "c2fd874b91eaff31e1d70d17f6fd26a379c43a3c"
+    "commit": "e01f92bcbbe8d0b47139ab2fd8309b3f570c56bd"
   },
   "packageImports": {
     "filesWithLeftOutImports": 0,
@@ -743,43 +748,43 @@
     {
       "a": "atlas/README.md",
       "b": "atlas/page.json",
-      "either": 13,
-      "shared": 13,
+      "either": 14,
+      "shared": 14,
       "strength": 1
     },
     {
       "a": "atlas/README.md",
       "b": "atlas/statistics.json",
-      "either": 13,
-      "shared": 13,
+      "either": 14,
+      "shared": 14,
       "strength": 1
     },
     {
       "a": "atlas/README.md",
       "b": "atlas/structure.json",
-      "either": 13,
-      "shared": 13,
+      "either": 14,
+      "shared": 14,
       "strength": 1
     },
     {
       "a": "atlas/page.json",
       "b": "atlas/statistics.json",
-      "either": 13,
-      "shared": 13,
+      "either": 14,
+      "shared": 14,
       "strength": 1
     },
     {
       "a": "atlas/page.json",
       "b": "atlas/structure.json",
-      "either": 13,
-      "shared": 13,
+      "either": 14,
+      "shared": 14,
       "strength": 1
     },
     {
       "a": "atlas/statistics.json",
       "b": "atlas/structure.json",
-      "either": 13,
-      "shared": 13,
+      "either": 14,
+      "shared": 14,
       "strength": 1
     },
     {
@@ -856,16 +861,16 @@
     "floor": "fallen",
     "floorHeld": false,
     "floorTrigger": "revision-depth",
-    "headDate": "2026-12-29T13:55:08-05:00",
+    "headDate": "2026-12-29T17:50:31-05:00",
     "inScopeFiles": 156,
     "pinnedStart": null,
     "priorFloor": "fallen",
-    "qualifyingCommits": 50,
+    "qualifyingCommits": 51,
     "qualifyingMinimum": 30,
     "revisions": 5,
     "shared": 10,
     "sharedFloorUsed": 3,
-    "since": "2026-07-02T18:55:08.000Z",
+    "since": "2026-07-02T22:50:31.000Z",
     "sourceExtensions": [
       ".js",
       ".mjs",

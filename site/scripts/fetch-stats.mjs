@@ -31,8 +31,8 @@ function getDeadline() {
 }
 
 /** Options for one phase: the shared ones plus a signal that ends the phase. */
-function phaseOpts(opts) {
-  return { ...opts, signal: AbortSignal.any([getDeadline(), AbortSignal.timeout(PHASE_BUDGET_MS)]) };
+function phaseOpts(opts, budget = PHASE_BUDGET_MS) {
+  return { ...opts, signal: AbortSignal.any([getDeadline(), AbortSignal.timeout(budget)]) };
 }
 
 function budgetNote(signal, phase) {
@@ -306,6 +306,10 @@ export async function fetchAllRegistries(registryLists, prevLeaderboard, trackEr
   const entries = Object.entries(registryLists);
   const settled = await Promise.all(
     entries.map(async ([registry, packages]) => {
+      // Start both npm phase budgets before discovery. A fast discovery
+      // leaves the unused time available for throttled scoped requests.
+      const combined = registry === "npm" && maintainer;
+      const ropts = phaseOpts(opts, combined ? 2 * PHASE_BUDGET_MS : PHASE_BUDGET_MS);
       if (registry === "npm") {
         const names = new Set(packages);
         if (maintainer) {
@@ -326,10 +330,12 @@ export async function fetchAllRegistries(registryLists, prevLeaderboard, trackEr
       const items = [];
       // Per-registry budget. After an abort, the individual pass below still
       // returns anything the bulk pass cached and marks the rest stale at once.
-      const ropts = phaseOpts(opts);
-
       try {
         const results = await stats.bulk(registry, packages, ropts);
+        // Partial failures are carried alongside successful rows.
+        for (const error of results.errors ?? []) {
+          trackError(registry + ".bulk", "Request failed (status " + error.statusCode + ")");
+        }
         for (let i = 0; i < packages.length; i++) {
           const r = results[i];
           if (r === null) {
