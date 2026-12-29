@@ -119,9 +119,9 @@ function relativeTime(iso: string) {
 }
 
 function confidenceBadge(conf: string) {
-  if (conf === 'ok') return '\u2705';
-  if (conf === 'partial') return '\u26A0\uFE0F';
-  return '\u26D4';
+  if (conf === 'ok') return { icon: '\u2705', label: 'OK', cls: 'status-success' };
+  if (conf === 'partial') return { icon: '\u26A0\uFE0F', label: 'Partial', cls: 'status-warning' };
+  return { icon: '\u26D4', label: 'Missing', cls: 'status-danger' };
 }
 
 const totals = data?.totals;
@@ -172,7 +172,7 @@ function miniSparkSvg(range30: number[] | null): string {
   const vals = range30.slice(-7);
   const mx = Math.max(1, ...vals);
   const pts = vals.map((v, i) => `${(i / 6) * 48},${16 - (v / mx) * 14}`).join(' ');
-  return `<svg viewBox="0 0 48 18" class="inline-block w-12 h-4 ml-1 align-middle" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="${pts}" /></svg>`;
+  return `<svg aria-hidden="true" focusable="false" viewBox="0 0 48 18" class="inline-block w-12 h-4 ml-1 align-middle" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="${pts}" /></svg>`;
 }
 
 // ── Expanded executive metrics ──
@@ -388,7 +388,7 @@ const chatContext = !missing && data ? JSON.stringify({
   title="Dashboard — Registry Pulse"
   description="Live download statistics across npm, PyPI, NuGet, VS Code Marketplace, Docker Hub, and GitHub Releases"
 >
-  <AppNav active="dashboard" hasSnapshot={!missing} />
+  <AppNav slot="header" active="dashboard" hasSnapshot={!missing} />
 
   <div class="mx-auto max-w-6xl px-4">
     {/* ── Guard panel — no snapshot ── */}
@@ -435,12 +435,12 @@ const chatContext = !missing && data ? JSON.stringify({
       </div>
 
       {/* ── Tab bar ── */}
-      <nav class="flex gap-1 border-b border-edge mb-6" role="tablist" id="tab-bar">
-        <button type="button" role="tab" id="tab-btn-home" aria-controls="tab-home" data-tab="home" class="tab-btn tab-active" aria-selected="true">Home</button>
-        <button type="button" role="tab" id="tab-btn-analytics" aria-controls="tab-analytics" data-tab="analytics" class="tab-btn" aria-selected="false">Analytics</button>
-        <button type="button" role="tab" id="tab-btn-leaderboard" aria-controls="tab-leaderboard" data-tab="leaderboard" class="tab-btn" aria-selected="false">Leaderboard</button>
-        <button type="button" role="tab" id="tab-btn-help" aria-controls="tab-help" data-tab="help" class="tab-btn" aria-selected="false">Help</button>
-      </nav>
+      <div class="flex gap-1 border-b border-edge mb-6" role="tablist" id="tab-bar" aria-label="Dashboard sections">
+        <button type="button" role="tab" id="tab-btn-home" aria-controls="tab-home" data-tab="home" class="tab-btn tab-active" aria-selected="true" tabindex="0">Home</button>
+        <button type="button" role="tab" id="tab-btn-analytics" aria-controls="tab-analytics" data-tab="analytics" class="tab-btn" aria-selected="false" tabindex="-1">Analytics</button>
+        <button type="button" role="tab" id="tab-btn-leaderboard" aria-controls="tab-leaderboard" data-tab="leaderboard" class="tab-btn" aria-selected="false" tabindex="-1">Leaderboard</button>
+        <button type="button" role="tab" id="tab-btn-help" aria-controls="tab-help" data-tab="help" class="tab-btn" aria-selected="false" tabindex="-1">Help</button>
+      </div>
 
       {/* ── Tab: Home ── */}
       <div id="tab-home" class="tab-panel" role="tabpanel" aria-labelledby="tab-btn-home">
@@ -451,7 +451,7 @@ const chatContext = !missing && data ? JSON.stringify({
           <div class="flex items-center justify-between gap-3 flex-wrap mb-4">
             <div>
               <h2 class="text-lg font-semibold text-heading flex items-center gap-2">
-                <span class="text-xl">{"\uD83E\uDD99"}</span> Pulse
+                <span aria-hidden="true" class="text-xl">{"\uD83E\uDD99"}</span> Pulse
               </h2>
               <p class="mt-0.5 text-xs text-dim">Your registry co-pilot &bull; Powered by Ollama &bull; Local model on this machine</p>
             </div>
@@ -460,29 +460,29 @@ const chatContext = !missing && data ? JSON.stringify({
                 <span id="ollama-dot" class="inline-block w-2 h-2 rounded-full bg-zinc-500"></span>
                 <span id="ollama-label" class="text-dim">Checking…</span>
               </div>
-              <select id="ollama-model" class="rounded-lg border border-edge bg-surface px-2.5 py-1.5 text-xs text-heading disabled:opacity-50" disabled>
+              <select id="ollama-model" aria-label="Ollama model" class="rounded-lg border border-edge bg-surface px-2.5 py-1.5 text-xs text-heading disabled:opacity-50" disabled>
                 <option>No models</option>
               </select>
-              <button id="chat-clear" class="text-xs text-dim hover:text-heading transition-colors" title="Clear history">Clear</button>
+              <button type="button" id="chat-clear" class="text-xs text-dim hover:text-heading transition-colors" title="Clear history">Clear</button>
               <div id="voice-controls" class="hidden flex items-center gap-1.5">
                 <span id="voice-dot" class="inline-block w-2 h-2 rounded-full bg-emerald-400"></span>
-                <select id="voice-select" class="rounded-lg border border-edge bg-surface px-2 py-1 text-xs text-heading">
+                <select id="voice-select" aria-label="Voice preset" class="rounded-lg border border-edge bg-surface px-2 py-1 text-xs text-heading">
                   <option value="bm_george">George (Narrator)</option>
                   <option value="af_bella">Bella (Assistant)</option>
                   <option value="bf_emma">Emma (Storyteller)</option>
                   <option value="am_michael">Michael (Announcer)</option>
                 </select>
-                <button id="voice-auto-btn" class="text-dim hover:text-heading transition-colors" title="Toggle auto-speak">
-                  <svg id="voice-auto-on" class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.536 8.464a5 5 0 010 7.072M17.95 6.05a8 8 0 010 11.9M11 5L6 9H2v6h4l5 4V5z"></path></svg>
-                  <svg id="voice-auto-off" class="w-4 h-4 hidden" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5.586 15H2v-6h4l5-4v14l-3.29-2.71M17 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2"></path></svg>
+                <button type="button" id="voice-auto-btn" aria-label="Auto-speak responses" aria-pressed="true" class="min-w-6 min-h-6 inline-flex items-center justify-center text-dim hover:text-heading transition-colors" title="Toggle auto-speak">
+                  <svg id="voice-auto-on" aria-hidden="true" focusable="false" class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.536 8.464a5 5 0 010 7.072M17.95 6.05a8 8 0 010 11.9M11 5L6 9H2v6h4l5 4V5z"></path></svg>
+                  <svg id="voice-auto-off" aria-hidden="true" focusable="false" class="w-4 h-4 hidden" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5.586 15H2v-6h4l5-4v14l-3.29-2.71M17 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2"></path></svg>
                 </button>
               </div>
-              <button id="chat-settings-btn" class="text-dim hover:text-heading transition-colors" title="Data connectors">
-                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.066 2.573c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.573 1.066c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.066-2.573c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"></path><circle cx="12" cy="12" r="3"></circle></svg>
+              <button type="button" id="chat-settings-btn" aria-label="Data connectors" aria-expanded="false" aria-controls="chat-settings-panel" class="min-w-6 min-h-6 inline-flex items-center justify-center text-dim hover:text-heading transition-colors" title="Data connectors">
+                <svg aria-hidden="true" focusable="false" class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.066 2.573c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.573 1.066c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.066-2.573c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"></path><circle cx="12" cy="12" r="3"></circle></svg>
               </button>
-              <button id="chat-fullscreen-btn" class="text-dim hover:text-heading transition-colors" title="Toggle fullscreen">
-                <svg id="chat-expand-icon" class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 8V4h4M20 8V4h-4M4 16v4h4M20 16v4h-4"></path></svg>
-                <svg id="chat-collapse-icon" class="w-4 h-4 hidden" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 4v4H4M15 4v4h5M9 20v-4H4M15 20v-4h5"></path></svg>
+              <button type="button" id="chat-fullscreen-btn" aria-label="Toggle fullscreen chat" aria-pressed="false" class="min-w-6 min-h-6 inline-flex items-center justify-center text-dim hover:text-heading transition-colors" title="Toggle fullscreen">
+                <svg id="chat-expand-icon" aria-hidden="true" focusable="false" class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 8V4h4M20 8V4h-4M4 16v4h4M20 16v4h-4"></path></svg>
+                <svg id="chat-collapse-icon" aria-hidden="true" focusable="false" class="w-4 h-4 hidden" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 4v4H4M15 4v4h5M9 20v-4H4M15 20v-4h5"></path></svg>
               </button>
             </div>
           </div>
@@ -491,16 +491,16 @@ const chatContext = !missing && data ? JSON.stringify({
           <div id="chat-settings-panel" class="hidden mb-4 rounded-xl border border-edge bg-surface p-4">
             <div class="flex items-center justify-between mb-3">
               <div class="text-sm font-semibold text-heading">Data Connectors</div>
-              <button id="chat-settings-close" class="text-xs text-dim hover:text-heading transition-colors">Close</button>
+              <button type="button" id="chat-settings-close" class="text-xs text-dim hover:text-heading transition-colors">Close</button>
             </div>
             <div class="space-y-4">
               <!-- Voice Server -->
               <div>
-                <label class="block text-xs font-medium text-heading mb-1">Voice Server</label>
+                <div class="block text-xs font-medium text-heading mb-1">Voice Server</div>
                 <div class="flex items-center gap-2">
                   <span id="voice-status-dot" class="inline-block w-2 h-2 rounded-full bg-zinc-500"></span>
                   <span id="voice-status-label" class="text-xs text-dim">Checking…</span>
-                  <button id="voice-check-btn" class="ml-auto rounded-lg border border-edge px-3 py-1.5 text-xs text-heading hover:bg-surface-strong transition-colors">Check</button>
+                  <button type="button" id="voice-check-btn" class="ml-auto rounded-lg border border-edge px-3 py-1.5 text-xs text-heading hover:bg-surface-strong transition-colors">Check</button>
                 </div>
                 <div id="voice-install-hint" class="hidden mt-2 rounded-lg border border-amber-500/30 bg-amber-500/10 p-2.5 text-[11px] text-dim">
                   <p class="font-medium text-heading mb-1">Voice server not detected</p>
@@ -511,18 +511,18 @@ const chatContext = !missing && data ? JSON.stringify({
               </div>
               <!-- GitHub PAT -->
               <div>
-                <label class="block text-xs font-medium text-heading mb-1">GitHub Personal Access Token</label>
+                <label for="gh-pat-input" class="block text-xs font-medium text-heading mb-1">GitHub Personal Access Token</label>
                 <div class="flex gap-2">
                   <input id="gh-pat-input" type="password" placeholder="ghp_..."
-                    class="flex-1 rounded-lg border border-edge bg-surface-strong px-3 py-1.5 text-xs text-heading placeholder:text-dim focus:outline-none focus:ring-2 focus:ring-accent/40" />
-                  <button id="gh-pat-save" class="rounded-lg bg-action text-action-text px-3 py-1.5 text-xs font-medium hover:bg-action-hover transition-colors">Save &amp; Test</button>
+                    class="flex-1 rounded-lg border border-edge bg-surface-strong px-3 py-1.5 text-xs text-heading placeholder:text-dim" />
+                  <button type="button" id="gh-pat-save" class="rounded-lg bg-action text-action-text px-3 py-1.5 text-xs font-medium hover:bg-action-hover transition-colors">Save &amp; Test</button>
                 </div>
-                <div id="gh-pat-status" class="mt-1.5 text-xs text-dim"></div>
+                <div id="gh-pat-status" role="status" aria-live="polite" aria-atomic="true" class="mt-1.5 text-xs text-dim"></div>
                 <p class="mt-1 text-[11px] text-dim">Read-only token for <code class="text-heading">mcp-tool-shop-org</code>. Stored locally, never sent anywhere except GitHub API.</p>
               </div>
               <!-- Web Search -->
               <div>
-                <label class="block text-xs font-medium text-heading mb-1">Web Search</label>
+                <label for="searx-url-input" class="block text-xs font-medium text-heading mb-1">Web Search</label>
                 <div class="flex items-center gap-2 mb-1.5">
                   <span id="wiki-status-dot" class="inline-block w-2 h-2 rounded-full bg-emerald-400"></span>
                   <span class="text-xs status-success">Wikipedia — always available</span>
@@ -533,8 +533,8 @@ const chatContext = !missing && data ? JSON.stringify({
                 </div>
                 <div class="flex gap-2 mt-1.5">
                   <input id="searx-url-input" type="text" placeholder="http://localhost:8888" value="http://localhost:8888"
-                    class="flex-1 rounded-lg border border-edge bg-surface-strong px-3 py-1.5 text-xs text-heading placeholder:text-dim focus:outline-none focus:ring-2 focus:ring-accent/40" />
-                  <button id="searx-check-btn" class="rounded-lg bg-action text-action-text px-3 py-1.5 text-xs font-medium hover:bg-action-hover transition-colors">Check</button>
+                    class="flex-1 rounded-lg border border-edge bg-surface-strong px-3 py-1.5 text-xs text-heading placeholder:text-dim" />
+                  <button type="button" id="searx-check-btn" class="rounded-lg bg-action text-action-text px-3 py-1.5 text-xs font-medium hover:bg-action-hover transition-colors">Check</button>
                 </div>
                 <p class="mt-1 text-[11px] text-dim">Wikipedia works automatically for knowledge questions. Install <a href="https://docs.searxng.org/admin/installation-docker.html" target="_blank" class="text-accent hover:underline">SearXNG</a> locally for broader web search.</p>
               </div>
@@ -548,11 +548,11 @@ const chatContext = !missing && data ? JSON.stringify({
           <div id="chat-progress" class="mt-2 hidden">
             <div class="flex items-center justify-between mb-1">
               <span class="text-xs text-dim flex items-center gap-1.5">
-                <svg class="chat-spinner" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                <svg aria-hidden="true" focusable="false" class="chat-spinner" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
                   <circle cx="12" cy="12" r="10" stroke-opacity="0.25"/>
                   <path d="M12 2a10 10 0 0 1 10 10" stroke-linecap="round"/>
                 </svg>
-                <span id="chat-progress-label">Thinking…</span>
+                <span id="chat-progress-label" role="status" aria-live="polite" aria-atomic="true">Thinking…</span>
               </span>
               <span id="chat-elapsed" class="text-xs text-dim tabular-nums">0.0s</span>
             </div>
@@ -564,18 +564,18 @@ const chatContext = !missing && data ? JSON.stringify({
           <!-- Voice banner — visible when server is offline -->
           <div id="voice-banner" class="mt-3 rounded-xl border border-amber-500/30 bg-amber-500/10 px-4 py-2.5 flex items-center justify-between gap-3">
             <div class="flex items-center gap-2 text-xs text-dim">
-              <svg class="w-4 h-4 status-warning flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.536 8.464a5 5 0 010 7.072M17.95 6.05a8 8 0 010 11.9M11 5L6 9H2v6h4l5 4V5z"></path></svg>
+              <svg aria-hidden="true" focusable="false" class="w-4 h-4 status-warning flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.536 8.464a5 5 0 010 7.072M17.95 6.05a8 8 0 010 11.9M11 5L6 9H2v6h4l5 4V5z"></path></svg>
               <span>Voice is available but the server isn't running.</span>
             </div>
-            <button id="voice-banner-help" class="flex-shrink-0 rounded-lg border border-edge px-3 py-1 text-xs text-heading hover:bg-surface-strong transition-colors">How to start</button>
+            <button type="button" id="voice-banner-help" class="flex-shrink-0 rounded-lg border border-edge px-3 py-1 text-xs text-heading hover:bg-surface-strong transition-colors">How to start</button>
           </div>
 
           <div class="mt-3 flex gap-2">
             <input id="chat-input" type="text" placeholder="What's on your mind?" aria-label="Ask Pulse about your registry stats"
-              class="flex-1 rounded-xl border border-edge bg-surface px-4 py-2.5 text-sm text-heading placeholder:text-dim focus:outline-none focus:ring-2 focus:ring-accent/40 disabled:opacity-50"
+              class="flex-1 rounded-xl border border-edge bg-surface px-4 py-2.5 text-sm text-heading placeholder:text-dim disabled:opacity-50"
               disabled />
-            <button id="chat-send" class="rounded-xl bg-action text-action-text px-5 py-2.5 text-sm font-medium hover:bg-action-hover transition-colors disabled:opacity-50 flex items-center gap-2" disabled>
-              <svg id="send-spinner" class="chat-spinner hidden" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+            <button type="button" id="chat-send" class="rounded-xl bg-action text-action-text px-5 py-2.5 text-sm font-medium hover:bg-action-hover transition-colors disabled:opacity-50 flex items-center gap-2" disabled>
+              <svg id="send-spinner" aria-hidden="true" focusable="false" class="chat-spinner hidden" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
                 <circle cx="12" cy="12" r="10" stroke-opacity="0.25"/>
                 <path d="M12 2a10 10 0 0 1 10 10" stroke-linecap="round"/>
               </svg>
@@ -780,8 +780,9 @@ const chatContext = !missing && data ? JSON.stringify({
                 return (
                   <div class="flex items-center justify-between gap-3 rounded-xl border border-edge px-4 py-3">
                     <div class="flex items-center gap-2">
-                      <span>{badge}</span>
+                      <span aria-hidden="true">{badge.icon}</span>
                       <span class="font-medium text-heading">{registryLabel(reg)}</span>
+                      <span class={`text-xs font-medium ${badge.cls}`}>{badge.label}</span>
                     </div>
                     <div class="text-sm text-dim tabular-nums">
                       {fetched}/{expected} fetched
@@ -877,15 +878,21 @@ const chatContext = !missing && data ? JSON.stringify({
               Aggregate npm daily downloads.
             </p>
 
-            <div id="sparkline-agg" class="sparkline mt-5" aria-label="30-day sparkline">
-              {sparkline30.map((n: number) => (
+            <div id="sparkline-agg" class="sparkline mt-5" role="group" aria-label="30-day npm daily downloads sparkline">
+              {sparkline30.map((n: number, i: number) => (
                 <span
                   class="spark"
+                  tabindex="0"
+                  role="img"
+                  aria-label={`Day ${i + 1} of ${sparkline30.length}: ${fmt.format(n)} downloads`}
+                  data-day={`Day ${i + 1} of ${sparkline30.length}`}
+                  data-value={String(n)}
                   style={`height:${Math.max(2, Math.round((Number(n) / sparkMax) * 100))}%`}
                   title={`${fmt.format(n)} downloads`}
                 />
               ))}
             </div>
+            <div id="sparkline-readout" class="mt-2 min-h-[1rem] text-xs text-dim tabular-nums" role="status" aria-live="polite" aria-atomic="true"></div>
           </div>
         </div>
       </section>
@@ -898,7 +905,7 @@ const chatContext = !missing && data ? JSON.stringify({
       {/* ── Executive Snapshot ── */}
       <div id="exec-snapshot" class:list={["mb-6 rounded-2xl border border-edge bg-surface-raised/50 p-5", { hidden: missing || !(data?.narrativeLines || data?.narrative) }]}>
         <div class="flex items-start justify-between gap-4 flex-wrap mb-3">
-          <div class="text-xs font-medium tracking-wide uppercase text-dim">Executive snapshot</div>
+          <h2 class="text-xs font-medium tracking-wide uppercase text-dim">Executive snapshot</h2>
           <div id="exec-meta" class="text-xs text-dim whitespace-nowrap text-right">
             {!missing && data && (<>Source: build-time fetch<br />{new Date(data.fetchedAt).toUTCString()}</>)}
           </div>
@@ -959,10 +966,10 @@ const chatContext = !missing && data ? JSON.stringify({
         <div class="mb-6 rounded-2xl border border-edge bg-surface-raised/50 p-5">
           <div class="flex items-center justify-between gap-3 flex-wrap mb-4">
             <div>
-              <div class="text-xs font-medium tracking-wide uppercase text-dim flex items-center gap-2">
+              <h2 class="text-xs font-medium tracking-wide uppercase text-dim flex items-center gap-2">
                 <span class="inline-block w-2 h-2 rounded-full bg-violet-400 animate-pulse"></span>
                 AI Inference Engine
-              </div>
+              </h2>
               <p class="mt-1 text-sm text-muted">Forecasting, anomaly detection, and automated recommendations.</p>
             </div>
           </div>
@@ -1008,12 +1015,21 @@ const chatContext = !missing && data ? JSON.stringify({
           {forecastTotal7.length > 0 && (
             <div class="rounded-xl border border-edge bg-surface p-4">
               <div class="flex items-center justify-between gap-3 mb-3">
-                <div class="text-sm font-semibold text-heading">7-Day Download Forecast</div>
+                <h3 class="text-sm font-semibold text-heading">7-Day Download Forecast</h3>
                 <div class="text-[10px] text-dim">Weighted linear regression + 80% CI</div>
               </div>
               <div class="mt-3" style="position:relative;height:160px;">
-                <canvas id="chart-forecast" role="img" aria-label="7-day download forecast line chart with weighted linear regression and 80% confidence interval"></canvas>
+                <canvas id="chart-forecast" role="img" aria-label="7-day download forecast line chart with weighted linear regression and 80% confidence interval" aria-describedby="chart-forecast-table-desc"></canvas>
               </div>
+              <details class="mt-3 text-xs">
+                <summary class="cursor-pointer text-dim hover:text-heading">View 7-day forecast data table</summary>
+                <div id="chart-forecast-table-desc" class="mt-2 overflow-x-auto">
+                  <table class="min-w-full text-xs">
+                    <thead><tr><th scope="col" class="text-left px-2 py-1 text-dim">Day</th><th scope="col" class="text-right px-2 py-1 text-dim">Actual</th><th scope="col" class="text-right px-2 py-1 text-dim">Forecast</th></tr></thead>
+                    <tbody><tr><td colspan="3" class="px-2 py-1 text-dim">Open Analytics to load forecast data.</td></tr></tbody>
+                  </table>
+                </div>
+              </details>
             </div>
           )}
 
@@ -1045,7 +1061,7 @@ const chatContext = !missing && data ? JSON.stringify({
           {/* ── Actionable Advice (enhanced) ── */}
           {actionableAdvice.length > 0 && (
             <div class="mt-4">
-              <div class="text-xs font-medium tracking-wide uppercase text-dim mb-2">Actionable Advice</div>
+              <h3 class="text-xs font-medium tracking-wide uppercase text-dim mb-2">Actionable Advice</h3>
               <div class="space-y-2">
                 {actionableAdvice.map((adv: any) => {
                   const sevColors = {
@@ -1061,9 +1077,9 @@ const chatContext = !missing && data ? JSON.stringify({
                     info: 'bg-surface-strong text-dim',
                   };
                   const urgBadge = {
-                    immediate: 'bg-rose-500/15 text-rose-300',
-                    'this-week': 'bg-amber-500/15 text-amber-300',
-                    'this-month': 'bg-blue-500/15 text-blue-300',
+                    immediate: 'bg-rose-500/15 status-danger',
+                    'this-week': 'bg-amber-500/15 status-warning',
+                    'this-month': 'bg-blue-500/15 status-info',
                     informational: 'bg-surface-strong text-dim',
                   };
                   const typeIcon = {
@@ -1104,7 +1120,7 @@ const chatContext = !missing && data ? JSON.stringify({
           {/* ── Health Scoreboard ── */}
           {healthScores.length > 0 && (
             <div class="mt-4">
-              <div class="text-xs font-medium tracking-wide uppercase text-dim mb-2">Package Health</div>
+              <h3 class="text-xs font-medium tracking-wide uppercase text-dim mb-2">Package Health</h3>
               <div class="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
                 {healthScores.slice(0, 12).map((h: any) => {
                   const gradeColor = {
@@ -1146,12 +1162,21 @@ const chatContext = !missing && data ? JSON.stringify({
           {historyData && historyData.weeklyPortfolio && historyData.weeklyPortfolio.length > 1 && (
             <div class="mt-4 rounded-xl border border-edge bg-surface p-4">
               <div class="flex items-center justify-between gap-3 mb-3">
-                <div class="text-sm font-semibold text-heading">Portfolio Trend</div>
+                <h3 class="text-sm font-semibold text-heading">Portfolio Trend</h3>
                 <div class="text-[10px] text-dim">{historyData.weeklyPortfolio.length} weeks tracked</div>
               </div>
               <div style="position:relative;height:160px;">
-                <canvas id="chart-yearly" role="img" aria-label="Portfolio trend line chart of total downloads across the weeks tracked"></canvas>
+                <canvas id="chart-yearly" role="img" aria-label="Portfolio trend line chart of total downloads across the weeks tracked" aria-describedby="chart-yearly-table-desc"></canvas>
               </div>
+              <details class="mt-3 text-xs">
+                <summary class="cursor-pointer text-dim hover:text-heading">View portfolio trend data table</summary>
+                <div id="chart-yearly-table-desc" class="mt-2 overflow-x-auto">
+                  <table class="min-w-full text-xs">
+                    <thead><tr><th scope="col" class="text-left px-2 py-1 text-dim">Week</th><th scope="col" class="text-right px-2 py-1 text-dim">Total</th></tr></thead>
+                    <tbody><tr><td colspan="2" class="px-2 py-1 text-dim">Open Analytics to load portfolio trend data.</td></tr></tbody>
+                  </table>
+                </div>
+              </details>
             </div>
           )}
         </div>
@@ -1161,7 +1186,7 @@ const chatContext = !missing && data ? JSON.stringify({
           <div class="flex items-center gap-3">
             <span class="inline-block w-2 h-2 rounded-full bg-violet-400/40"></span>
             <div>
-              <div class="text-xs font-medium tracking-wide uppercase text-dim">AI Inference Engine</div>
+              <h2 class="text-xs font-medium tracking-wide uppercase text-dim">AI Inference Engine</h2>
               <p class="mt-0.5 text-sm text-muted">Forecasting, anomaly detection, and recommendations will appear here after the next data refresh includes inference processing.</p>
             </div>
           </div>
@@ -1202,11 +1227,11 @@ const chatContext = !missing && data ? JSON.stringify({
       {/* ── Actionable Insights ── */}
       {insights.length > 0 && (
         <div class="mb-6 rounded-2xl border border-edge bg-surface-raised/50 p-5">
-          <div class="text-xs font-medium tracking-wide uppercase text-dim mb-3">Actionable Insights</div>
+          <h2 class="text-xs font-medium tracking-wide uppercase text-dim mb-3">Actionable Insights</h2>
           <div class="space-y-2">
             {insights.map((ins) => (
               <div class={`flex items-start gap-3 rounded-lg px-3 py-2 text-sm ${ins.type === 'warning' ? 'bg-amber-500/5 border border-amber-500/20' : ins.type === 'positive' ? 'bg-emerald-500/5 border border-emerald-500/20' : 'bg-blue-500/5 border border-blue-500/20'}`}>
-                <span class="text-base shrink-0">{ins.icon}</span>
+                <span aria-hidden="true" class="text-base shrink-0">{ins.icon}</span>
                 <span class="text-heading">{ins.text}</span>
               </div>
             ))}
@@ -1217,7 +1242,7 @@ const chatContext = !missing && data ? JSON.stringify({
       {/* ── Packages Needing Attention ── */}
       {attentionPkgs.length > 0 && (
         <div class="mb-6 rounded-2xl border border-amber-500/20 bg-amber-500/5 p-5">
-          <div class="text-xs font-medium tracking-wide uppercase status-warning mb-3">{'\uD83D\uDD0D'} Needs Attention</div>
+          <h2 class="text-xs font-medium tracking-wide uppercase status-warning mb-3"><span aria-hidden="true">{'\uD83D\uDD0D'}</span> Needs Attention</h2>
           <div class="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
             {attentionPkgs.map((pkg) => (
               <div class="flex items-center justify-between rounded-lg border border-edge bg-surface px-3 py-2">
@@ -1243,16 +1268,25 @@ const chatContext = !missing && data ? JSON.stringify({
                 <p class="mt-0.5 text-sm text-dim">Aggregate is the npm daily total. Per registry plots that npm series. VS Code, NuGet, Docker, and GitHub are all-time and are not on this chart.</p>
               </div>
               <div class="flex items-center gap-2" id="trend-toggles">
-                <button class="trend-toggle active" data-mode="aggregate">Aggregate</button>
-                <button class="trend-toggle" data-mode="registry">Per Registry</button>
-                <button class="trend-toggle" data-mode="top5">Top 5</button>
-                <button class="trend-toggle text-[10px] opacity-60 hover:opacity-100" id="trend-reset-zoom" title="Reset zoom">Reset Zoom</button>
+                <button type="button" class="trend-toggle active" data-mode="aggregate" aria-pressed="true">Aggregate</button>
+                <button type="button" class="trend-toggle" data-mode="registry" aria-pressed="false">Per Registry</button>
+                <button type="button" class="trend-toggle" data-mode="top5" aria-pressed="false">Top 5</button>
+                <button type="button" class="trend-toggle text-[10px]" id="trend-reset-zoom" title="Reset zoom">Reset Zoom</button>
               </div>
             </div>
             <div class="mt-2 flex items-center gap-4 text-xs text-dim flex-wrap" id="trend-summary"></div>
             <div class="mt-3" style="position:relative;height:280px;">
-              <canvas id="chart-trend" role="img" aria-label="Download trend chart over time, switchable between aggregate, per-registry, and top-5 views"></canvas>
+              <canvas id="chart-trend" role="img" aria-label="Download trend chart over time, switchable between aggregate, per-registry, and top-5 views" aria-describedby="chart-trend-table-desc"></canvas>
             </div>
+            <details class="mt-3 text-xs">
+              <summary class="cursor-pointer text-dim hover:text-heading">View 30-day trend data table</summary>
+              <div id="chart-trend-table-desc" class="mt-2 overflow-x-auto">
+                <table class="min-w-full text-xs">
+                  <thead><tr><th scope="col" class="text-left px-2 py-1 text-dim">Day</th><th scope="col" class="text-right px-2 py-1 text-dim">Downloads</th></tr></thead>
+                  <tbody><tr><td colspan="2" class="px-2 py-1 text-dim">Open Analytics to load 30-day trend data.</td></tr></tbody>
+                </table>
+              </div>
+            </details>
           </div>
 
           <div class="mt-6 grid gap-6 lg:grid-cols-2">
@@ -1263,8 +1297,17 @@ const chatContext = !missing && data ? JSON.stringify({
               <p class="mt-0.5 text-sm text-dim">Weekly downloads, npm and PyPI.</p>
               <div id="registry-share-stats" class="mt-3 space-y-2"></div>
               <div class="mt-4" style="position:relative;height:220px;">
-                <canvas id="chart-share" role="img" aria-label="Weekly download share for npm and PyPI"></canvas>
+                <canvas id="chart-share" role="img" aria-label="Weekly download share for npm and PyPI" aria-describedby="chart-share-table-desc"></canvas>
               </div>
+              <details class="mt-3 text-xs">
+                <summary class="cursor-pointer text-dim hover:text-heading">View registry share data table</summary>
+                <div id="chart-share-table-desc" class="mt-2 overflow-x-auto">
+                  <table class="min-w-full text-xs">
+                    <thead><tr><th scope="col" class="text-left px-2 py-1 text-dim">Registry</th><th scope="col" class="text-right px-2 py-1 text-dim">Weekly</th><th scope="col" class="text-right px-2 py-1 text-dim">Share</th></tr></thead>
+                    <tbody><tr><td colspan="3" class="px-2 py-1 text-dim">Open Analytics to load registry share data.</td></tr></tbody>
+                  </table>
+                </div>
+              </details>
             </div>
 
             {/* ── 3. Download Distribution (upgraded) ── */}
@@ -1273,8 +1316,17 @@ const chatContext = !missing && data ? JSON.stringify({
               <p class="mt-0.5 text-sm text-dim">Distribution • median/P90 • Gini concentration.</p>
               <div id="dist-metrics" class="mt-3 flex items-center gap-4 text-xs flex-wrap"></div>
               <div class="mt-3" style="position:relative;height:220px;">
-                <canvas id="chart-distribution" role="img" aria-label="Download distribution chart with median, P90, and Gini concentration metrics"></canvas>
+                <canvas id="chart-distribution" role="img" aria-label="Download distribution chart with median, P90, and Gini concentration metrics" aria-describedby="chart-distribution-table-desc"></canvas>
               </div>
+              <details class="mt-3 text-xs">
+                <summary class="cursor-pointer text-dim hover:text-heading">View distribution data table</summary>
+                <div id="chart-distribution-table-desc" class="mt-2 overflow-x-auto">
+                  <table class="min-w-full text-xs">
+                    <thead><tr><th scope="col" class="text-left px-2 py-1 text-dim">Bucket</th><th scope="col" class="text-right px-2 py-1 text-dim">Packages</th></tr></thead>
+                    <tbody><tr><td colspan="2" class="px-2 py-1 text-dim">Open Analytics to load distribution data.</td></tr></tbody>
+                  </table>
+                </div>
+              </details>
             </div>
 
             {/* ── 4. Top 10 Packages (upgraded → momentum) ── */}
@@ -1282,16 +1334,25 @@ const chatContext = !missing && data ? JSON.stringify({
               <h3 class="text-lg font-semibold text-heading">Top 10 — Momentum</h3>
               <p class="mt-0.5 text-sm text-dim">Downloads + velocity + rank movement.</p>
               <div class="mt-4" style="position:relative;height:300px;">
-                <canvas id="chart-top10" role="img" aria-label="Top 10 packages bar chart by downloads with velocity and rank movement"></canvas>
+                <canvas id="chart-top10" role="img" aria-label="Top 10 packages bar chart by downloads with velocity and rank movement" aria-describedby="chart-top10-table-desc"></canvas>
               </div>
               <div id="momentum-legend" class="mt-3 grid gap-2 sm:grid-cols-2"></div>
+              <details class="mt-3 text-xs">
+                <summary class="cursor-pointer text-dim hover:text-heading">View top 10 momentum data table</summary>
+                <div id="chart-top10-table-desc" class="mt-2 overflow-x-auto">
+                  <table class="min-w-full text-xs">
+                    <thead><tr><th scope="col" class="text-left px-2 py-1 text-dim">Package</th><th scope="col" class="text-right px-2 py-1 text-dim">Weekly</th><th scope="col" class="text-right px-2 py-1 text-dim">Velocity</th></tr></thead>
+                    <tbody><tr><td colspan="3" class="px-2 py-1 text-dim">Open Analytics to load top 10 data.</td></tr></tbody>
+                  </table>
+                </div>
+              </details>
             </div>
 
             {/* ── 5. Velocity Tracker ── */}
             <div class="rounded-2xl border border-edge bg-surface-raised p-6">
               <h3 class="text-lg font-semibold text-heading">Velocity Tracker</h3>
               <p class="mt-0.5 text-sm text-dim">7-day growth rate per package with trend sparklines.</p>
-              <div id="velocity-list" class="mt-4 space-y-2 max-h-[300px] overflow-y-auto"></div>
+              <div id="velocity-list" tabindex="0" role="region" aria-label="Velocity Tracker" class="mt-4 space-y-2 max-h-[300px] overflow-y-auto"></div>
             </div>
           </div>
 
@@ -1300,17 +1361,27 @@ const chatContext = !missing && data ? JSON.stringify({
             <div class="flex items-center justify-between gap-3 flex-wrap mb-1">
               <div>
                 <h3 class="text-lg font-semibold text-heading">30-Day Heatmap</h3>
-                <p class="mt-0.5 text-sm text-dim">Sorted by total. Hover for details. Anomalies flagged.</p>
+                <p class="mt-0.5 text-sm text-dim">Sorted by total. Hover or use arrow keys for details. Anomalies flagged.</p>
               </div>
               <div class="flex items-center gap-2" id="heatmap-controls">
-                <button class="trend-toggle active" data-heatmode="all">All</button>
-                <button class="trend-toggle" data-heatmode="spikes">Spikes Only (&gt;2σ)</button>
+                <button type="button" class="trend-toggle active" data-heatmode="all" aria-pressed="true">All</button>
+                <button type="button" class="trend-toggle" data-heatmode="spikes" aria-pressed="false">Spikes Only (&gt;2σ)</button>
               </div>
             </div>
             <div class="mt-4 overflow-x-auto relative">
-              <canvas id="chart-heatmap" role="img" aria-label="30-day download heatmap showing daily download counts per package, sorted by total downloads"></canvas>
+              <canvas id="chart-heatmap" tabindex="0" role="img" aria-label="30-day download heatmap showing daily download counts per package, sorted by total downloads. Use arrow keys to inspect individual cells." aria-describedby="chart-heatmap-table-desc"></canvas>
               <div id="heatmap-tooltip" class="absolute hidden rounded-lg border border-edge bg-surface-raised px-3 py-2 text-xs shadow-lg pointer-events-none" style="z-index:10"></div>
+              <div id="heatmap-live" class="sr-only" role="status" aria-live="polite" aria-atomic="true"></div>
             </div>
+            <details class="mt-3 text-xs">
+              <summary class="cursor-pointer text-dim hover:text-heading">View 30-day heatmap data table</summary>
+              <div id="chart-heatmap-table-desc" class="mt-2 overflow-x-auto">
+                <table class="min-w-full text-xs">
+                  <thead><tr><th scope="col" class="text-left px-2 py-1 text-dim">Package</th><th scope="col" class="text-right px-2 py-1 text-dim">30d Total</th><th scope="col" class="text-right px-2 py-1 text-dim">Peak Day</th><th scope="col" class="text-right px-2 py-1 text-dim">Spikes (&gt;2σ)</th></tr></thead>
+                  <tbody><tr><td colspan="4" class="px-2 py-1 text-dim">Open Analytics to load heatmap data.</td></tr></tbody>
+                </table>
+              </div>
+            </details>
           </div>
         </section>
       </div>
@@ -1325,7 +1396,7 @@ const chatContext = !missing && data ? JSON.stringify({
         <div class="mt-4 rounded-2xl border border-edge overflow-hidden">
           <div class="p-4 flex items-center justify-between gap-4 flex-wrap bg-surface-raised">
             <div class="flex items-center gap-3 flex-wrap">
-              <div class="text-sm text-dim">
+              <div class="text-sm text-dim" role="status" aria-live="polite" aria-atomic="true">
                 Showing <span id="leaderboard-count" class="font-medium text-muted">{leaderboard.length}</span> packages
               </div>
               <input
@@ -1333,7 +1404,7 @@ const chatContext = !missing && data ? JSON.stringify({
                 type="search"
                 aria-label="Filter packages by name"
                 placeholder="Filter packages..."
-                class="rounded-md border border-edge bg-surface px-3 py-1.5 text-xs text-heading placeholder:text-dim/40 focus:outline-none focus:ring-1 focus:ring-accent/30 w-48"
+                class="rounded-md border border-edge bg-surface px-3 py-1.5 text-xs text-heading placeholder:text-dim w-48"
               />
             </div>
             <div class="text-xs text-dim">
@@ -1343,15 +1414,16 @@ const chatContext = !missing && data ? JSON.stringify({
 
           <div class="overflow-x-auto">
             <table class="min-w-full text-sm">
+              <caption class="sr-only">Package download leaderboard</caption>
               <thead class="bg-surface-strong text-dim">
                 <tr>
-                  <th class="text-left font-medium px-5 py-3">#</th>
-                  <th class="text-left font-medium px-5 py-3">Package</th>
-                  <th class="text-left font-medium px-5 py-3">Registry</th>
-                  <th class="text-right font-medium px-5 py-3">Downloads</th>
-                  <th class="text-right font-medium px-5 py-3">Month</th>
-                  <th class="text-center font-medium px-3 py-3">30d</th>
-                  <th class="text-right font-medium px-5 py-3">Trend</th>
+                  <th scope="col" class="text-left font-medium px-5 py-3">#</th>
+                  <th scope="col" class="text-left font-medium px-5 py-3">Package</th>
+                  <th scope="col" class="text-left font-medium px-5 py-3">Registry</th>
+                  <th scope="col" class="text-right font-medium px-5 py-3">Downloads</th>
+                  <th scope="col" class="text-right font-medium px-5 py-3">Month</th>
+                  <th scope="col" class="text-center font-medium px-3 py-3">30d</th>
+                  <th scope="col" class="text-right font-medium px-5 py-3">Trend</th>
                 </tr>
               </thead>
               <tbody id="leaderboard-body">
@@ -1600,7 +1672,8 @@ const chatContext = !missing && data ? JSON.stringify({
     opacity: 0.85;
     transition: transform 140ms ease, opacity 140ms ease;
   }
-  .spark:hover {
+  .spark:hover,
+  .spark:focus-visible {
     transform: translateY(-2px);
     opacity: 1;
   }
@@ -1803,9 +1876,14 @@ const chatContext = !missing && data ? JSON.stringify({
 
   .voice-speak-btn {
     flex-shrink: 0;
+    min-width: 24px;
+    min-height: 24px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
     padding: 4px;
     border-radius: 6px;
-    opacity: 0.5;
+    opacity: 0.7;
     transition: opacity 0.15s;
   }
   .voice-speak-btn:hover { opacity: 1; }
@@ -1837,10 +1915,7 @@ const chatContext = !missing && data ? JSON.stringify({
   }
 </style>
 
-<!-- Chart libraries ship with the app. The WebView does not depend on a CDN. -->
-<script is:inline src="/registry-stats/vendor/hammer.min.js"></script>
-<script is:inline src="/registry-stats/vendor/chart.umd.min.js"></script>
-<script is:inline src="/registry-stats/vendor/chartjs-plugin-zoom.min.js"></script>
+<!-- Chart libraries load lazily from local vendor/ on first Analytics entry (strictly 'self', zero CDN). -->
 
 <script is:inline>
   // Shared helper — cumulative registries show total instead of weekly
@@ -1880,24 +1955,77 @@ const chatContext = !missing && data ? JSON.stringify({
 </script>
 
 <script is:inline>
-  // Tab switching (hash-based) + Chart.js initialization
+  // Tab switching (hash-based) + lazy Chart.js loader + Chart.js initialization
   (function () {
     var tabs = document.querySelectorAll('[data-tab]');
     var panels = document.querySelectorAll('.tab-panel');
     var chartsInitialized = false;
+    var chartLibsPromise = null;
+
+    function loadScriptOnce(src) {
+      return new Promise(function (resolve, reject) {
+        var existing = document.querySelector('script[src="' + src + '"]');
+        if (existing) {
+          if (existing.getAttribute('data-loaded') === 'true') { resolve(); return; }
+          existing.addEventListener('load', function () { resolve(); }, { once: true });
+          existing.addEventListener('error', function () { reject(new Error('Failed to load ' + src)); }, { once: true });
+          return;
+        }
+        var s = document.createElement('script');
+        s.src = src;
+        s.async = false;
+        s.onload = function () { s.setAttribute('data-loaded', 'true'); resolve(); };
+        s.onerror = function () { reject(new Error('Failed to load ' + src)); };
+        document.head.appendChild(s);
+      });
+    }
+
+    function ensureChartLibs() {
+      if (typeof Chart !== 'undefined' && typeof ChartZoom !== 'undefined') {
+        return Promise.resolve();
+      }
+      if (!chartLibsPromise) {
+        var baseMeta = document.querySelector('meta[name="base-url"]');
+        var bp = ((baseMeta ? baseMeta.getAttribute('content') : '/registry-stats') || '/registry-stats').replace(/\/$/, '') + '/';
+        var files = ['vendor/hammer.min.js', 'vendor/chart.umd.min.js', 'vendor/chartjs-plugin-zoom.min.js'];
+        chartLibsPromise = files.reduce(function (p, f) {
+          return p.then(function () { return loadScriptOnce(bp + f); });
+        }, Promise.resolve()).catch(function (err) {
+          chartLibsPromise = null;
+          throw err;
+        });
+      }
+      return chartLibsPromise;
+    }
+
+    function isAnalyticsVisible() {
+      var analytics = document.getElementById('tab-analytics');
+      return !!(analytics && !analytics.classList.contains('hidden'));
+    }
+
+    function loadAndInitCharts() {
+      return ensureChartLibs().then(function () {
+        if (!isAnalyticsVisible()) {
+          window.__rpChartsDirty = true;
+          return;
+        }
+        window.__rpChartsDirty = false;
+        initCharts();
+      }).catch(function () {});
+    }
 
     function switchTab(name) {
       tabs.forEach(function (btn) {
         var active = btn.getAttribute('data-tab') === name;
         btn.classList.toggle('tab-active', active);
         btn.setAttribute('aria-selected', String(active));
+        btn.setAttribute('tabindex', active ? '0' : '-1');
       });
       panels.forEach(function (p) {
         p.classList.toggle('hidden', p.id !== 'tab-' + name);
       });
       if (name === 'analytics' && (!chartsInitialized || window.__rpChartsDirty)) {
-        window.__rpChartsDirty = false;
-        initCharts();
+        loadAndInitCharts();
       }
       history.replaceState(null, '', '#' + name);
     }
@@ -1908,19 +2036,27 @@ const chatContext = !missing && data ? JSON.stringify({
       });
     });
 
-    // Keyboard navigation for tabs (arrow keys)
+    // Keyboard navigation for tabs (ArrowLeft, ArrowRight, Home, End)
     var tabOrder = ['home', 'analytics', 'leaderboard', 'help'];
-    document.getElementById('tab-bar').addEventListener('keydown', function (e) {
-      if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
-      var current = document.querySelector('.tab-active');
-      if (!current) return;
-      var idx = tabOrder.indexOf(current.getAttribute('data-tab'));
-      if (idx === -1) return;
-      var next = e.key === 'ArrowRight' ? (idx + 1) % tabOrder.length : (idx - 1 + tabOrder.length) % tabOrder.length;
-      switchTab(tabOrder[next]);
-      document.querySelector('[data-tab="' + tabOrder[next] + '"]').focus();
-      e.preventDefault();
-    });
+    var tabBarEl = document.getElementById('tab-bar');
+    if (tabBarEl) {
+      tabBarEl.addEventListener('keydown', function (e) {
+        if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight' && e.key !== 'Home' && e.key !== 'End') return;
+        var current = document.querySelector('.tab-active');
+        if (!current) return;
+        var idx = tabOrder.indexOf(current.getAttribute('data-tab'));
+        if (idx === -1) return;
+        var next = idx;
+        if (e.key === 'ArrowRight') next = (idx + 1) % tabOrder.length;
+        else if (e.key === 'ArrowLeft') next = (idx - 1 + tabOrder.length) % tabOrder.length;
+        else if (e.key === 'Home') next = 0;
+        else if (e.key === 'End') next = tabOrder.length - 1;
+        switchTab(tabOrder[next]);
+        var nextBtn = document.querySelector('[data-tab="' + tabOrder[next] + '"]');
+        if (nextBtn) nextBtn.focus();
+        e.preventDefault();
+      });
+    }
 
     // Restore from hash
     var hash = location.hash.replace('#', '');
@@ -1929,7 +2065,7 @@ const chatContext = !missing && data ? JSON.stringify({
     }
 
     var CHART_PALETTE = ['#059669', '#3b82f6', '#f59e0b', '#8b5cf6', '#ef4444', '#06b6d4'];
-    var REG_NAMES = { npm: 'npm', pypi: 'PyPI', vscode: 'VS Code', nuget: 'NuGet', docker: 'Docker Hub' };
+    var REG_NAMES = { npm: 'npm', pypi: 'PyPI', vscode: 'VS Code', nuget: 'NuGet', docker: 'Docker Hub', github: 'GitHub' };
 
     function getThemeColors() {
       var s = getComputedStyle(document.documentElement);
@@ -1942,6 +2078,50 @@ const chatContext = !missing && data ? JSON.stringify({
     }
 
     var fmtK = function (n) { return n >= 1000 ? (n / 1000).toFixed(1) + 'K' : String(n); };
+
+    function renderAccessibleTable(containerId, headers, rows, emptyMsg) {
+      var container = document.getElementById(containerId);
+      if (!container) return;
+      container.textContent = '';
+      var table = document.createElement('table');
+      table.className = 'min-w-full text-xs border-collapse';
+      var thead = document.createElement('thead');
+      var headTr = document.createElement('tr');
+      headTr.className = 'border-b border-edge';
+      headers.forEach(function (h, i) {
+        var th = document.createElement('th');
+        th.setAttribute('scope', 'col');
+        th.className = (i === 0 ? 'text-left' : 'text-right') + ' font-medium px-2 py-1 text-dim';
+        th.textContent = h;
+        headTr.appendChild(th);
+      });
+      thead.appendChild(headTr);
+      table.appendChild(thead);
+      var tbody = document.createElement('tbody');
+      if (!rows || rows.length === 0) {
+        var emptyTr = document.createElement('tr');
+        var emptyTd = document.createElement('td');
+        emptyTd.colSpan = Math.max(1, headers.length);
+        emptyTd.className = 'px-2 py-1.5 text-dim';
+        emptyTd.textContent = emptyMsg || 'No data available.';
+        emptyTr.appendChild(emptyTd);
+        tbody.appendChild(emptyTr);
+      } else {
+        rows.forEach(function (r) {
+          var tr = document.createElement('tr');
+          tr.className = 'border-t border-edge-subtle';
+          r.forEach(function (cell, i) {
+            var td = document.createElement('td');
+            td.className = (i === 0 ? 'text-left text-heading' : 'text-right tabular-nums text-body') + ' px-2 py-1';
+            td.textContent = String(cell);
+            tr.appendChild(td);
+          });
+          tbody.appendChild(tr);
+        });
+      }
+      table.appendChild(tbody);
+      container.appendChild(table);
+    }
 
     // formatGrowth/trendBadge now live in the shared global script block (F-002 dedup)
 
@@ -1959,17 +2139,20 @@ const chatContext = !missing && data ? JSON.stringify({
 
       // Strip old event listeners to prevent accumulation on re-init.
       // Clone-replace removes all listeners; fresh ones are added below.
-      ['[data-mode]', '[data-heatmode]'].forEach(function (sel) {
+      ['[data-mode]', '[data-heatmode]', '#trend-reset-zoom'].forEach(function (sel) {
         document.querySelectorAll(sel).forEach(function (btn) {
           var clone = btn.cloneNode(true);
           btn.parentNode.replaceChild(clone, btn);
         });
       });
-      // Remove old heatmap tooltip handlers
+      // Remove old heatmap mouse and keyboard handlers
       var hcPre = document.getElementById('chart-heatmap');
       if (hcPre && hcPre._heatHandlers) {
         hcPre.removeEventListener('mousemove', hcPre._heatHandlers.move);
         hcPre.removeEventListener('mouseleave', hcPre._heatHandlers.leave);
+        if (hcPre._heatHandlers.focus) hcPre.removeEventListener('focus', hcPre._heatHandlers.focus);
+        if (hcPre._heatHandlers.blur) hcPre.removeEventListener('blur', hcPre._heatHandlers.blur);
+        if (hcPre._heatHandlers.keydown) hcPre.removeEventListener('keydown', hcPre._heatHandlers.keydown);
         hcPre._heatHandlers = null;
       }
       var dataEl = document.getElementById('chart-data');
@@ -2013,7 +2196,7 @@ const chatContext = !missing && data ? JSON.stringify({
       var trendChart = null;
       var trendMode = 'aggregate';
 
-      // Trend summary bar
+      // Trend summary bar (theme-aware status classes for WCAG AA contrast)
       var trendSummary = document.getElementById('trend-summary');
       if (trendSummary) {
         var last7 = sp.slice(-7).reduce(function (a, b) { return a + Number(b); }, 0);
@@ -2023,16 +2206,42 @@ const chatContext = !missing && data ? JSON.stringify({
         trendSummary.innerHTML = '';
         var items = [
           ['Last 7d: ' + fmtK(last7), ''],
-          [(chg >= 0 ? '\u25B2 ' : '\u25BC ') + Math.abs(chg) + '% vs prev', chg >= 0 ? 'color:#059669' : 'color:#ef4444'],
-          [anomCount + ' anomal' + (anomCount === 1 ? 'y' : 'ies'), anomCount > 0 ? 'color:#f59e0b' : '']
+          [(chg >= 0 ? '\u25B2 ' : '\u25BC ') + Math.abs(chg) + '% vs prev', chg >= 0 ? 'status-success' : 'status-danger'],
+          [anomCount + ' anomal' + (anomCount === 1 ? 'y' : 'ies'), anomCount > 0 ? 'status-warning' : '']
         ];
         items.forEach(function (item) {
           var s = document.createElement('span');
           s.textContent = item[0];
-          if (item[1]) s.style.cssText = item[1];
-          s.className = 'inline-flex items-center gap-1 rounded-md bg-surface-strong px-2 py-0.5';
+          s.className = 'inline-flex items-center gap-1 rounded-md bg-surface-strong px-2 py-0.5' + (item[1] ? ' ' + item[1] : '');
           trendSummary.appendChild(s);
         });
+      }
+
+      function updateTrendTable(mode) {
+        if (mode === 'registry') {
+          var prd = cdata.perRegistryDaily || {};
+          var keys = Object.keys(prd);
+          var headers = ['Day'].concat(keys.map(function (k) { return REG_NAMES[k] || k; }));
+          var rows = labels30.map(function (lbl, idx) {
+            return [lbl].concat(keys.map(function (k) { return Number((prd[k] || [])[idx] || 0).toLocaleString(); }));
+          });
+          renderAccessibleTable('chart-trend-table-desc', headers, rows, 'No per-registry trend data available.');
+          return;
+        }
+        if (mode === 'top5') {
+          var top5 = cdata.top5Daily || [];
+          var t5Headers = ['Day'].concat(top5.map(function (p) { return p.name; }));
+          var t5Rows = labels30.map(function (lbl, idx) {
+            return [lbl].concat(top5.map(function (p) { return Number((p.range30 || [])[idx] || 0).toLocaleString(); }));
+          });
+          renderAccessibleTable('chart-trend-table-desc', t5Headers, t5Rows, 'No top-5 trend data available.');
+          return;
+        }
+        var aggRows = labels30.map(function (lbl, idx) {
+          var aVal = anomalyPoints[idx] !== null ? 'Yes' : '—';
+          return [lbl, Number(sp[idx] || 0).toLocaleString(), ma7[idx] !== null ? Number(ma7[idx]).toLocaleString() : '—', aVal];
+        });
+        renderAccessibleTable('chart-trend-table-desc', ['Day', 'Daily', '7d Avg', 'Anomaly'], aggRows, 'No 30-day trend data available.');
       }
 
       function buildTrendDatasets(mode) {
@@ -2109,23 +2318,34 @@ const chatContext = !missing && data ? JSON.stringify({
             trendMode = 'top5';
             trendChart.data.datasets = buildTrendDatasets('top5');
             trendChart.update();
+            updateTrendTable('top5');
             toggleBtns.forEach(function (b) {
-              b.classList.toggle('active', b.getAttribute('data-mode') === 'top5');
+              var active = b.getAttribute('data-mode') === 'top5';
+              b.classList.toggle('active', active);
+              b.setAttribute('aria-pressed', String(active));
             });
           }
         }
       });
+      updateTrendTable('aggregate');
 
       // Toggle wiring
       var toggleBtns = document.querySelectorAll('[data-mode]');
       toggleBtns.forEach(function (btn) {
         btn.addEventListener('click', function () {
           if (btn.id === 'trend-reset-zoom') return; // handled separately
-          toggleBtns.forEach(function (b) { if (b.id !== 'trend-reset-zoom') b.classList.remove('active'); });
+          toggleBtns.forEach(function (b) {
+            if (b.id !== 'trend-reset-zoom') {
+              b.classList.remove('active');
+              b.setAttribute('aria-pressed', 'false');
+            }
+          });
           btn.classList.add('active');
+          btn.setAttribute('aria-pressed', 'true');
           trendMode = btn.getAttribute('data-mode');
           trendChart.data.datasets = buildTrendDatasets(trendMode);
           trendChart.update();
+          updateTrendTable(trendMode);
         });
       });
 
@@ -2180,6 +2400,16 @@ const chatContext = !missing && data ? JSON.stringify({
           scales: { r: { ticks: { display: false }, grid: { color: tc.edge } } }
         }
       });
+      renderAccessibleTable(
+        'chart-share-table-desc',
+        ['Registry', 'Weekly Downloads', 'Share'],
+        regKeys.map(function (k, idx) {
+          var v = regVals[idx];
+          var pct = regTotal > 0 ? Math.round(v / regTotal * 1000) / 10 : 0;
+          return [REG_NAMES[k] || k, v.toLocaleString(), pct + '%'];
+        }),
+        'No registry share data available.'
+      );
 
       // ═══════════════════════════════════════════════
       // 3. Portfolio Risk Analysis (distribution + stats)
@@ -2236,6 +2466,12 @@ const chatContext = !missing && data ? JSON.stringify({
           scales: { y: { beginAtZero: true, ticks: { stepSize: 1 } } }
         }
       });
+      renderAccessibleTable(
+        'chart-distribution-table-desc',
+        ['Download Bucket', 'Packages'],
+        bucketLabels.map(function (lbl, idx) { return [lbl, dist[idx]]; }),
+        'No distribution data available.'
+      );
 
       // ═══════════════════════════════════════════════
       // 4. Top 10 — Momentum Chart
@@ -2293,6 +2529,19 @@ const chatContext = !missing && data ? JSON.stringify({
           scales: { x: { beginAtZero: true, ticks: { callback: function (v) { return fmtK(v); } } } }
         }
       });
+      renderAccessibleTable(
+        'chart-top10-table-desc',
+        ['Package', 'Weekly Downloads', 'Velocity / Growth'],
+        top10.map(function (r) {
+          var velLabel = r.isEmerging
+            ? 'Emerging'
+            : (r.velocity !== null && r.velocity !== undefined
+                ? (r.velocity >= 0 ? '+' : '') + r.velocity
+                : formatGrowth(r.trendPct, r.prevWeek, (r.prevWeek !== null && r.prevWeek !== undefined) ? r.prevWeek + (r.absDelta || 0) : null).text);
+          return [r.name, Number(r.week || 0).toLocaleString(), velLabel];
+        }),
+        'No top-10 package data available.'
+      );
 
       // Momentum legend
       var momLegend = document.getElementById('momentum-legend');
@@ -2409,13 +2658,40 @@ const chatContext = !missing && data ? JSON.stringify({
         });
 
         var spikeMode = false;
+        var activeCell = null;
+        var heatLive = document.getElementById('heatmap-live');
+
+        function updateHeatmapTable() {
+          var hRows = withRange.map(function (pkg) {
+            var totalSum = pkg.range30.reduce(function (s, v) { return s + Number(v); }, 0);
+            var peakVal = 0;
+            var peakDay = 'D-30';
+            var spikes = [];
+            pkg.range30.forEach(function (val, idx) {
+              var v = Number(val);
+              if (v > peakVal) { peakVal = v; peakDay = 'D-' + (30 - idx); }
+              if (pkg._std > 0 && (v - pkg._mean) / pkg._std >= 2) spikes.push('D-' + (30 - idx));
+            });
+            return [pkg.name, totalSum.toLocaleString(), peakDay + ' (' + peakVal.toLocaleString() + ')', spikes.length > 0 ? spikes.join(', ') : 'None'];
+          });
+          if (spikeMode) {
+            hRows = hRows.filter(function (r) { return r[3] !== 'None'; });
+          }
+          renderAccessibleTable(
+            'chart-heatmap-table-desc',
+            ['Package', '30d Total', 'Peak Day', 'Spikes (>2\u03C3)'],
+            hRows,
+            spikeMode ? 'No spike anomalies detected (>2\u03C3).' : 'No 30-day range data available.'
+          );
+        }
 
         function drawHeatmap() {
           if (withRange.length === 0) {
-            heatCanvas.parentElement.insertBefore(document.createTextNode('No 30-day range data available.'), heatCanvas);
             heatCanvas.style.display = 'none';
+            updateHeatmapTable();
             return;
           }
+          heatCanvas.style.display = '';
           var ctx = heatCanvas.getContext('2d');
           var cellW = 20, cellH = 24, padLeft = 140, padTop = 24;
           heatCanvas.width = padLeft + 30 * cellW + 10;
@@ -2466,33 +2742,33 @@ const chatContext = !missing && data ? JSON.stringify({
                 ctx.arc(padLeft + col * cellW + cellW / 2, padTop + row * cellH + 3, 2, 0, Math.PI * 2);
                 ctx.fill();
               }
+
+              // Keyboard focus ring on selected cell
+              if (activeCell && activeCell.row === row && activeCell.col === col) {
+                ctx.strokeStyle = tc.heading;
+                ctx.lineWidth = 2;
+                ctx.strokeRect(padLeft + col * cellW + 1, padTop + row * cellH + 1, cellW - 2, cellH - 2);
+              }
             });
           });
 
-          // Store layout for tooltip
+          // Store layout for tooltip & keyboard navigation
           heatCanvas._layout = { cellW: cellW, cellH: cellH, padLeft: padLeft, padTop: padTop, data: withRange };
+          updateHeatmapTable();
         }
 
         drawHeatmap();
 
-        // Tooltip on hover — use named functions stored on the canvas
-        // so they can be removed on re-init (prevents listener accumulation)
-        if (heatTooltip) {
-          var heatMoveHandler = function (e) {
-            var lay = heatCanvas._layout;
-            if (!lay) return;
-            var rect = heatCanvas.getBoundingClientRect();
-            var x = e.clientX - rect.left;
-            var y = e.clientY - rect.top;
-            var col = Math.floor((x - lay.padLeft) / lay.cellW);
-            var row = Math.floor((y - lay.padTop) / lay.cellH);
-            if (col < 0 || col >= 30 || row < 0 || row >= lay.data.length) {
-              heatTooltip.classList.add('hidden');
-              return;
-            }
-            var pkg = lay.data[row];
-            var v = Number(pkg.range30[col]);
-            var isSpike = pkg._std > 0 && (v - pkg._mean) / pkg._std >= 2;
+        function showHeatCell(row, col, posX, posY, announce) {
+          var lay = heatCanvas._layout;
+          if (!lay || col < 0 || col >= 30 || row < 0 || row >= lay.data.length) {
+            if (heatTooltip) heatTooltip.classList.add('hidden');
+            return;
+          }
+          var pkg = lay.data[row];
+          var v = Number(pkg.range30[col]);
+          var isSpike = pkg._std > 0 && (v - pkg._mean) / pkg._std >= 2;
+          if (heatTooltip) {
             heatTooltip.innerHTML = '';
             var t1 = document.createElement('div');
             t1.className = 'font-medium text-heading';
@@ -2508,23 +2784,83 @@ const chatContext = !missing && data ? JSON.stringify({
               heatTooltip.appendChild(t3);
             }
             heatTooltip.classList.remove('hidden');
-            heatTooltip.style.left = Math.min(x + 12, heatCanvas.width - 180) + 'px';
-            heatTooltip.style.top = (y + 12) + 'px';
-          };
-          var heatLeaveHandler = function () {
-            heatTooltip.classList.add('hidden');
-          };
-          heatCanvas._heatHandlers = { move: heatMoveHandler, leave: heatLeaveHandler };
-          heatCanvas.addEventListener('mousemove', heatMoveHandler);
-          heatCanvas.addEventListener('mouseleave', heatLeaveHandler);
+            var leftPx = typeof posX === 'number' ? posX + 12 : (lay.padLeft + col * lay.cellW + lay.cellW + 4);
+            var topPx = typeof posY === 'number' ? posY + 12 : (lay.padTop + row * lay.cellH);
+            heatTooltip.style.left = Math.max(0, Math.min(leftPx, heatCanvas.width - 180)) + 'px';
+            heatTooltip.style.top = topPx + 'px';
+          }
+          if (announce && heatLive) {
+            heatLive.textContent = pkg.name + ', D-' + (30 - col) + ': ' + v.toLocaleString() + ' downloads' + (isSpike ? ', spike detected' : '');
+          }
         }
+
+        // Hover + Keyboard handlers stored on the canvas so re-init removes all cleanly
+        var heatMoveHandler = function (e) {
+          var lay = heatCanvas._layout;
+          if (!lay) return;
+          var rect = heatCanvas.getBoundingClientRect();
+          var x = e.clientX - rect.left;
+          var y = e.clientY - rect.top;
+          var col = Math.floor((x - lay.padLeft) / lay.cellW);
+          var row = Math.floor((y - lay.padTop) / lay.cellH);
+          showHeatCell(row, col, x, y, false);
+        };
+        var heatLeaveHandler = function () {
+          if (heatTooltip && document.activeElement !== heatCanvas) heatTooltip.classList.add('hidden');
+        };
+        var heatFocusHandler = function () {
+          var lay = heatCanvas._layout;
+          if (!lay || !lay.data.length) return;
+          if (!activeCell) activeCell = { row: 0, col: 0 };
+          drawHeatmap();
+          showHeatCell(activeCell.row, activeCell.col, null, null, true);
+        };
+        var heatBlurHandler = function () {
+          activeCell = null;
+          drawHeatmap();
+          if (heatTooltip) heatTooltip.classList.add('hidden');
+        };
+        var heatKeydownHandler = function (e) {
+          var lay = heatCanvas._layout;
+          if (!lay || !lay.data.length) return;
+          if (!activeCell) activeCell = { row: 0, col: 0 };
+          var handled = true;
+          if (e.key === 'ArrowRight') activeCell.col = Math.min(29, activeCell.col + 1);
+          else if (e.key === 'ArrowLeft') activeCell.col = Math.max(0, activeCell.col - 1);
+          else if (e.key === 'ArrowDown') activeCell.row = Math.min(lay.data.length - 1, activeCell.row + 1);
+          else if (e.key === 'ArrowUp') activeCell.row = Math.max(0, activeCell.row - 1);
+          else if (e.key === 'Home') activeCell.col = 0;
+          else if (e.key === 'End') activeCell.col = 29;
+          else handled = false;
+          if (handled) {
+            e.preventDefault();
+            drawHeatmap();
+            showHeatCell(activeCell.row, activeCell.col, null, null, true);
+          }
+        };
+        heatCanvas._heatHandlers = {
+          move: heatMoveHandler,
+          leave: heatLeaveHandler,
+          focus: heatFocusHandler,
+          blur: heatBlurHandler,
+          keydown: heatKeydownHandler
+        };
+        heatCanvas.addEventListener('mousemove', heatMoveHandler);
+        heatCanvas.addEventListener('mouseleave', heatLeaveHandler);
+        heatCanvas.addEventListener('focus', heatFocusHandler);
+        heatCanvas.addEventListener('blur', heatBlurHandler);
+        heatCanvas.addEventListener('keydown', heatKeydownHandler);
 
         // Spike toggle
         var heatBtns = document.querySelectorAll('[data-heatmode]');
         heatBtns.forEach(function (btn) {
           btn.addEventListener('click', function () {
-            heatBtns.forEach(function (b) { b.classList.remove('active'); });
+            heatBtns.forEach(function (b) {
+              b.classList.remove('active');
+              b.setAttribute('aria-pressed', 'false');
+            });
             btn.classList.add('active');
+            btn.setAttribute('aria-pressed', 'true');
             spikeMode = btn.getAttribute('data-heatmode') === 'spikes';
             drawHeatmap();
           });
@@ -2600,6 +2936,15 @@ const chatContext = !missing && data ? JSON.stringify({
             }
           }
         });
+        var fcRows = fcLabels.map(function (lbl, idx) {
+          var act = lastActualWeek.length === 7 && idx < 7 ? Number(lastActualWeek[idx]).toLocaleString() : '—';
+          var predIdx = lastActualWeek.length === 7 ? idx - 7 : idx;
+          var pred = predIdx >= 0 && predIdx < fc7.length ? Number(fc7[predIdx]).toLocaleString() : '—';
+          return [lbl, act, pred];
+        });
+        renderAccessibleTable('chart-forecast-table-desc', ['Day', 'Actual', 'Forecast'], fcRows, 'No forecast data available.');
+      } else {
+        renderAccessibleTable('chart-forecast-table-desc', ['Day', 'Actual', 'Forecast'], [], 'No forecast data available.');
       }
 
       // ═══════════════════════════════════════════════
@@ -2657,16 +3002,37 @@ const chatContext = !missing && data ? JSON.stringify({
             }
           }
         });
+        renderAccessibleTable(
+          'chart-yearly-table-desc',
+          ['Week'].concat(regKeys.map(function (r) { return REG_NAMES[r] || r; })).concat(['Total']),
+          wp.map(function (e) {
+            return [e.week].concat(regKeys.map(function (r) { return Number((e.registries || {})[r] || 0).toLocaleString(); })).concat([Number(e.totalWeek || 0).toLocaleString()]);
+          }),
+          'No portfolio history available.'
+        );
+      } else {
+        renderAccessibleTable('chart-yearly-table-desc', ['Week', 'Total'], [], 'No portfolio history available.');
       }
     }
 
-    // Expose for runtime refresh
-    window.__rpInitCharts = function () { chartsInitialized = false; initCharts(); };
+    // Expose for runtime refresh (loads vendor scripts lazily only when Analytics is active)
+    window.__rpInitCharts = function () {
+      chartsInitialized = false;
+      if (isAnalyticsVisible()) {
+        loadAndInitCharts();
+      } else {
+        window.__rpChartsDirty = true;
+      }
+    };
 
     document.addEventListener('rp-theme-change', function () {
       if (!chartsInitialized) return;
       chartsInitialized = false;
-      initCharts();
+      if (isAnalyticsVisible()) {
+        loadAndInitCharts();
+      } else {
+        window.__rpChartsDirty = true;
+      }
     });
   })();
 </script>
@@ -2694,9 +3060,9 @@ const chatContext = !missing && data ? JSON.stringify({
     }
 
     function confBadge(c) {
-      if (c === 'ok') return '\u2705';
-      if (c === 'partial') return '\u26A0\uFE0F';
-      return '\u26D4';
+      if (c === 'ok') return { icon: '\u2705', label: 'OK', cls: 'status-success' };
+      if (c === 'partial') return { icon: '\u26A0\uFE0F', label: 'Partial', cls: 'status-warning' };
+      return { icon: '\u26D4', label: 'Missing', cls: 'status-danger' };
     }
 
     // Safe DOM builder: creates element with optional class and children (strings become text nodes)
@@ -2911,6 +3277,8 @@ const chatContext = !missing && data ? JSON.stringify({
         var mx = Math.max.apply(null, v.map(Number)) || 1;
         var pts = v.map(function (d, i) { return (i / 6 * 48) + ',' + (16 - Number(d) / mx * 14); }).join(' ');
         var s = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+        s.setAttribute('aria-hidden', 'true');
+        s.setAttribute('focusable', 'false');
         s.setAttribute('viewBox', '0 0 48 18');
         s.setAttribute('class', 'inline-block w-12 h-4 ml-1 align-middle');
         s.setAttribute('fill', 'none');
@@ -3047,10 +3415,13 @@ const chatContext = !missing && data ? JSON.stringify({
             infoChildren.push(document.createTextNode(' '));
             infoChildren.push(el('span', 'ml-2 status-warning', '(' + regErr + ' issues)'));
           }
+          var iconSpan = el('span', '', badge.icon);
+          iconSpan.setAttribute('aria-hidden', 'true');
           healthRows.appendChild(el('div', 'flex items-center justify-between gap-3 rounded-xl border border-edge px-4 py-3', [
             el('div', 'flex items-center gap-2', [
-              el('span', '', badge),
-              el('span', 'font-medium text-heading', regLabel(reg))
+              iconSpan,
+              el('span', 'font-medium text-heading', regLabel(reg)),
+              el('span', 'text-xs font-medium ' + badge.cls, badge.label)
             ]),
             el('div', 'text-sm text-dim tabular-nums', infoChildren)
           ]));
@@ -3123,10 +3494,16 @@ const chatContext = !missing && data ? JSON.stringify({
       var spEl = document.getElementById('sparkline-agg');
       if (spEl) {
         spEl.textContent = '';
-        sp30.forEach(function (n) {
+        sp30.forEach(function (n, idx) {
           var h = Math.max(2, Math.round((Number(n) / spMax) * 100));
           var s = document.createElement('span');
           s.className = 'spark';
+          s.setAttribute('tabindex', '0');
+          s.setAttribute('role', 'img');
+          var dayLabel = 'Day ' + (idx + 1) + ' of ' + sp30.length + ': ' + fmt.format(n) + ' downloads';
+          s.setAttribute('aria-label', dayLabel);
+          s.setAttribute('data-day', 'Day ' + (idx + 1) + ' of ' + sp30.length);
+          s.setAttribute('data-value', String(n));
           s.style.height = h + '%';
           s.title = fmt.format(n) + ' downloads';
           spEl.appendChild(s);
@@ -3191,25 +3568,6 @@ const chatContext = !missing && data ? JSON.stringify({
         });
       }
 
-      // Leaderboard search filter
-      var lbSearch = document.getElementById('leaderboard-search');
-      if (lbSearch && tbody) {
-        lbSearch.addEventListener('input', function () {
-          var q = lbSearch.value.toLowerCase().trim();
-          var rows = tbody.querySelectorAll('tr');
-          var visible = 0;
-          rows.forEach(function (row) {
-            var name = row.querySelector('td:nth-child(2)');
-            var reg = row.querySelector('td:nth-child(3)');
-            var text = ((name ? name.textContent : '') + ' ' + (reg ? reg.textContent : '')).toLowerCase();
-            var show = !q || text.indexOf(q) !== -1;
-            row.style.display = show ? '' : 'none';
-            if (show) visible++;
-          });
-          if (lbCount) lbCount.textContent = String(visible);
-        });
-      }
-
       // Leaderboard footer
       var lbFoot = document.getElementById('leaderboard-footer');
       if (lbFoot) {
@@ -3221,9 +3579,51 @@ const chatContext = !missing && data ? JSON.stringify({
       }
     }
 
+    // Wire sparkline keyboard/pointer live readout once (works for SSR and hydrated bars)
+    var sparkAggEl = document.getElementById('sparkline-agg');
+    var sparkReadoutEl = document.getElementById('sparkline-readout');
+    if (sparkAggEl && sparkReadoutEl) {
+      function updateSparkReadout(target) {
+        if (!target || !target.classList || !target.classList.contains('spark')) return;
+        sparkReadoutEl.textContent = target.getAttribute('aria-label') || target.title || '';
+      }
+      sparkAggEl.addEventListener('focusin', function (e) { updateSparkReadout(e.target); });
+      sparkAggEl.addEventListener('mouseover', function (e) { updateSparkReadout(e.target); });
+      sparkAggEl.addEventListener('focusout', function () { sparkReadoutEl.textContent = ''; });
+      sparkAggEl.addEventListener('mouseleave', function () {
+        if (!sparkAggEl.contains(document.activeElement)) sparkReadoutEl.textContent = '';
+      });
+    }
+
+    // Wire leaderboard search filter once with ~300ms debounce (works when SSR hydration is skipped)
+    var lbSearchEl = document.getElementById('leaderboard-search');
+    if (lbSearchEl) {
+      var lbDebounceTimer = null;
+      lbSearchEl.addEventListener('input', function () {
+        if (lbDebounceTimer) clearTimeout(lbDebounceTimer);
+        lbDebounceTimer = setTimeout(function () {
+          var tbody = document.getElementById('leaderboard-body');
+          var lbCount = document.getElementById('leaderboard-count');
+          if (!tbody) return;
+          var q = lbSearchEl.value.toLowerCase().trim();
+          var rows = tbody.querySelectorAll('tr');
+          var visible = 0;
+          rows.forEach(function (row) {
+            var name = row.querySelector('td:nth-child(2)');
+            var reg = row.querySelector('td:nth-child(3)');
+            var text = ((name ? name.textContent : '') + ' ' + (reg ? reg.textContent : '')).toLowerCase();
+            var show = !q || text.indexOf(q) !== -1;
+            row.style.display = show ? '' : 'none';
+            if (show) visible++;
+          });
+          if (lbCount) lbCount.textContent = String(visible);
+        }, 300);
+      });
+    }
+
     // Read base path from meta tag set by AppShell (avoids hardcoded path)
     var baseMeta = document.querySelector('meta[name="base-url"]');
-    var basePath = (baseMeta ? baseMeta.getAttribute('content') : '/registry-stats') + '/';
+    var basePath = ((baseMeta ? baseMeta.getAttribute('content') : '/registry-stats') || '/registry-stats').replace(/\/$/, '') + '/';
     var statsUrl = basePath + 'data/stats.json';
 
     fetch(statsUrl).then(function (res) {
@@ -3231,8 +3631,12 @@ const chatContext = !missing && data ? JSON.stringify({
       return res.json();
     }).then(function (data) {
       if (!validateStats(data)) return;
-      // Always seed __rpCurrentData so export works from build-time data
-      if (!window.__rpCurrentData) window.__rpCurrentData = data;
+      // Always seed __rpCurrentData so export and chat keep working
+      window.__rpCurrentData = data;
+      // Guard redundant SSR hydration when fetched snapshot matches build-time SSR
+      var ssrFetchedEl = document.querySelector('[data-fetched]');
+      var ssrFetchedAt = ssrFetchedEl ? ssrFetchedEl.getAttribute('data-fetched') : null;
+      if (ssrFetchedAt && data.fetchedAt === ssrFetchedAt) return;
       var chartEl = document.getElementById('chart-data');
       if (chartEl) chartEl.setAttribute('data-json', JSON.stringify(chartPayloadFromStats(data)));
       renderDashboard(data);
@@ -3249,9 +3653,11 @@ const chatContext = !missing && data ? JSON.stringify({
     // Expose refresh API for live data engine
     window.__rpRefresh = function (statsData, chartJson) {
       if (!validateStats(statsData)) return false;
+      window.__rpCurrentData = statsData;
       var chartEl = document.getElementById('chart-data');
       if (chartEl && chartJson) chartEl.setAttribute('data-json', chartJson);
       renderDashboard(statsData);
+      window.__rpChartsDirty = true;
       if (typeof window.__rpInitCharts === 'function') window.__rpInitCharts();
       return true;
     };
@@ -3379,9 +3785,11 @@ const chatContext = !missing && data ? JSON.stringify({
         row.appendChild(bubble);
         if (msg.role === 'assistant' && voiceReady) {
           var speakBtn = document.createElement('button');
+          speakBtn.type = 'button';
           speakBtn.className = 'voice-speak-btn ml-1 self-end text-dim hover:text-heading transition-colors';
+          speakBtn.setAttribute('aria-label', 'Speak this response');
           speakBtn.title = 'Speak this response';
-          speakBtn.innerHTML = '<svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.536 8.464a5 5 0 010 7.072M17.95 6.05a8 8 0 010 11.9M11 5L6 9H2v6h4l5 4V5z"></path></svg>';
+          speakBtn.innerHTML = '<svg aria-hidden="true" focusable="false" class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.536 8.464a5 5 0 010 7.072M17.95 6.05a8 8 0 010 11.9M11 5L6 9H2v6h4l5 4V5z"></path></svg>';
           speakBtn.setAttribute('data-text', msg.content);
           speakBtn.addEventListener('click', function () { speakText(this.getAttribute('data-text')); });
           row.appendChild(speakBtn);
@@ -3652,9 +4060,11 @@ const chatContext = !missing && data ? JSON.stringify({
                 saveHistory();
                 if (voiceReady) {
                   var spk = document.createElement('button');
+                  spk.type = 'button';
                   spk.className = 'voice-speak-btn ml-1 self-end text-dim hover:text-heading transition-colors';
+                  spk.setAttribute('aria-label', 'Speak this response');
                   spk.title = 'Speak this response';
-                  spk.innerHTML = '<svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.536 8.464a5 5 0 010 7.072M17.95 6.05a8 8 0 010 11.9M11 5L6 9H2v6h4l5 4V5z"></path></svg>';
+                  spk.innerHTML = '<svg aria-hidden="true" focusable="false" class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.536 8.464a5 5 0 010 7.072M17.95 6.05a8 8 0 010 11.9M11 5L6 9H2v6h4l5 4V5z"></path></svg>';
                   spk.setAttribute('data-text', fullText);
                   spk.addEventListener('click', function () { speakText(this.getAttribute('data-text')); });
                   aiRow.appendChild(spk);
@@ -3749,7 +4159,10 @@ const chatContext = !missing && data ? JSON.stringify({
     function updateAutoSpeakUI() {
       if (voiceAutoOn) voiceAutoOn.classList.toggle('hidden', !autoSpeak);
       if (voiceAutoOff) voiceAutoOff.classList.toggle('hidden', autoSpeak);
-      if (voiceAutoBtn) voiceAutoBtn.title = autoSpeak ? 'Auto-speak on (click to mute)' : 'Auto-speak off (click to unmute)';
+      if (voiceAutoBtn) {
+        voiceAutoBtn.setAttribute('aria-pressed', String(autoSpeak));
+        voiceAutoBtn.title = autoSpeak ? 'Auto-speak on (click to mute)' : 'Auto-speak off (click to unmute)';
+      }
     }
     updateAutoSpeakUI();
     if (voiceAutoBtn) voiceAutoBtn.addEventListener('click', function () {
@@ -3760,6 +4173,7 @@ const chatContext = !missing && data ? JSON.stringify({
 
     if (voiceBannerHelp) voiceBannerHelp.addEventListener('click', function () {
       if (settingsPanel) settingsPanel.classList.remove('hidden');
+      if (settingsBtn) settingsBtn.setAttribute('aria-expanded', 'true');
     });
 
     function updateVoiceStatus(online) {
@@ -4050,11 +4464,17 @@ const chatContext = !missing && data ? JSON.stringify({
     var ghPatSave = document.getElementById('gh-pat-save');
     var ghPatStatus = document.getElementById('gh-pat-status');
 
+    function setSettingsOpen(open) {
+      if (!settingsPanel) return;
+      settingsPanel.classList.toggle('hidden', !open);
+      if (settingsBtn) settingsBtn.setAttribute('aria-expanded', String(open));
+    }
     if (settingsBtn) settingsBtn.addEventListener('click', function () {
-      settingsPanel.classList.toggle('hidden');
+      setSettingsOpen(settingsPanel ? settingsPanel.classList.contains('hidden') : false);
     });
     if (settingsClose) settingsClose.addEventListener('click', function () {
-      settingsPanel.classList.add('hidden');
+      setSettingsOpen(false);
+      if (settingsBtn) settingsBtn.focus();
     });
 
     function fetchGitHubOrg(pat) {
@@ -4214,32 +4634,96 @@ const chatContext = !missing && data ? JSON.stringify({
       return searchWikipedia(query);
     }
 
-    // ── Fullscreen toggle ──
+    // ── Fullscreen toggle (modal dialog semantics + focus trap + background inert) ──
     var chatSection = document.getElementById('chat-section');
     var fsBtn = document.getElementById('chat-fullscreen-btn');
     var expandIcon = document.getElementById('chat-expand-icon');
     var collapseIcon = document.getElementById('chat-collapse-icon');
     var isFullscreen = false;
+    var fsInertNodes = [];
+    var FS_FOCUSABLE_SEL = 'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
+
+    function setChatBackgroundInert(makeInert) {
+      if (makeInert) {
+        fsInertNodes = [];
+        var cur = chatSection;
+        while (cur && cur !== document.body) {
+          var parent = cur.parentElement;
+          if (!parent) break;
+          for (var i = 0; i < parent.children.length; i++) {
+            var sib = parent.children[i];
+            if (sib === cur || sib.tagName === 'SCRIPT' || sib.tagName === 'STYLE') continue;
+            if (!sib.inert) {
+              sib.inert = true;
+              fsInertNodes.push(sib);
+            }
+          }
+          cur = parent;
+        }
+      } else {
+        for (var j = 0; j < fsInertNodes.length; j++) {
+          fsInertNodes[j].inert = false;
+        }
+        fsInertNodes = [];
+      }
+    }
 
     function toggleFullscreen() {
       isFullscreen = !isFullscreen;
       if (isFullscreen) {
         chatSection.classList.add('chat-fullscreen');
+        chatSection.setAttribute('role', 'dialog');
+        chatSection.setAttribute('aria-modal', 'true');
+        chatSection.setAttribute('aria-label', 'Pulse chat');
+        if (fsBtn) fsBtn.setAttribute('aria-pressed', 'true');
         expandIcon.classList.add('hidden');
         collapseIcon.classList.remove('hidden');
         document.body.style.overflow = 'hidden';
+        setChatBackgroundInert(true);
+        if (chatInput && !chatInput.disabled) chatInput.focus();
+        else if (fsBtn) fsBtn.focus();
       } else {
         chatSection.classList.remove('chat-fullscreen');
+        chatSection.removeAttribute('role');
+        chatSection.removeAttribute('aria-modal');
+        chatSection.removeAttribute('aria-label');
+        if (fsBtn) fsBtn.setAttribute('aria-pressed', 'false');
         expandIcon.classList.remove('hidden');
         collapseIcon.classList.add('hidden');
         document.body.style.overflow = '';
+        setChatBackgroundInert(false);
+        if (fsBtn) fsBtn.focus();
       }
       msgContainer.scrollTop = msgContainer.scrollHeight;
     }
 
     if (fsBtn) fsBtn.addEventListener('click', toggleFullscreen);
     window.addEventListener('keydown', function (e) {
-      if (e.key === 'Escape' && isFullscreen) toggleFullscreen();
+      if (!isFullscreen) return;
+      if (e.key === 'Escape') {
+        e.preventDefault();
+        toggleFullscreen();
+        return;
+      }
+      if (e.key === 'Tab') {
+        var focusables = Array.prototype.slice.call(chatSection.querySelectorAll(FS_FOCUSABLE_SEL)).filter(function (el) {
+          return el.offsetParent !== null;
+        });
+        if (focusables.length === 0) return;
+        var first = focusables[0];
+        var last = focusables[focusables.length - 1];
+        if (e.shiftKey) {
+          if (document.activeElement === first || !chatSection.contains(document.activeElement)) {
+            e.preventDefault();
+            last.focus();
+          }
+        } else {
+          if (document.activeElement === last || !chatSection.contains(document.activeElement)) {
+            e.preventDefault();
+            first.focus();
+          }
+        }
+      }
     });
 
     // ── Init ──
@@ -4258,13 +4742,24 @@ const chatContext = !missing && data ? JSON.stringify({
     var exportMenu = document.getElementById('export-menu');
     if (!exportBtn || !exportMenu) return;
 
+    function setExportMenuOpen(open) {
+      exportMenu.classList.toggle('hidden', !open);
+      exportBtn.setAttribute('aria-expanded', String(open));
+    }
+
     // Toggle dropdown
     exportBtn.addEventListener('click', function (e) {
       e.stopPropagation();
-      exportMenu.classList.toggle('hidden');
+      setExportMenuOpen(exportMenu.classList.contains('hidden'));
     });
     document.addEventListener('click', function () {
-      exportMenu.classList.add('hidden');
+      setExportMenuOpen(false);
+    });
+    window.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape' && !exportMenu.classList.contains('hidden')) {
+        setExportMenuOpen(false);
+        exportBtn.focus();
+      }
     });
     exportMenu.addEventListener('click', function (e) { e.stopPropagation(); });
 
@@ -4279,7 +4774,7 @@ const chatContext = !missing && data ? JSON.stringify({
       hint.innerHTML = html;
       exportBtn.parentElement.style.position = 'relative';
       exportBtn.parentElement.appendChild(hint);
-      exportMenu.classList.add('hidden');
+      setExportMenuOpen(false);
       setTimeout(function () { hint.remove(); }, 5000);
     }
     function noDataHint() {
@@ -4855,7 +5350,7 @@ const chatContext = !missing && data ? JSON.stringify({
     document.querySelectorAll('[data-export]').forEach(function (btn) {
       btn.addEventListener('click', function () {
         var type = btn.getAttribute('data-export');
-        exportMenu.classList.add('hidden');
+        setExportMenuOpen(false);
         if (type === 'pdf') exportPDF();
         else if (type === 'jsonl') exportJSONL();
         else if (type === 'md') exportMarkdown();

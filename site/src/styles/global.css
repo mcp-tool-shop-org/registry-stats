@@ -4,18 +4,19 @@
 
 /* ── Theme-aware status colors ─────────────────────
    Dark theme uses bright Tailwind-400 shades; light theme drops to
-   -700/-800 shades so status TEXT clears WCAG AA (≥4.5:1) on every
-   light surface (white, #f4f4f5, #e4e4e7). Verified contrast on the
-   worst light surface (#e4e4e7): success 6.06, warning 5.59, danger
-   4.95. Applied via the .status-* utility classes below. */
+   -800 shades so status TEXT clears WCAG 2.2 AA (>=4.5:1) on every
+   light surface (white, #f4f4f5, #e4e4e7, and tinted badge fills).
+   Applied via the .status-* utility classes below. */
 :root {
   --status-success: #34d399; /* emerald-400 */
   --status-warning: #fbbf24; /* amber-400 */
   --status-danger:  #fb7185; /* rose-400 */
+  --status-info:    #60a5fa; /* blue-400 */
 }
 .status-success { color: var(--status-success); }
 .status-warning { color: var(--status-warning); }
 .status-danger  { color: var(--status-danger); }
+.status-info    { color: var(--status-info); }
 
 /* ── Light mode overrides ──────────────────────── */
 [data-theme="light"] {
@@ -29,9 +30,9 @@
   --color-heading: #09090b;
   --color-body:    #27272a;
   --color-muted:   #3f3f46;
-  --color-dim:     #71717a;
+  --color-dim:     #52525b; /* >= 6.09:1 on all light surfaces */
 
-  --color-accent: #059669;
+  --color-accent: #065f46; /* 7.68:1 on #ffffff */
 
   --color-action:       #09090b;
   --color-action-text:  #fafafa;
@@ -39,5 +40,48 @@
 
   --status-success: #065f46; /* emerald-800 */
   --status-warning: #92400e; /* amber-800 */
-  --status-danger:  #be123c; /* rose-700 */
+  --status-danger:  #9f1239; /* rose-800, >= 5.03:1 on bg-rose-500/20 */
+  --status-info:    #1e40af; /* blue-800, 8.72:1 on #ffffff */
+}
+
+/* ── Reflow, Focus & Motion Accessibility ──────── */
+pre,
+[data-copy-card] p {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  overflow-x: visible;
+}
+
+a:focus-visible,
+button:focus-visible,
+summary:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible,
+[tabindex="0"]:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 2px;
+}
+
+table th {
+  word-break: normal;
+  overflow-wrap: normal;
+}
+
+@media (max-width: 640px) {
+  table th {
+    overflow-wrap: anywhere;
+    word-break: break-word;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
 }

@@ -116,7 +116,7 @@
       "confidence": "low",
       "highWater": null,
       "name": "src",
-      "qualifyingSourceCommits": 17,
+      "qualifyingSourceCommits": 16,
       "rebaseline": null
     },
     {
@@ -140,33 +140,33 @@
     "definition": "commits is how many commits in the window touch the file, including merges and commits dropped from coupling. lines is added plus deleted in those commits.",
     "files": [
       {
-        "commits": 11,
-        "lines": 73,
+        "commits": 1,
+        "lines": 25,
+        "path": ".github/dependabot.yml"
+      },
+      {
+        "commits": 9,
+        "lines": 146,
         "path": ".github/workflows/ci.yml"
       },
       {
-        "commits": 11,
-        "lines": 324,
+        "commits": 7,
+        "lines": 217,
         "path": ".github/workflows/daily-refresh.yml"
       },
       {
-        "commits": 8,
-        "lines": 69,
+        "commits": 6,
+        "lines": 65,
         "path": ".github/workflows/desktop-ci.yml"
       },
       {
-        "commits": 21,
-        "lines": 273,
+        "commits": 16,
+        "lines": 229,
         "path": ".github/workflows/pages.yml"
       },
       {
-        "commits": 1,
-        "lines": 5,
-        "path": ".github/workflows/publish.yml"
-      },
-      {
-        "commits": 4,
-        "lines": 83,
+        "commits": 5,
+        "lines": 103,
         "path": ".github/workflows/release.yml"
       },
       {
@@ -175,73 +175,78 @@
         "path": ".github/workflows/scorecard.yml"
       },
       {
-        "commits": 4,
-        "lines": 7,
+        "commits": 2,
+        "lines": 5,
         "path": ".gitignore"
       },
       {
-        "commits": 20,
-        "lines": 105,
+        "commits": 16,
+        "lines": 51,
         "path": "CHANGELOG.md"
       },
       {
-        "commits": 3,
-        "lines": 495,
+        "commits": 1,
+        "lines": 47,
+        "path": "CONTRIBUTING.md"
+      },
+      {
+        "commits": 1,
+        "lines": 155,
         "path": "README.es.md"
       },
       {
-        "commits": 3,
-        "lines": 501,
+        "commits": 1,
+        "lines": 133,
         "path": "README.fr.md"
       },
       {
-        "commits": 3,
-        "lines": 495,
+        "commits": 1,
+        "lines": 139,
         "path": "README.hi.md"
       },
       {
-        "commits": 3,
-        "lines": 507,
+        "commits": 1,
+        "lines": 147,
         "path": "README.it.md"
       },
       {
-        "commits": 3,
-        "lines": 533,
+        "commits": 1,
+        "lines": 169,
         "path": "README.ja.md"
       },
       {
-        "commits": 12,
-        "lines": 106,
+        "commits": 11,
+        "lines": 94,
         "path": "README.md"
       },
       {
-        "commits": 3,
-        "lines": 497,
+        "commits": 1,
+        "lines": 145,
         "path": "README.pt-BR.md"
       },
       {
-        "commits": 3,
-        "lines": 559,
+        "commits": 1,
+        "lines": 167,
         "path": "README.zh.md"
       },
       {
-        "commits": 9,
-        "lines": 37,
+        "commits": 4,
+        "lines": 10,
         "path": "SCORECARD.md"
       },
       {
-        "commits": 3,
-        "lines": 32,
+        "commits": 4,
+        "lines": 33,
         "path": "SECURITY.md"
       },
       {
-        "commits": 9,
-        "lines": 30,
+        "commits": 4,
+        "lines": 12,
         "path": "SHIP_GATE.md"
       },
       {
-        "commits": 14,
-        "lines": 539,
+        "commits": 15,
+        "lines": 582,
         "path": "atlas/README.md"
       },
       {
@@ -250,23 +255,28 @@
         "path": "atlas/boundaries.yaml"
       },
       {
-        "commits": 14,
-        "lines": 2238,
+        "commits": 15,
+        "lines": 2341,
         "path": "atlas/page.json"
       },
       {
-        "commits": 14,
-        "lines": 4427,
+        "commits": 15,
+        "lines": 4506,
         "path": "atlas/statistics.json"
       },
       {
-        "commits": 14,
-        "lines": 12526,
+        "commits": 15,
+        "lines": 12798,
         "path": "atlas/structure.json"
       },
       {
-        "commits": 11,
-        "lines": 667,
+        "commits": 1,
+        "lines": 18,
+        "path": "codecov.yml"
+      },
+      {
+        "commits": 7,
+        "lines": 341,
         "path": "desktop/RegistryPulse.Desktop/MainPage.xaml.cs"
       },
       {
@@ -275,13 +285,13 @@
         "path": "desktop/RegistryPulse.Desktop/MauiProgram.cs"
       },
       {
-        "commits": 3,
-        "lines": 10,
+        "commits": 1,
+        "lines": 6,
         "path": "desktop/RegistryPulse.Desktop/Platforms/Windows/Package.appxmanifest"
       },
       {
-        "commits": 4,
-        "lines": 29,
+        "commits": 2,
+        "lines": 15,
         "path": "desktop/RegistryPulse.Desktop/RegistryPulse.Desktop.csproj"
       },
       {
@@ -330,8 +340,8 @@
         "path": "desktop/RegistryPulse.Desktop/Services/LeaderboardCsv.cs"
       },
       {
-        "commits": 5,
-        "lines": 104,
+        "commits": 1,
+        "lines": 14,
         "path": "desktop/RegistryPulse.Desktop/Services/LocalFileServer.cs"
       },
       {
@@ -345,54 +355,39 @@
         "path": "desktop/RegistryPulse.Tests/DashboardAttachTests.cs"
       },
       {
-        "commits": 4,
-        "lines": 177,
+        "commits": 1,
+        "lines": 71,
         "path": "desktop/RegistryPulse.Tests/LocalFileServerTests.cs"
       },
       {
-        "commits": 2,
-        "lines": 6,
-        "path": "desktop/RegistryPulse.Tests/RegistryPulse.Tests.csproj"
-      },
-      {
-        "commits": 13,
-        "lines": 675,
+        "commits": 11,
+        "lines": 673,
         "path": "desktop/RegistryPulse.Tests/StatsServiceTests.cs"
       },
       {
-        "commits": 9,
-        "lines": 3728,
+        "commits": 8,
+        "lines": 823,
         "path": "package-lock.json"
       },
       {
-        "commits": 9,
-        "lines": 37,
+        "commits": 6,
+        "lines": 13,
         "path": "package.json"
       },
       {
-        "commits": 2,
-        "lines": 45,
-        "path": "release.yml}"
-      },
-      {
-        "commits": 2,
-        "lines": 4,
+        "commits": 1,
+        "lines": 3,
         "path": "site/astro.config.mjs"
       },
       {
-        "commits": 12,
-        "lines": 13655,
+        "commits": 10,
+        "lines": 8392,
         "path": "site/package-lock.json"
       },
       {
         "commits": 3,
-        "lines": 24,
+        "lines": 16,
         "path": "site/package.json"
-      },
-      {
-        "commits": 2,
-        "lines": 108,
-        "path": "site/public/data/packages.json"
       },
       {
         "commits": 1,
@@ -415,19 +410,29 @@
         "path": "site/public/vendor/hammer.min.js"
       },
       {
-        "commits": 2,
-        "lines": 122,
+        "commits": 3,
+        "lines": 130,
         "path": "site/scripts/audit.mjs"
       },
       {
-        "commits": 7,
-        "lines": 173,
+        "commits": 6,
+        "lines": 698,
         "path": "site/scripts/fetch-stats.mjs"
       },
       {
-        "commits": 3,
-        "lines": 22,
+        "commits": 4,
+        "lines": 200,
         "path": "site/src/components/AppNav.astro"
+      },
+      {
+        "commits": 1,
+        "lines": 16,
+        "path": "site/src/components/AppShell.astro"
+      },
+      {
+        "commits": 1,
+        "lines": 22,
+        "path": "site/src/components/Search.astro"
       },
       {
         "commits": 6,
@@ -460,48 +465,23 @@
         "path": "site/src/content/docs/handbook/getting-started.md"
       },
       {
-        "commits": 1,
-        "lines": 2,
-        "path": "site/src/content/docs/handbook/index.md"
-      },
-      {
-        "commits": 3,
-        "lines": 11,
+        "commits": 2,
+        "lines": 4,
         "path": "site/src/content/docs/handbook/registries.md"
       },
       {
-        "commits": 1,
-        "lines": 999,
-        "path": "site/src/data/history.json"
-      },
-      {
-        "commits": 2,
-        "lines": 108,
-        "path": "site/src/data/packages.json"
-      },
-      {
-        "commits": 9,
-        "lines": 752,
-        "path": "site/src/data/snapshots.json"
-      },
-      {
-        "commits": 9,
-        "lines": 27770,
-        "path": "site/src/data/stats.json"
-      },
-      {
-        "commits": 16,
-        "lines": 886,
+        "commits": 13,
+        "lines": 1252,
         "path": "site/src/pages/dashboard.astro"
       },
       {
-        "commits": 3,
-        "lines": 60,
+        "commits": 4,
+        "lines": 62,
         "path": "site/src/pages/privacy.astro"
       },
       {
-        "commits": 10,
-        "lines": 188,
+        "commits": 8,
+        "lines": 238,
         "path": "site/src/pages/setup.astro"
       },
       {
@@ -510,18 +490,18 @@
         "path": "site/src/site-config.ts"
       },
       {
-        "commits": 2,
-        "lines": 38,
+        "commits": 1,
+        "lines": 58,
         "path": "site/src/styles/global.css"
       },
       {
-        "commits": 1,
-        "lines": 33,
+        "commits": 2,
+        "lines": 78,
         "path": "site/src/styles/starlight-custom.css"
       },
       {
-        "commits": 1,
-        "lines": 371,
+        "commits": 3,
+        "lines": 569,
         "path": "src/backend-fixes.test.ts"
       },
       {
@@ -535,18 +515,23 @@
         "path": "src/cache.test.ts"
       },
       {
+        "commits": 1,
+        "lines": 29,
+        "path": "src/calc.ts"
+      },
+      {
         "commits": 5,
         "lines": 720,
         "path": "src/cli.cover.test.ts"
       },
       {
-        "commits": 6,
-        "lines": 200,
+        "commits": 5,
+        "lines": 169,
         "path": "src/cli.test.ts"
       },
       {
-        "commits": 9,
-        "lines": 489,
+        "commits": 6,
+        "lines": 406,
         "path": "src/cli.ts"
       },
       {
@@ -555,43 +540,43 @@
         "path": "src/config.ts"
       },
       {
-        "commits": 4,
-        "lines": 312,
+        "commits": 1,
+        "lines": 2,
         "path": "src/contract.test.ts"
       },
       {
-        "commits": 2,
-        "lines": 189,
+        "commits": 4,
+        "lines": 409,
         "path": "src/fetch.cover.test.ts"
       },
       {
-        "commits": 6,
-        "lines": 280,
+        "commits": 7,
+        "lines": 367,
         "path": "src/fetch.ts"
       },
       {
-        "commits": 11,
-        "lines": 576,
+        "commits": 8,
+        "lines": 279,
         "path": "src/index.ts"
       },
       {
-        "commits": 4,
-        "lines": 148,
+        "commits": 5,
+        "lines": 607,
         "path": "src/inference.ts"
       },
       {
-        "commits": 3,
-        "lines": 40,
+        "commits": 1,
+        "lines": 12,
         "path": "src/providers/docker.ts"
       },
       {
-        "commits": 4,
-        "lines": 150,
+        "commits": 3,
+        "lines": 46,
         "path": "src/providers/github.ts"
       },
       {
         "commits": 4,
-        "lines": 55,
+        "lines": 75,
         "path": "src/providers/npm.ts"
       },
       {
@@ -605,8 +590,8 @@
         "path": "src/providers/pypi.ts"
       },
       {
-        "commits": 3,
-        "lines": 15,
+        "commits": 1,
+        "lines": 5,
         "path": "src/providers/vscode.ts"
       },
       {
@@ -615,18 +600,18 @@
         "path": "src/retry.test.ts"
       },
       {
-        "commits": 7,
-        "lines": 345,
+        "commits": 6,
+        "lines": 181,
         "path": "src/server.ts"
       },
       {
         "commits": 5,
-        "lines": 30,
+        "lines": 39,
         "path": "src/types.ts"
       },
       {
-        "commits": 3,
-        "lines": 215,
+        "commits": 1,
+        "lines": 45,
         "path": "test/cache.test.ts"
       },
       {
@@ -640,8 +625,8 @@
         "path": "test/desktop-bridge.test.ts"
       },
       {
-        "commits": 4,
-        "lines": 97,
+        "commits": 2,
+        "lines": 51,
         "path": "test/docker.test.ts"
       },
       {
@@ -650,18 +635,28 @@
         "path": "test/engine-gaps.test.ts"
       },
       {
-        "commits": 7,
-        "lines": 258,
+        "commits": 2,
+        "lines": 522,
+        "path": "test/fetch-stats-pipeline.test.ts"
+      },
+      {
+        "commits": 2,
+        "lines": 389,
+        "path": "test/fuzz.test.ts"
+      },
+      {
+        "commits": 6,
+        "lines": 173,
         "path": "test/github.test.ts"
       },
       {
-        "commits": 5,
-        "lines": 359,
+        "commits": 4,
+        "lines": 335,
         "path": "test/inference.test.ts"
       },
       {
-        "commits": 4,
-        "lines": 138,
+        "commits": 2,
+        "lines": 104,
         "path": "test/npm.test.ts"
       },
       {
@@ -690,8 +685,8 @@
         "path": "test/server-spacing.test.ts"
       },
       {
-        "commits": 7,
-        "lines": 541,
+        "commits": 5,
+        "lines": 361,
         "path": "test/server.test.ts"
       },
       {
@@ -700,13 +695,13 @@
         "path": "test/signal.test.ts"
       },
       {
-        "commits": 2,
-        "lines": 82,
-        "path": "test/version.test.ts"
+        "commits": 1,
+        "lines": 347,
+        "path": "test/site-a11y.test.ts"
       },
       {
-        "commits": 5,
-        "lines": 156,
+        "commits": 3,
+        "lines": 114,
         "path": "test/vscode.test.ts"
       },
       {
@@ -725,9 +720,9 @@
     "level": "low",
     "reason": "fewer than 25 source files reach 10 revisions in the window"
   },
-  "generatedAt": "2026-12-08T20:04:23.251Z",
+  "generatedAt": "2026-12-29T18:36:42.423Z",
   "generatedFrom": {
-    "commit": "085947e969d6e62565624b298ad298d065c2d115"
+    "commit": "b04e1232ca6cbc94cbc1b4f1680bd182f8ba0735"
   },
   "packageImports": {
     "filesWithLeftOutImports": 0,
@@ -739,52 +734,52 @@
   },
   "pairs": [
     {
-      "a": "SCORECARD.md",
-      "b": "SHIP_GATE.md",
-      "either": 8,
-      "shared": 4,
-      "strength": 0.5
+      "a": "CHANGELOG.md",
+      "b": "site/src/pages/dashboard.astro",
+      "either": 17,
+      "shared": 9,
+      "strength": 0.529412
     },
     {
       "a": "atlas/README.md",
       "b": "atlas/page.json",
-      "either": 10,
-      "shared": 10,
+      "either": 11,
+      "shared": 11,
       "strength": 1
     },
     {
       "a": "atlas/README.md",
       "b": "atlas/statistics.json",
-      "either": 10,
-      "shared": 10,
+      "either": 11,
+      "shared": 11,
       "strength": 1
     },
     {
       "a": "atlas/README.md",
       "b": "atlas/structure.json",
-      "either": 10,
-      "shared": 10,
+      "either": 11,
+      "shared": 11,
       "strength": 1
     },
     {
       "a": "atlas/page.json",
       "b": "atlas/statistics.json",
-      "either": 10,
-      "shared": 10,
+      "either": 11,
+      "shared": 11,
       "strength": 1
     },
     {
       "a": "atlas/page.json",
       "b": "atlas/structure.json",
-      "either": 10,
-      "shared": 10,
+      "either": 11,
+      "shared": 11,
       "strength": 1
     },
     {
       "a": "atlas/statistics.json",
       "b": "atlas/structure.json",
-      "either": 10,
-      "shared": 10,
+      "either": 11,
+      "shared": 11,
       "strength": 1
     },
     {
@@ -811,16 +806,16 @@
     {
       "a": "desktop/RegistryPulse.Desktop/Resources/Raw/wwwroot/registry-stats/dashboard/index.html",
       "b": "desktop/RegistryPulse.Tests/StatsServiceTests.cs",
-      "either": 12,
+      "either": 11,
       "shared": 6,
-      "strength": 0.5
+      "strength": 0.545455
     },
     {
       "a": "desktop/RegistryPulse.Desktop/Resources/Raw/wwwroot/registry-stats/dashboard/index.html",
       "b": "site/src/pages/dashboard.astro",
-      "either": 15,
+      "either": 13,
       "shared": 8,
-      "strength": 0.533333
+      "strength": 0.615385
     },
     {
       "a": "desktop/RegistryPulse.Desktop/Resources/Raw/wwwroot/registry-stats/setup/index.html",
@@ -830,11 +825,18 @@
       "strength": 0.5
     },
     {
+      "a": "desktop/RegistryPulse.Desktop/Resources/Raw/wwwroot/registry-stats/setup/index.html",
+      "b": "desktop/RegistryPulse.Tests/StatsServiceTests.cs",
+      "either": 10,
+      "shared": 5,
+      "strength": 0.5
+    },
+    {
       "a": "desktop/RegistryPulse.Desktop/Services/StatsService.cs",
       "b": "desktop/RegistryPulse.Tests/StatsServiceTests.cs",
-      "either": 9,
+      "either": 8,
       "shared": 8,
-      "strength": 0.888889
+      "strength": 1
     },
     {
       "a": "package-lock.json",
@@ -842,17 +844,10 @@
       "either": 8,
       "shared": 4,
       "strength": 0.5
-    },
-    {
-      "a": "site/src/data/snapshots.json",
-      "b": "site/src/data/stats.json",
-      "either": 9,
-      "shared": 9,
-      "strength": 1
     }
   ],
   "parameters": {
-    "appliedChangesetLimit": 37.75,
+    "appliedChangesetLimit": 38.75,
     "changeset": 50,
     "changesetFraction": 0.25,
     "cohesionDrop": 0.2,
@@ -861,16 +856,16 @@
     "floor": "fallen",
     "floorHeld": false,
     "floorTrigger": "revision-depth",
-    "headDate": "2026-12-07T09:35:49-05:00",
-    "inScopeFiles": 151,
+    "headDate": "2026-12-29T13:34:49-05:00",
+    "inScopeFiles": 155,
     "pinnedStart": null,
     "priorFloor": "fallen",
-    "qualifyingCommits": 68,
+    "qualifyingCommits": 49,
     "qualifyingMinimum": 30,
     "revisions": 5,
     "shared": 10,
     "sharedFloorUsed": 3,
-    "since": "2026-06-10T14:35:49.000Z",
+    "since": "2026-07-02T18:34:49.000Z",
     "sourceExtensions": [
       ".js",
       ".mjs",

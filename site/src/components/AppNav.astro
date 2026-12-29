@@ -9,7 +9,7 @@ const dashboardHref = hasSnapshot ? `${base}/dashboard/` : `${base}/setup/?notic
 const repoUrl = "https://github.com/mcp-tool-shop-org/registry-stats";
 ---
 
-<nav class="border-b border-edge">
+<nav aria-label="Primary" class="border-b border-edge">
   <div class="mx-auto max-w-6xl px-6 py-3 flex items-center justify-between gap-4">
     <div class="flex items-center gap-3">
       <div class="h-7 w-7 rounded bg-surface-strong flex items-center justify-center text-xs font-semibold text-heading" id="nav-badge">RP</div>
@@ -17,13 +17,14 @@ const repoUrl = "https://github.com/mcp-tool-shop-org/registry-stats";
     </div>
 
     {/* Mobile hamburger */}
-    <button id="nav-toggle" class="sm:hidden text-muted hover:text-heading transition-colors p-1" aria-label="Toggle menu">
-      <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"></path></svg>
+    <button type="button" id="nav-toggle" aria-expanded="false" aria-controls="nav-mobile" class="sm:hidden text-muted hover:text-heading transition-colors p-1" aria-label="Toggle menu">
+      <svg aria-hidden="true" focusable="false" class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"></path></svg>
     </button>
 
     <div class="hidden sm:flex items-center gap-2 text-sm">
       <a
         href={dashboardHref}
+        aria-current={active === "dashboard" ? "page" : undefined}
         aria-disabled={!hasSnapshot ? "true" : undefined}
         class:list={[
           "px-3 py-1.5 rounded-md transition-colors",
@@ -35,6 +36,7 @@ const repoUrl = "https://github.com/mcp-tool-shop-org/registry-stats";
       </a>
       <a
         href={`${base}/setup/`}
+        aria-current={active === "setup" ? "page" : undefined}
         class:list={[
           "px-3 py-1.5 rounded-md transition-colors",
           active === "setup" ? "bg-surface-strong text-heading" : "text-muted hover:text-heading hover:bg-surface-strong/40",
@@ -49,42 +51,45 @@ const repoUrl = "https://github.com/mcp-tool-shop-org/registry-stats";
       {active === "dashboard" && (
         <div class="export-wrap relative">
           <button
+            type="button"
             id="export-btn"
+            aria-expanded="false"
+            aria-controls="export-menu"
             class="text-muted hover:text-heading transition-colors flex items-center gap-1 text-[13px]"
             title="Export current report"
           >
             Export
-            <svg class="w-3 h-3 opacity-40" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path></svg>
+            <svg aria-hidden="true" focusable="false" class="w-3 h-3 opacity-60" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path></svg>
           </button>
           <div id="export-menu" class="hidden absolute right-0 top-8 z-50 rounded border border-edge bg-surface-raised py-1 min-w-[200px] shadow-lg">
-            <button data-export="pdf" class="export-item block w-full text-left px-3 py-2 text-[13px] text-dim hover:text-heading hover:bg-surface-strong transition-colors">
-              <span class="mr-1.5">{"\uD83D\uDCC4"}</span> Exec — PDF
+            <button type="button" data-export="pdf" class="export-item block w-full text-left px-3 py-2 text-[13px] text-dim hover:text-heading hover:bg-surface-strong transition-colors">
+              <span aria-hidden="true" class="mr-1.5">{"\uD83D\uDCC4"}</span> Exec — PDF
             </button>
-            <button data-export="jsonl" class="export-item block w-full text-left px-3 py-2 text-[13px] text-dim hover:text-heading hover:bg-surface-strong transition-colors">
-              <span class="mr-1.5">{"\uD83E\uDD16"}</span> LLM — JSONL
+            <button type="button" data-export="jsonl" class="export-item block w-full text-left px-3 py-2 text-[13px] text-dim hover:text-heading hover:bg-surface-strong transition-colors">
+              <span aria-hidden="true" class="mr-1.5">{"\uD83E\uDD16"}</span> LLM — JSONL
             </button>
-            <button data-export="md" class="export-item block w-full text-left px-3 py-2 text-[13px] text-dim hover:text-heading hover:bg-surface-strong transition-colors">
-              <span class="mr-1.5">{"\uD83D\uDCDD"}</span> Dev — Markdown
+            <button type="button" data-export="md" class="export-item block w-full text-left px-3 py-2 text-[13px] text-dim hover:text-heading hover:bg-surface-strong transition-colors">
+              <span aria-hidden="true" class="mr-1.5">{"\uD83D\uDCDD"}</span> Dev — Markdown
             </button>
           </div>
         </div>
-        <span class="text-dim/20">|</span>
+        <span aria-hidden="true" class="text-dim">|</span>
       )}
 
       <!-- Theme dropdown -->
       <div class="relative" id="theme-menu">
-        <button id="btn-theme" class="text-muted hover:text-heading transition-colors flex items-center gap-1 text-[13px]">
+        <button type="button" id="btn-theme" aria-expanded="false" aria-controls="theme-dropdown" class="text-muted hover:text-heading transition-colors flex items-center gap-1 text-[13px]">
           <span id="theme-label">Theme</span>
-          <svg class="w-3 h-3 opacity-40" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path></svg>
+          <svg aria-hidden="true" focusable="false" class="w-3 h-3 opacity-60" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path></svg>
         </button>
-        <div id="theme-dropdown" class="hidden absolute right-0 top-8 z-50 rounded border border-edge bg-surface-raised py-1 min-w-[100px] shadow-lg">
-          <button data-theme-choice="system" class="block w-full text-left px-3 py-1.5 text-[13px] text-dim hover:text-heading hover:bg-surface-strong transition-colors">System</button>
-          <button data-theme-choice="light" class="block w-full text-left px-3 py-1.5 text-[13px] text-dim hover:text-heading hover:bg-surface-strong transition-colors">Light</button>
-          <button data-theme-choice="dark" class="block w-full text-left px-3 py-1.5 text-[13px] text-dim hover:text-heading hover:bg-surface-strong transition-colors">Dark</button>
+        <div id="theme-dropdown" class="hidden absolute right-0 top-8 z-50 rounded border border-edge bg-surface-raised py-1 min-w-[120px] shadow-lg">
+          <button type="button" data-theme-choice="system" aria-pressed="false" class="flex items-center justify-between w-full text-left px-3 py-1.5 text-[13px] text-dim hover:text-heading hover:bg-surface-strong transition-colors"><span>System</span><span class="theme-check" aria-hidden="true"></span></button>
+          <button type="button" data-theme-choice="light" aria-pressed="false" class="flex items-center justify-between w-full text-left px-3 py-1.5 text-[13px] text-dim hover:text-heading hover:bg-surface-strong transition-colors"><span>Light</span><span class="theme-check" aria-hidden="true"></span></button>
+          <button type="button" data-theme-choice="dark" aria-pressed="false" class="flex items-center justify-between w-full text-left px-3 py-1.5 text-[13px] text-dim hover:text-heading hover:bg-surface-strong transition-colors"><span>Dark</span><span class="theme-check" aria-hidden="true"></span></button>
         </div>
       </div>
 
-      <span class="text-dim/20">|</span>
+      <span aria-hidden="true" class="text-dim">|</span>
       <button type="button" id="helpBtn" class="text-muted hover:text-heading transition-colors">Help</button>
       <a href={repoUrl} target="_blank" rel="noreferrer" class="text-muted hover:text-heading transition-colors">GitHub</a>
     </div>
@@ -94,6 +99,7 @@ const repoUrl = "https://github.com/mcp-tool-shop-org/registry-stats";
   <div id="nav-mobile" class="hidden sm:hidden border-t border-edge bg-surface-raised px-6 py-3 space-y-2 text-sm">
     <a
       href={dashboardHref}
+      aria-current={active === "dashboard" ? "page" : undefined}
       aria-disabled={!hasSnapshot ? "true" : undefined}
       class:list={[
         "block px-3 py-2 rounded-md transition-colors",
@@ -105,6 +111,7 @@ const repoUrl = "https://github.com/mcp-tool-shop-org/registry-stats";
     </a>
     <a
       href={`${base}/setup/`}
+      aria-current={active === "setup" ? "page" : undefined}
       class:list={[
         "block px-3 py-2 rounded-md transition-colors",
         active === "setup" ? "bg-surface-strong text-heading" : "text-muted hover:text-heading hover:bg-surface-strong/40",
@@ -114,9 +121,9 @@ const repoUrl = "https://github.com/mcp-tool-shop-org/registry-stats";
     </a>
     <div class="pt-2 border-t border-edge space-y-1">
       <div class="px-3 py-1 text-[11px] uppercase tracking-widest text-dim">Theme</div>
-      <button type="button" data-theme-choice="system" class="block w-full text-left px-3 py-2 rounded-md text-[13px] text-dim hover:text-heading hover:bg-surface-strong/40 transition-colors">System</button>
-      <button type="button" data-theme-choice="light" class="block w-full text-left px-3 py-2 rounded-md text-[13px] text-dim hover:text-heading hover:bg-surface-strong/40 transition-colors">Light</button>
-      <button type="button" data-theme-choice="dark" class="block w-full text-left px-3 py-2 rounded-md text-[13px] text-dim hover:text-heading hover:bg-surface-strong/40 transition-colors">Dark</button>
+      <button type="button" data-theme-choice="system" aria-pressed="false" class="flex items-center justify-between w-full text-left px-3 py-2 rounded-md text-[13px] text-dim hover:text-heading hover:bg-surface-strong/40 transition-colors"><span>System</span><span class="theme-check" aria-hidden="true"></span></button>
+      <button type="button" data-theme-choice="light" aria-pressed="false" class="flex items-center justify-between w-full text-left px-3 py-2 rounded-md text-[13px] text-dim hover:text-heading hover:bg-surface-strong/40 transition-colors"><span>Light</span><span class="theme-check" aria-hidden="true"></span></button>
+      <button type="button" data-theme-choice="dark" aria-pressed="false" class="flex items-center justify-between w-full text-left px-3 py-2 rounded-md text-[13px] text-dim hover:text-heading hover:bg-surface-strong/40 transition-colors"><span>Dark</span><span class="theme-check" aria-hidden="true"></span></button>
     </div>
     {active === "dashboard" && (
       <div class="pt-2 border-t border-edge space-y-1">
@@ -133,18 +140,18 @@ const repoUrl = "https://github.com/mcp-tool-shop-org/registry-stats";
   </div>
 </nav>
 
-<!-- Help modal -->
-<div id="helpModal" class="hidden fixed inset-0 z-50">
+<!-- Help modal (outside <nav>) -->
+<div id="helpModal" role="dialog" aria-modal="true" aria-labelledby="helpModalTitle" class="hidden fixed inset-0 z-50">
   <div class="absolute inset-0 bg-black/60" id="helpBackdrop"></div>
   <div class="relative mx-auto mt-24 max-w-2xl rounded-xl border border-edge bg-surface p-6 shadow-xl">
     <div class="flex items-start justify-between gap-4">
       <div>
-        <div class="text-sm font-semibold text-heading">Help</div>
+        <h2 id="helpModalTitle" class="text-sm font-semibold text-heading">Help</h2>
         <div class="mt-1 text-sm text-dim">
           Registry Pulse is a local, file-based dashboard for multi-registry package metrics.
         </div>
       </div>
-      <button id="helpClose" class="text-dim hover:text-heading transition-colors text-sm">Close</button>
+      <button type="button" id="helpClose" class="text-dim hover:text-heading transition-colors text-sm">Close</button>
     </div>
 
     <div class="mt-4 text-sm text-body space-y-3">
@@ -163,29 +170,114 @@ const repoUrl = "https://github.com/mcp-tool-shop-org/registry-stats";
     var toggle = document.getElementById("nav-toggle");
     var mobile = document.getElementById("nav-mobile");
     if (toggle && mobile) {
+      function setMobileOpen(open) {
+        mobile.classList.toggle("hidden", !open);
+        toggle.setAttribute("aria-expanded", String(open));
+      }
       toggle.addEventListener("click", function() {
-        mobile.classList.toggle("hidden");
+        setMobileOpen(mobile.classList.contains("hidden"));
+      });
+      window.addEventListener("keydown", function(e) {
+        if (e.key === "Escape" && !mobile.classList.contains("hidden")) {
+          setMobileOpen(false);
+          toggle.focus();
+        }
       });
     }
   })();
 
-  // Help modal
+  // Help modal — dialog focus trap, background inert, Escape, focus restore
   (function() {
     var btn = document.getElementById("helpBtn");
     var mobileBtn = document.querySelector(".mobile-help-btn");
     var modal = document.getElementById("helpModal");
     var close = document.getElementById("helpClose");
     var backdrop = document.getElementById("helpBackdrop");
+    var lastTrigger = null;
+    var inertNodes = [];
+    var FOCUSABLE_SEL = 'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
 
-    function open() { if (modal) modal.classList.remove("hidden"); }
-    function shut() { if (modal) modal.classList.add("hidden"); }
+    function setBackgroundInert(target, makeInert) {
+      if (makeInert) {
+        inertNodes = [];
+        var cur = target;
+        while (cur && cur !== document.body) {
+          var parent = cur.parentElement;
+          if (!parent) break;
+          for (var i = 0; i < parent.children.length; i++) {
+            var sib = parent.children[i];
+            if (sib === cur || sib.tagName === "SCRIPT" || sib.tagName === "STYLE") continue;
+            if (!sib.inert) {
+              sib.inert = true;
+              inertNodes.push(sib);
+            }
+          }
+          cur = parent;
+        }
+      } else {
+        for (var j = 0; j < inertNodes.length; j++) {
+          inertNodes[j].inert = false;
+        }
+        inertNodes = [];
+      }
+    }
 
-    if (btn) btn.addEventListener("click", open);
-    if (mobileBtn) mobileBtn.addEventListener("click", open);
+    function open(triggerEl) {
+      if (!modal || !modal.classList.contains("hidden")) return;
+      lastTrigger = triggerEl || document.activeElement;
+      modal.classList.remove("hidden");
+      setBackgroundInert(modal, true);
+      if (close) {
+        close.focus();
+      } else {
+        var first = modal.querySelector(FOCUSABLE_SEL);
+        if (first) first.focus();
+      }
+    }
+
+    function shut() {
+      if (!modal || modal.classList.contains("hidden")) return;
+      modal.classList.add("hidden");
+      setBackgroundInert(modal, false);
+      if (lastTrigger && typeof lastTrigger.focus === "function") {
+        lastTrigger.focus();
+      } else if (btn) {
+        btn.focus();
+      }
+      lastTrigger = null;
+    }
+
+    if (btn) btn.addEventListener("click", function() { open(btn); });
+    if (mobileBtn) mobileBtn.addEventListener("click", function() { open(mobileBtn); });
     if (close) close.addEventListener("click", shut);
     if (backdrop) backdrop.addEventListener("click", shut);
+
     window.addEventListener("keydown", function(e) {
-      if (e.key === "Escape") shut();
+      if (!modal || modal.classList.contains("hidden")) return;
+      if (e.key === "Escape") {
+        e.preventDefault();
+        shut();
+        return;
+      }
+      if (e.key === "Tab") {
+        var focusables = Array.prototype.slice.call(modal.querySelectorAll(FOCUSABLE_SEL)).filter(function(el) {
+          return el.offsetParent !== null;
+        });
+        if (focusables.length === 0) return;
+        var first = focusables[0];
+        var last = focusables[focusables.length - 1];
+        if (e.shiftKey) {
+          if (document.activeElement === first || !modal.contains(document.activeElement)) {
+            e.preventDefault();
+            last.focus();
+          }
+        } else {
+          if (document.activeElement === last || !modal.contains(document.activeElement)) {
+            e.preventDefault();
+            first.focus();
+          }
+        }
+      }
     });
   })();
 
@@ -194,6 +286,12 @@ const repoUrl = "https://github.com/mcp-tool-shop-org/registry-stats";
     var themeDropdown = document.getElementById("theme-dropdown");
     var btnTheme = document.getElementById("btn-theme");
     var themeLabel = document.getElementById("theme-label");
+
+    function setThemeMenuOpen(open) {
+      if (!themeDropdown) return;
+      themeDropdown.classList.toggle("hidden", !open);
+      if (btnTheme) btnTheme.setAttribute("aria-expanded", String(open));
+    }
 
     function getThemePref() {
       return localStorage.getItem('rp-theme') || 'system';
@@ -218,6 +316,9 @@ const repoUrl = "https://github.com/mcp-tool-shop-org/registry-stats";
         var isActive = btn.getAttribute('data-theme-choice') === pref;
         btn.classList.toggle('text-heading', isActive);
         btn.classList.toggle('text-dim', !isActive);
+        btn.setAttribute('aria-pressed', String(isActive));
+        var check = btn.querySelector('.theme-check');
+        if (check) check.textContent = isActive ? '\u2713' : '';
       });
 
       document.dispatchEvent(new CustomEvent('rp-theme-change'));
@@ -226,19 +327,26 @@ const repoUrl = "https://github.com/mcp-tool-shop-org/registry-stats";
     if (btnTheme) {
       btnTheme.addEventListener('click', function(e) {
         e.stopPropagation();
-        if (themeDropdown) themeDropdown.classList.toggle('hidden');
+        setThemeMenuOpen(themeDropdown ? themeDropdown.classList.contains('hidden') : false);
       });
     }
 
     document.querySelectorAll('[data-theme-choice]').forEach(function(btn) {
       btn.addEventListener('click', function() {
         applyTheme(btn.getAttribute('data-theme-choice'));
-        if (themeDropdown) themeDropdown.classList.add('hidden');
+        setThemeMenuOpen(false);
       });
     });
 
     document.addEventListener('click', function() {
-      if (themeDropdown) themeDropdown.classList.add('hidden');
+      setThemeMenuOpen(false);
+    });
+
+    window.addEventListener('keydown', function(e) {
+      if (e.key === 'Escape' && themeDropdown && !themeDropdown.classList.contains('hidden')) {
+        setThemeMenuOpen(false);
+        if (btnTheme) btnTheme.focus();
+      }
     });
 
     window.matchMedia('(prefers-color-scheme: light)').addEventListener('change', function() {
