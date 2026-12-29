@@ -25,131 +25,34 @@ afterEach(() => {
   globalThis.fetch = originalFetch;
 });
 
-/** The pypi gap is 2.2s. If the first of the pair rejects, the second call is still queued. */
-function trackPypiFetches(): { fetches: number; drain: () => Promise<void> } {
-  const gate = {
-    fetches: 0,
-    async drain() {
-      const start = Date.now();
-      while (gate.fetches < 2 && Date.now() - start < 3_000) {
-        await new Promise((resolve) => setTimeout(resolve, 20));
-      }
-    },
-  };
-  return gate;
-}
-
 describe('pypi provider (mocked)', () => {
-  it('getStats returns structured result for valid package', async () => {
-    mockFetch(async (url) => {
-      if (url.includes('/recent')) {
-        return {
-          status: 200,
-          body: { data: { last_day: 100, last_week: 700, last_month: 3000 }, package: 'requests', type: 'recent_downloads' },
-        };
-      }
-      return {
-        status: 200,
-        body: {
-          data: [
-            { category: 'without_mirrors', date: '2025-01-01', downloads: 5000 },
-            { category: 'without_mirrors', date: '2025-01-02', downloads: 6000 },
-            { category: 'with_mirrors', date: '2025-01-01', downloads: 9000 },
-          ],
-          package: 'requests',
-          type: 'overall_downloads',
-        },
-      };
-    });
-
+  it('uses one overall request for sparse 1/7/30-day UTC windows', async () => {
+    const day = (age: number) => new Date(Date.now() - age * 86400000).toISOString().slice(0, 10);
+    const data = [31, 30, 8, 7, 1, 0].map(age => ({ category: 'without_mirrors', date: day(age), downloads: age + 1 }));
+    data.push({ category: 'with_mirrors', date: day(1), downloads: 9000 });
+    mockFetch(async () => ({ status: 200, body: { data } }));
     const result = await pypi.getStats('requests');
-    expect(result).not.toBeNull();
-    expect(result!.registry).toBe('pypi');
-    expect(result!.package).toBe('requests');
-    expect(result!.downloads.lastDay).toBe(100);
-    expect(result!.downloads.lastWeek).toBe(700);
-    expect(result!.downloads.lastMonth).toBe(3000);
-    expect(result!.downloads.total).toBe(11000); // 5000 + 6000 without_mirrors
+    expect(globalThis.fetch).toHaveBeenCalledTimes(1);
+    expect(vi.mocked(globalThis.fetch).mock.calls[0][0]).toContain('/overall?mirrors=false');
+    expect(result).toMatchObject({ package: 'requests', registry: 'pypi',
+      downloads: { total: 83, lastMonth: 50, lastWeek: 10, lastDay: 2 } });
     expect(result!.fetchedAt).toBeTruthy();
+    console.log('PROOF PyPI requests 1, UTC day/week/month 2/10/50');
   });
 
-  it('keeps a real zero all-time total', async () => {
-    mockFetch(async (url: string) => {
-      if (url.includes('/overall')) {
-        return {
-          status: 200,
-          body: {
-            data: [{ category: 'without_mirrors', date: '2025-01-01', downloads: 0 }],
-            package: 'empty-pkg',
-            type: 'overall_downloads',
-          },
-        };
-      }
-      return {
-        status: 200,
-        body: {
-          data: { last_day: 0, last_week: 0, last_month: 0 },
-          package: 'empty-pkg',
-          type: 'recent_downloads',
-        },
-      };
-    });
-
-    const result = await pypi.getStats('empty-pkg');
-    expect(result!.downloads.total).toBe(0);
+  it('keeps a real zero total and ignores non-daily rows for windows', async () => {
+    mockFetch(async () => ({ status: 200, body: { data: [{ category: 'without_mirrors', date: null, downloads: 0 }] } }));
+    expect((await pypi.getStats('empty-pkg'))?.downloads.total).toBe(0);
   });
 
   it('keeps recent downloads when the overall request fails', async () => {
-    const gate = trackPypiFetches();
-    mockFetch(async (url) => {
-      gate.fetches += 1;
-      if (url.includes('/overall')) return { status: 400, body: { message: 'overall down' } };
-      return {
-        status: 200,
-        body: { data: { last_day: 3, last_week: 9, last_month: 40 }, package: 'requests', type: 'recent_downloads' },
-      };
-    });
+    mockFetch(async url => url.includes('/overall') ? { status: 400 } :
+      { status: 200, body: { data: { last_day: 3, last_week: 9, last_month: 40 } } });
+    const result = await pypi.getStats('requests');
+    expect(result?.downloads).toEqual({ lastDay: 3, lastWeek: 9, lastMonth: 40 });
+  }, 10000);
 
-    try {
-      const result = await pypi.getStats('requests');
-      expect(result).not.toBeNull();
-      expect(result!.downloads.lastDay).toBe(3);
-      expect(result!.downloads.lastWeek).toBe(9);
-      expect(result!.downloads.lastMonth).toBe(40);
-      expect(result!.downloads.total).toBeUndefined();
-    } finally {
-      await gate.drain();
-    }
-  });
-
-  it('keeps the overall total when the recent request fails', async () => {
-    const gate = trackPypiFetches();
-    mockFetch(async (url) => {
-      gate.fetches += 1;
-      if (url.includes('/recent')) return { status: 400, body: { message: 'recent down' } };
-      return {
-        status: 200,
-        body: {
-          data: [{ category: 'without_mirrors', date: '2025-01-01', downloads: 12 }],
-          package: 'requests',
-          type: 'overall_downloads',
-        },
-      };
-    });
-
-    try {
-      const result = await pypi.getStats('requests');
-      expect(result).not.toBeNull();
-      expect(result!.downloads.total).toBe(12);
-      expect(result!.downloads.lastDay).toBeUndefined();
-      expect(result!.downloads.lastWeek).toBeUndefined();
-      expect(result!.downloads.lastMonth).toBeUndefined();
-    } finally {
-      await gate.drain();
-    }
-  });
-
-  it('getStats returns null when both endpoints return 404', async () => {
+  it('getStats returns null when the series returns 404', async () => {
     mockFetch(async () => ({ status: 404 }));
     const result = await pypi.getStats('nonexistent-pkg');
     expect(result).toBeNull();

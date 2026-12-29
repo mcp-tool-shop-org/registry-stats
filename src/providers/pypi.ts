@@ -30,39 +30,35 @@ export const pypi: RegistryProvider = {
 
   async getStats(pkg: string): Promise<PackageStats | null> {
     const safePkg = encodeURIComponent(pkg);
-    const [recentSettled, overallSettled] = await Promise.allSettled([
-      fetchWithRetry<RecentResponse>(`${API}/packages/${safePkg}/recent`, 'pypi'),
-      fetchWithRetry<OverallResponse>(`${API}/packages/${safePkg}/overall?mirrors=false`, 'pypi'),
-    ]);
-
-    // Keep a side that succeeded when the other throws. Throw only when both fail.
-    if (recentSettled.status === 'rejected' && overallSettled.status === 'rejected') {
-      throw recentSettled.reason;
+    const base = `${API}/packages/${safePkg}`;
+    let overall: OverallResponse | null;
+    try {
+      overall = await fetchWithRetry<OverallResponse>(`${base}/overall?mirrors=false`, 'pypi');
+    } catch (error) {
+      // Preserve partial results during a series outage, without doubling normal traffic.
+      const recent = await fetchWithRetry<RecentResponse>(`${base}/recent`, 'pypi').catch(() => null);
+      if (!recent?.data) throw error;
+      const { last_day, last_week, last_month } = recent.data;
+      return { registry: 'pypi', package: pkg, fetchedAt: new Date().toISOString(),
+        downloads: { lastDay: last_day, lastWeek: last_week, lastMonth: last_month } };
     }
+    if (!Array.isArray(overall?.data)) return null;
 
-    const recent = recentSettled.status === 'fulfilled' ? recentSettled.value : null;
-    const overall = overallSettled.status === 'fulfilled' ? overallSettled.value : null;
-    // A 200 of { data: null } is not a usable payload. Do not read through it.
-    const recentData = recent?.data && typeof recent.data === 'object' ? recent.data : null;
-    const overallRows = overall && Array.isArray(overall.data) ? overall.data : null;
-
-    if (!recentData && !overallRows) return null;
-
-    const total = overallRows
-      ?.filter((d) => d != null && d.category === 'without_mirrors')
-      ?.reduce((sum, d) => sum + (typeof d.downloads === 'number' ? d.downloads : 0), 0);
-
-    return {
-      registry: 'pypi',
-      package: pkg,
-      downloads: {
-        total: total ?? undefined,
-        lastDay: recentData?.last_day,
-        lastWeek: recentData?.last_week,
-        lastMonth: recentData?.last_month,
-      },
-      fetchedAt: new Date().toISOString(),
-    };
+    // Count complete UTC days. Sparse series must not pull older days into a window.
+    const today = Math.floor(Date.now() / 86400000);
+    const downloads = { total: 0, lastDay: 0, lastWeek: 0, lastMonth: 0 };
+    for (const row of overall.data) {
+      if (row?.category !== 'without_mirrors' || !Number.isFinite(row.downloads)) continue;
+      downloads.total += row.downloads;
+      const date = row.date && parseUtcDay(row.date);
+      if (!date) continue;
+      const age = today - date.getTime() / 86400000;
+      if (age < 1 || age > 30) continue;
+      downloads.lastMonth += row.downloads;
+      if (age <= 7) downloads.lastWeek += row.downloads;
+      if (age === 1) downloads.lastDay += row.downloads;
+    }
+    return { registry: 'pypi', package: pkg, downloads, fetchedAt: new Date().toISOString() };
   },
 
   async getRange(pkg: string, start: string, end: string): Promise<DailyDownloads[]> {

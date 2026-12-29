@@ -48,35 +48,61 @@
   ],
   "changes": {
     "fileCounts": {
-      "added": 0,
+      "added": 1,
       "assigned": 0,
-      "changed": 4,
+      "changed": 11,
       "moved": 0,
-      "parts": 1,
+      "parts": 3,
       "removed": 0,
       "unassigned": 0
     },
     "items": [
       {
+        "kind": "sequence",
+        "sentence": "In site/scripts/fetch-stats.mjs, `main` gained a step, `discover`, before `bulk`.",
+        "subjects": [
+          "site/scripts/fetch-stats.mjs"
+        ]
+      },
+      {
+        "kind": "sequence",
+        "sentence": "In site/scripts/fetch-stats.mjs, `main` lost a step, `mine`.",
+        "subjects": [
+          "site/scripts/fetch-stats.mjs"
+        ]
+      },
+      {
+        "kind": "sequence",
+        "sentence": "In src/index.ts, `stats` gained a step, `currentRequestSignal`, before `bindRequestSignal`.",
+        "subjects": [
+          "src/index.ts"
+        ]
+      },
+      {
+        "kind": "sequence",
+        "sentence": "And 7 more changes to the order of work.",
+        "subjects": []
+      },
+      {
         "kind": "counts",
-        "sentence": "Nothing structural changed since 2026-12-29; 4 files changed content.",
+        "sentence": "1 file added and 11 changed content, across 3 parts.",
         "subjects": []
       }
     ],
     "since": {
-      "commit": "b04e1232ca6cbc94cbc1b4f1680bd182f8ba0735",
-      "generatedAt": "2026-12-29T18:36:42.423Z"
+      "commit": "8e9227675342c22f162c6db00f894e3d8af48e78",
+      "generatedAt": "2026-12-29T18:51:57.119Z"
     },
-    "unchanged": true
+    "unchanged": false
   },
   "changesTogether": [],
   "changesTogetherNote": [
     "Window: 180 days; a pair counts from 3 shared commits, since 0 source files reach 10 revisions; the floor rises to 10 when 25 do."
   ],
   "changesTogetherWithTests": 0,
-  "commit": "8e9227675342c22f162c6db00f894e3d8af48e78",
+  "commit": "c2fd874b91eaff31e1d70d17f6fd26a379c43a3c",
   "defaultBranch": "main",
-  "derived": "8 parts, mostly TypeScript (48 files), C# (10), JavaScript (9), Astro (7), HTML (4) and CSS (3). Work enters through 8 doors; Desktop CI (MSIX) and Daily Refresh each reach 3 parts, and Desktop CI (MSIX) is followed because a pull request goes through it. It publishes to npm. It deploys a site to GitHub Pages. People run registry-stats. People import @mcptoolshop/registry-stats.",
+  "derived": "8 parts, mostly TypeScript (49 files), C# (10), JavaScript (9), Astro (7), HTML (4) and CSS (3). Work enters through 8 doors; Desktop CI (MSIX) and Daily Refresh each reach 3 parts, and Desktop CI (MSIX) is followed because a pull request goes through it. It publishes to npm. It deploys a site to GitHub Pages. People run registry-stats. People import @mcptoolshop/registry-stats.",
   "doors": [
     {
       "builds": [
@@ -182,7 +208,7 @@
         {
           "boundary": "test",
           "depth": 0,
-          "files": 21
+          "files": 22
         }
       ],
       "runs": [
@@ -199,7 +225,7 @@
         "test/"
       ],
       "runsCount": 11,
-      "runsMore": 28,
+      "runsMore": 29,
       "sends": [],
       "stages": [
         "site/public/data/packages.json",
@@ -236,7 +262,7 @@
         {
           "boundary": "test",
           "depth": 0,
-          "files": 21
+          "files": 22
         }
       ],
       "runs": [
@@ -252,7 +278,7 @@
         "test/"
       ],
       "runsCount": 10,
-      "runsMore": 27,
+      "runsMore": 28,
       "sends": [
         "uploads coverage to Codecov"
       ],
@@ -351,7 +377,7 @@
         {
           "boundary": "test",
           "depth": 0,
-          "files": 21
+          "files": 22
         }
       ],
       "runs": [
@@ -367,7 +393,7 @@
         "test/"
       ],
       "runsCount": 10,
-      "runsMore": 27,
+      "runsMore": 28,
       "sends": [
         "publishes to npm"
       ],
@@ -511,10 +537,10 @@
       ]
     }
   ],
-  "generatedAt": "2026-12-29T18:51:57.119Z",
+  "generatedAt": "2026-12-29T22:47:27.768Z",
   "limits": [
     "5 imports could not be resolved: `desktop/RegistryPulse.Desktop/Resources/Raw/wwwroot/registry-stats/vendor/chartjs-plugin-zoom.min.js` imports `chart.js`, which is not declared; `desktop/RegistryPulse.Desktop/Resources/Raw/wwwroot/registry-stats/vendor/chartjs-plugin-zoom.min.js` imports `chart.js/helpers`, which is not declared; `desktop/RegistryPulse.Desktop/Resources/Raw/wwwroot/registry-stats/vendor/chartjs-plugin-zoom.min.js` imports `hammerjs`, which is not declared; and 2 more.",
-    "45 reads go to a path their caller passes, not to this repository.",
+    "48 reads go to a path their caller passes, not to this repository.",
     "1 write and 3 reads go to the directory the command is run in (registry-stats.config.json), not to this repository.",
     "1 command is built at run time and not followed, and it is in tests.",
     "Statistics confidence is low: fewer than 25 source files reach 10 revisions in the window."
@@ -543,10 +569,10 @@
   ],
   "summary": null,
   "summaryFrom": null,
-  "testFiles": 30,
+  "testFiles": 31,
   "testedBy": {
     "desktop": 0,
-    "src": 26
+    "src": 27
   },
   "testedCodeParts": 2,
   "unnamedWrites": 0,

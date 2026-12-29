@@ -85,3 +85,31 @@ table th {
     scroll-behavior: auto !important;
   }
 }
+
+/* Use a dedicated control boundary against both the field and its container. */
+:root { --control-edge: #a1a1aa; --inline-link: #93c5fd; }
+[data-theme="light"] { --control-edge: #52525b; --inline-link: #1e40af; }
+main :is(input, select, textarea) {
+  min-width: 0;
+  max-width: 100%;
+  border: 1px solid var(--control-edge);
+}
+main :is(input, select, textarea):disabled {
+  opacity: 1;
+  color: var(--color-dim);
+  cursor: not-allowed;
+}
+main :is(p, li, strong) a, footer a {
+  color: var(--inline-link);
+  text-decoration: underline;
+  text-underline-offset: 0.16em;
+}
+main code { overflow-wrap: anywhere; white-space: normal; }
+main pre code { white-space: inherit; }
+main .grid > *, .tab-panel .flex > * { min-width: 0; }
+.tab-panel canvas { max-width: 100%; }
+.tab-panel { overflow-wrap: anywhere; }
+@media (max-width: 28rem) {
+  #tab-bar { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  #tab-bar .tab-btn { padding-inline: 0.25rem; }
+}

@@ -302,10 +302,22 @@ export async function enrichNpmRanges(npmItems, trackError, opts, { today = date
   console.log("  npm: ranges done");
 }
 
-export async function fetchAllRegistries(registryLists, prevLeaderboard, trackError, opts) {
+export async function fetchAllRegistries(registryLists, prevLeaderboard, trackError, opts, maintainer) {
   const entries = Object.entries(registryLists);
   const settled = await Promise.all(
     entries.map(async ([registry, packages]) => {
+      if (registry === "npm") {
+        const names = new Set(packages);
+        if (maintainer) {
+          try {
+            const discovered = await stats.discover(maintainer, phaseOpts(opts));
+            for (const name of discovered) names.add(name);
+          } catch (error) {
+            trackError("npm.discovery", String(error?.message ?? error));
+          }
+        }
+        packages = [...names];
+      }
       if (!packages.length) {
         return [registry, []];
       }
@@ -496,27 +508,8 @@ async function main() {
     // First run — no snapshots yet
   }
 
-  // --- npm: discover via maintainer, then merge with explicit list ---
-  let npmPackages = [...(manifest.npm ?? [])];
-  if (manifest.npmMaintainer) {
-    try {
-      console.log(`  npm: discovering packages for maintainer "${manifest.npmMaintainer}"...`);
-      const discovered = await stats.mine(manifest.npmMaintainer, phaseOpts(opts));
-      for (const pkg of discovered) {
-        if (pkg.package && !npmPackages.includes(pkg.package)) {
-          npmPackages.push(pkg.package);
-        }
-      }
-      console.log(`  npm: ${npmPackages.length} packages total (${discovered.length} discovered)`);
-    } catch (e) {
-      trackError("npm.mine", String(e?.message ?? e));
-      console.warn(`  npm.mine failed: ${e?.message}`);
-    }
-  }
-
-  // --- Fetch all registries ---
   const registryLists = {
-    npm: [...new Set(npmPackages)],
+    npm: [...(manifest.npm ?? [])],
     pypi: [...(manifest.pypi ?? [])],
     vscode: [...(manifest.vscode ?? [])],
     nuget: [...(manifest.nuget ?? [])],
@@ -524,7 +517,7 @@ async function main() {
     ...(manifest.github?.length ? { github: [...manifest.github] } : {}),
   };
 
-  const perRegistry = await fetchAllRegistries(registryLists, prevLeaderboard, trackError, opts);
+  const perRegistry = await fetchAllRegistries(registryLists, prevLeaderboard, trackError, opts, manifest.npmMaintainer);
 
   // --- Snapshot-delta for cumulative-only registries ---
   const newSnapshots = { ...prevSnapshots };

@@ -67,7 +67,7 @@ describe('StatsOptions.signal', () => {
     expect(Date.now() - started).toBeLessThan(5_000);
   });
 
-  it('aborts npm bulk during the point Retry-After, before week and day', async () => {
+  it.each([1, 3])('aborts npm bulk during Retry-After at concurrency %i without retries', async concurrency => {
     const urls: string[] = [];
     const ac = new AbortController();
     globalThis.fetch = async (input: RequestInfo | URL) => {
@@ -75,10 +75,11 @@ describe('StatsOptions.signal', () => {
       if (urls.length === 1) setTimeout(() => ac.abort(), 40);
       return new Response('', { status: 429, statusText: 'Too Many Requests', headers: { 'retry-after': '60' } });
     };
-    await expect(stats.bulk('npm', ['express', 'koa'], { signal: ac.signal })).rejects.toThrow(/aborted/);
-    expect(urls).toHaveLength(1);
+    await expect(stats.bulk('npm', ['express', 'koa'], { signal: ac.signal, concurrency })).rejects.toThrow(/aborted/);
+    expect(urls).toHaveLength(concurrency);
     expect(urls[0]).toContain('/point/last-month/');
-    expect(urls.some((url) => url.includes('last-week') || url.includes('last-day'))).toBe(false);
+    expect(urls.some(url => url.includes('last-week'))).toBe(concurrency === 3);
+    expect(urls.some(url => url.includes('last-day'))).toBe(concurrency === 3);
   }, 5_000);
 
   it('aborts stats.range during getRange and does not fetch again', async () => {

@@ -828,30 +828,30 @@
             {
               "in": "fetchAllRegistries",
               "kind": "catch",
-              "line": 346
+              "line": 315
             },
             {
               "in": "fetchAllRegistries",
               "kind": "catch",
-              "line": 365
+              "line": 358
+            },
+            {
+              "in": "fetchAllRegistries",
+              "kind": "catch",
+              "line": 377
             },
             {
               "in": "main",
               "kind": "catch",
-              "line": 479
+              "line": 491
             },
             {
               "in": "main",
               "kind": "catch",
-              "line": 495
-            },
-            {
-              "in": "main",
-              "kind": "catch",
-              "line": 511
+              "line": 507
             }
           ],
-          "hash": "ecbbdfe604895b1e540f4ecccd87d3d1ca94fa0dfa31b3b4fb4bd421857f9f75",
+          "hash": "cf429b6af6c952b947b30e950ce1db1d980e5d90005546f18ef078428ea12d6b",
           "importNames": [
             {
               "form": "import",
@@ -963,14 +963,21 @@
             {
               "calls": [
                 {
-                  "line": 320,
+                  "line": 313,
+                  "name": "discover",
+                  "target": {
+                    "file": "src/index.ts"
+                  }
+                },
+                {
+                  "line": 332,
                   "name": "bulk",
                   "target": {
                     "file": "src/index.ts"
                   }
                 },
                 {
-                  "line": 352,
+                  "line": 364,
                   "name": "stats",
                   "target": {
                     "file": "src/index.ts"
@@ -1001,7 +1008,7 @@
             {
               "calls": [
                 {
-                  "line": 445,
+                  "line": 457,
                   "name": "inferPortfolio",
                   "target": {
                     "file": "src/index.ts"
@@ -1016,21 +1023,22 @@
             {
               "calls": [
                 {
-                  "line": 459,
+                  "line": 471,
                   "name": "createCache",
                   "target": {
                     "file": "src/index.ts"
                   }
                 },
                 {
-                  "line": 504,
-                  "name": "mine",
+                  "line": 313,
+                  "name": "discover",
                   "target": {
                     "file": "src/index.ts"
-                  }
+                  },
+                  "via": "fetchAllRegistries"
                 },
                 {
-                  "line": 320,
+                  "line": 332,
                   "name": "bulk",
                   "target": {
                     "file": "src/index.ts"
@@ -1041,6 +1049,37 @@
                   "inner": [
                     {
                       "branch": "cache",
+                      "line": 220,
+                      "name": "currentRequestSignal",
+                      "target": {
+                        "file": "src/fetch.ts"
+                      },
+                      "via": "sharedLookup"
+                    },
+                    {
+                      "branch": "cache",
+                      "line": 228,
+                      "name": "bindRequestSignal",
+                      "target": {
+                        "file": "src/fetch.ts"
+                      },
+                      "via": "sharedLookup"
+                    },
+                    {
+                      "branch": "cache",
+                      "line": 245,
+                      "name": "addEventListener",
+                      "target": null,
+                      "via": "sharedLookup"
+                    },
+                    {
+                      "branch": "cache",
+                      "line": 249,
+                      "name": "removeEventListener",
+                      "target": null,
+                      "via": "sharedLookup"
+                    },
+                    {
                       "line": 204,
                       "name": "bindRequestSignal",
                       "target": {
@@ -1049,7 +1088,7 @@
                       "via": "withSignal"
                     }
                   ],
-                  "line": 352,
+                  "line": 364,
                   "name": "stats",
                   "target": {
                     "file": "src/index.ts"
@@ -1073,7 +1112,7 @@
                   "via": "enrichNpmRanges"
                 },
                 {
-                  "line": 445,
+                  "line": 457,
                   "name": "inferPortfolio",
                   "target": {
                     "file": "src/index.ts"
@@ -1423,7 +1462,7 @@
           "path": "site/src/site-config.ts"
         },
         {
-          "hash": "6e13b1c4e5617d202d53c7a8f67da26b5b6e8c6474afc1dcc733fbc99dedaf05",
+          "hash": "9363230e8693be8468cdc4782579c0714c4b10e21100be416f0de188b8add13c",
           "path": "site/src/styles/global.css"
         },
         {
@@ -1648,7 +1687,7 @@
           "path": "src/calc.ts"
         },
         {
-          "hash": "b830c1968c72b9e9bcc259c34c7493e7f36eeefb827a0108a135b5102701a48f",
+          "hash": "aa54977b3f2bf8bdfe28ef82d6f1898128dfada58dd5e04d3cfeb6384d8d0e9d",
           "importNames": [
             {
               "form": "import",
@@ -1741,27 +1780,32 @@
           ],
           "failurePaths": [
             {
-              "in": "runConfigPackages",
+              "in": "fetchBatch",
               "kind": "catch",
-              "line": 335
+              "line": 348
+            },
+            {
+              "in": "worker",
+              "kind": "catch",
+              "line": 361
             },
             {
               "in": "runMine",
               "kind": "catch",
-              "line": 378
+              "line": 411
             },
             {
               "in": "main",
               "kind": "catch",
-              "line": 651
+              "line": 684
             },
             {
               "in": "invokedDirectly",
               "kind": "catch",
-              "line": 665
+              "line": 698
             }
           ],
-          "hash": "a10ee2663f17a36503f3fbf3a79f467ad5096bddc258bb8d84cef1e4f45be539",
+          "hash": "34f5d7f0b781c5ac34f97a12f41bc645c3ac1f0f696c273e5a25ade5c2abeabb",
           "importsFiles": [
             "src/config.ts",
             "src/index.ts",
@@ -1866,11 +1910,12 @@
                   "via": "buildOptions"
                 },
                 {
-                  "line": 333,
-                  "name": "stats",
+                  "line": 345,
+                  "name": "bulk",
                   "target": {
                     "file": "src/index.ts"
-                  }
+                  },
+                  "via": "fetchBatch"
                 },
                 {
                   "line": 71,
@@ -1895,7 +1940,7 @@
                   "via": "buildOptions"
                 },
                 {
-                  "line": 371,
+                  "line": 404,
                   "name": "mine",
                   "target": {
                     "file": "src/index.ts"
@@ -1916,7 +1961,7 @@
             {
               "calls": [
                 {
-                  "line": 426,
+                  "line": 459,
                   "name": "starterConfig",
                   "target": {
                     "file": "src/config.ts"
@@ -1924,7 +1969,7 @@
                 },
                 {
                   "branch": "args[0] === 'serve'",
-                  "line": 466,
+                  "line": 499,
                   "name": "loadConfig",
                   "target": {
                     "file": "src/config.ts"
@@ -1950,14 +1995,14 @@
                       }
                     }
                   ],
-                  "line": 474,
+                  "line": 507,
                   "name": "serve",
                   "target": {
                     "file": "src/server.ts"
                   }
                 },
                 {
-                  "line": 530,
+                  "line": 563,
                   "name": "loadConfig",
                   "target": {
                     "file": "src/config.ts"
@@ -1965,7 +2010,7 @@
                 },
                 {
                   "branch": "mineUser",
-                  "line": 371,
+                  "line": 404,
                   "name": "mine",
                   "target": {
                     "file": "src/index.ts"
@@ -1981,83 +2026,72 @@
                 },
                 {
                   "branch": "!pkg",
-                  "inner": [
-                    {
-                      "branch": "cache",
-                      "line": 204,
-                      "name": "bindRequestSignal",
-                      "target": {
-                        "file": "src/fetch.ts"
-                      },
-                      "via": "withSignal"
-                    }
-                  ],
-                  "line": 333,
-                  "name": "stats",
+                  "line": 345,
+                  "name": "bulk",
                   "target": {
                     "file": "src/index.ts"
                   },
-                  "via": "runConfigPackages"
+                  "via": "fetchBatch"
                 },
                 {
                   "branch": "compare",
-                  "line": 562,
+                  "line": 595,
                   "name": "compare",
                   "target": {
                     "file": "src/index.ts"
                   }
                 },
                 {
-                  "line": 598,
+                  "line": 631,
                   "name": "range",
                   "target": {
                     "file": "src/index.ts"
                   }
                 },
                 {
-                  "line": 603,
+                  "line": 636,
                   "name": "toCSV",
                   "target": {
                     "file": "src/index.ts"
                   }
                 },
                 {
-                  "line": 605,
+                  "line": 638,
                   "name": "toChartData",
                   "target": {
                     "file": "src/index.ts"
                   }
                 },
                 {
-                  "line": 607,
+                  "line": 640,
                   "name": "monthly",
                   "target": {
                     "file": "src/index.ts"
                   }
                 },
                 {
-                  "line": 607,
+                  "line": 640,
                   "name": "groupTotals",
                   "target": {
                     "file": "src/index.ts"
                   }
                 },
                 {
-                  "line": 608,
+                  "line": 641,
                   "name": "trend",
                   "target": {
                     "file": "src/index.ts"
                   }
                 },
                 {
-                  "line": 614,
+                  "line": 647,
                   "name": "total",
                   "target": {
                     "file": "src/index.ts"
                   }
                 },
                 {
-                  "line": 614,
+                  "line": 647,
                   "name": "avg",
                   "target": {
                     "file": "src/index.ts"
@@ -2067,6 +2101,37 @@
                   "inner": [
                     {
                       "branch": "cache",
+                      "line": 220,
+                      "name": "currentRequestSignal",
+                      "target": {
+                        "file": "src/fetch.ts"
+                      },
+                      "via": "sharedLookup"
+                    },
+                    {
+                      "branch": "cache",
+                      "line": 228,
+                      "name": "bindRequestSignal",
+                      "target": {
+                        "file": "src/fetch.ts"
+                      },
+                      "via": "sharedLookup"
+                    },
+                    {
+                      "branch": "cache",
+                      "line": 245,
+                      "name": "addEventListener",
+                      "target": null,
+                      "via": "sharedLookup"
+                    },
+                    {
+                      "branch": "cache",
+                      "line": 249,
+                      "name": "removeEventListener",
+                      "target": null,
+                      "via": "sharedLookup"
+                    },
+                    {
                       "line": 204,
                       "name": "bindRequestSignal",
                       "target": {
@@ -2075,14 +2140,14 @@
                       "via": "withSignal"
                     }
                   ],
-                  "line": 617,
+                  "line": 650,
                   "name": "stats",
                   "target": {
                     "file": "src/index.ts"
                   }
                 },
                 {
-                  "line": 631,
+                  "line": 664,
                   "name": "all",
                   "target": {
                     "file": "src/index.ts"
@@ -2256,6 +2321,7 @@
           "entryRule": 4,
           "exports": [
             "bindRequestSignal",
+            "currentRequestSignal",
             "fetchDirect",
             "fetchWithRetry"
           ],
@@ -2263,55 +2329,55 @@
             {
               "in": "fetchRetryCore",
               "kind": "throw",
-              "line": 171
+              "line": 175
             },
             {
               "in": "fetchRetryCore",
               "kind": "throw",
-              "line": 174
-            },
-            {
-              "in": "fetchRetryCore",
-              "kind": "catch",
-              "line": 184
-            },
-            {
-              "in": "fetchRetryCore",
-              "kind": "throw",
-              "line": 186
+              "line": 178
             },
             {
               "in": "fetchRetryCore",
               "kind": "catch",
-              "line": 210
+              "line": 188
             },
             {
               "in": "fetchRetryCore",
               "kind": "throw",
-              "line": 212
+              "line": 190
+            },
+            {
+              "in": "fetchRetryCore",
+              "kind": "catch",
+              "line": 214
             },
             {
               "in": "fetchRetryCore",
               "kind": "throw",
-              "line": 234
+              "line": 216
+            },
+            {
+              "in": "fetchRetryCore",
+              "kind": "throw",
+              "line": 238
             },
             {
               "in": "sleepOrStop",
               "kind": "catch",
-              "line": 295
-            },
-            {
-              "in": "sleepOrStop",
-              "kind": "throw",
-              "line": 297
-            },
-            {
-              "in": "sleepOrStop",
-              "kind": "throw",
               "line": 299
+            },
+            {
+              "in": "sleepOrStop",
+              "kind": "throw",
+              "line": 301
+            },
+            {
+              "in": "sleepOrStop",
+              "kind": "throw",
+              "line": 303
             }
           ],
-          "hash": "a4977984f1ea6853c86f5b2056a5f36ee2554bf89bc5fa51f45acbed93d8a450",
+          "hash": "9d2e7b53c5106d9bcb2ac9e951a2d7213d6d4b6e92951298c6a9966f24021d00",
           "importsFiles": [
             "src/types.ts"
           ],
@@ -2320,13 +2386,13 @@
             {
               "calls": [
                 {
-                  "line": 311,
+                  "line": 315,
                   "name": "removeEventListener",
                   "target": null,
                   "via": "sleep"
                 },
                 {
-                  "line": 318,
+                  "line": 322,
                   "name": "addEventListener",
                   "target": null,
                   "via": "sleep"
@@ -2340,13 +2406,13 @@
             {
               "calls": [
                 {
-                  "line": 311,
+                  "line": 315,
                   "name": "removeEventListener",
                   "target": null,
                   "via": "sleep"
                 },
                 {
-                  "line": 318,
+                  "line": 322,
                   "name": "addEventListener",
                   "target": null,
                   "via": "sleep"
@@ -2360,12 +2426,12 @@
             {
               "calls": [
                 {
-                  "line": 311,
+                  "line": 315,
                   "name": "removeEventListener",
                   "target": null
                 },
                 {
-                  "line": 318,
+                  "line": 322,
                   "name": "addEventListener",
                   "target": null
                 }
@@ -2378,13 +2444,13 @@
             {
               "calls": [
                 {
-                  "line": 311,
+                  "line": 315,
                   "name": "removeEventListener",
                   "target": null,
                   "via": "sleep"
                 },
                 {
-                  "line": 318,
+                  "line": 322,
                   "name": "addEventListener",
                   "target": null,
                   "via": "sleep"
@@ -2398,13 +2464,13 @@
             {
               "calls": [
                 {
-                  "line": 311,
+                  "line": 315,
                   "name": "removeEventListener",
                   "target": null,
                   "via": "sleep"
                 },
                 {
-                  "line": 318,
+                  "line": 322,
                   "name": "addEventListener",
                   "target": null,
                   "via": "sleep"
@@ -2452,52 +2518,57 @@
               "line": 146
             },
             {
+              "in": "sharedLookup",
+              "kind": "throw",
+              "line": 222
+            },
+            {
               "in": "stats",
               "kind": "throw",
-              "line": 220
+              "line": 270
             },
             {
               "in": "all",
               "kind": "throw",
-              "line": 264
+              "line": 312
             },
             {
               "in": "bulk",
               "kind": "throw",
-              "line": 324
+              "line": 372
             },
             {
               "in": "bulk",
               "kind": "throw",
-              "line": 347
+              "line": 395
             },
             {
               "in": "loadPeriod",
               "kind": "catch",
-              "line": 382
+              "line": 430
             },
             {
               "in": "npmBulkStats",
               "kind": "throw",
-              "line": 436
+              "line": 481
             },
             {
               "in": "range",
               "kind": "throw",
-              "line": 458
+              "line": 503
             },
             {
               "in": "range",
               "kind": "throw",
-              "line": 461
+              "line": 506
             },
             {
-              "in": "mine",
+              "in": "discover",
               "kind": "throw",
-              "line": 554
+              "line": 591
             }
           ],
-          "hash": "72bdf5822ddc35ea099e18e226959f4d611261fc03161d861cf0e7dde519a366",
+          "hash": "fec3b00c7b7d4556b962e148de731ca030dff72ba749a9ce396b63f9e5adfe43",
           "importsFiles": [
             "src/calc.ts",
             "src/config.ts",
@@ -2532,7 +2603,70 @@
             {
               "calls": [
                 {
+                  "line": 220,
+                  "name": "currentRequestSignal",
+                  "target": {
+                    "file": "src/fetch.ts"
+                  }
+                },
+                {
+                  "line": 228,
+                  "name": "bindRequestSignal",
+                  "target": {
+                    "file": "src/fetch.ts"
+                  }
+                },
+                {
+                  "line": 245,
+                  "name": "addEventListener",
+                  "target": null
+                },
+                {
+                  "line": 249,
+                  "name": "removeEventListener",
+                  "target": null
+                }
+              ],
+              "exported": false,
+              "invokedAtTopLevel": false,
+              "isDefaultExport": false,
+              "name": "sharedLookup"
+            },
+            {
+              "calls": [
+                {
                   "branch": "cache",
+                  "line": 220,
+                  "name": "currentRequestSignal",
+                  "target": {
+                    "file": "src/fetch.ts"
+                  },
+                  "via": "sharedLookup"
+                },
+                {
+                  "branch": "cache",
+                  "line": 228,
+                  "name": "bindRequestSignal",
+                  "target": {
+                    "file": "src/fetch.ts"
+                  },
+                  "via": "sharedLookup"
+                },
+                {
+                  "branch": "cache",
+                  "line": 245,
+                  "name": "addEventListener",
+                  "target": null,
+                  "via": "sharedLookup"
+                },
+                {
+                  "branch": "cache",
+                  "line": 249,
+                  "name": "removeEventListener",
+                  "target": null,
+                  "via": "sharedLookup"
+                },
+                {
                   "line": 204,
                   "name": "bindRequestSignal",
                   "target": {
@@ -2557,12 +2691,44 @@
                   "via": "withSignal"
                 },
                 {
-                  "line": 381,
+                  "line": 429,
                   "name": "npmBulkPoint",
                   "target": {
                     "file": "src/providers/npm.ts"
                   },
                   "via": "loadPeriod"
+                },
+                {
+                  "branch": "cache",
+                  "line": 220,
+                  "name": "currentRequestSignal",
+                  "target": {
+                    "file": "src/fetch.ts"
+                  },
+                  "via": "sharedLookup"
+                },
+                {
+                  "branch": "cache",
+                  "line": 228,
+                  "name": "bindRequestSignal",
+                  "target": {
+                    "file": "src/fetch.ts"
+                  },
+                  "via": "sharedLookup"
+                },
+                {
+                  "branch": "cache",
+                  "line": 245,
+                  "name": "addEventListener",
+                  "target": null,
+                  "via": "sharedLookup"
+                },
+                {
+                  "branch": "cache",
+                  "line": 249,
+                  "name": "removeEventListener",
+                  "target": null,
+                  "via": "sharedLookup"
                 }
               ],
               "exported": false,
@@ -2658,7 +2824,7 @@
               "line": 75
             }
           ],
-          "hash": "55acb6b9540424d0ee0c1725153494c7ad5a56d3a1737f122b1cd0e3100a666f",
+          "hash": "d4ef5786197af1c2429c50bf32ea4a749a590f7b2ae7142b9cb9ee893ffab41e",
           "importOrder": [
             "src/types.ts",
             "src/fetch.ts"
@@ -2692,16 +2858,21 @@
           "failurePaths": [
             {
               "in": "getStats",
+              "kind": "catch",
+              "line": 37
+            },
+            {
+              "in": "getStats",
               "kind": "throw",
               "line": 40
             },
             {
               "in": "getRange",
               "kind": "throw",
-              "line": 79
+              "line": 75
             }
           ],
-          "hash": "f8ea6c421e78ce0a8e4078f25d7f495cb12f6b9b9d433f614762c042c308d199",
+          "hash": "6730697975c1fa44df35a1a59783f6114ec2b5438a1cacb7e82a98ad0033c57d",
           "importOrder": [
             "src/types.ts",
             "src/fetch.ts"
@@ -2924,7 +3095,7 @@
       "origin": "authored",
       "outsidePlaces": [
         {
-          "reads": 8,
+          "reads": 11,
           "where": [
             "caller"
           ],
@@ -2938,13 +3109,13 @@
           "writes": 1
         }
       ],
-      "outsideReads": 11,
+      "outsideReads": 14,
       "outsideWrites": 1,
       "role": "code",
       "testRunners": [
         "vitest"
       ],
-      "testedBy": 26,
+      "testedBy": 27,
       "unresolvedSites": 0
     },
     {
@@ -3197,7 +3368,7 @@
           "testFramework": "vitest"
         },
         {
-          "hash": "f2468c900b9b22b6ec7e6be8e73f6fb8b6e894e4f50bd21fd9bfa7bc2f7a6ecd",
+          "hash": "22b547282b02262acd846cd57a5035f65a170afd8ba593e0771614bb9ed4a2d9",
           "importNames": [
             {
               "form": "import",
@@ -3458,6 +3629,43 @@
           "testFramework": "vitest"
         },
         {
+          "hash": "bb27b93a7ae0fdfeeede513f01ace45fcce6c164ecc478027c9fbdc162a74fde",
+          "importNames": [
+            {
+              "form": "import",
+              "line": 1,
+              "names": [
+                {
+                  "name": "afterEach"
+                },
+                {
+                  "name": "expect"
+                },
+                {
+                  "name": "it"
+                },
+                {
+                  "name": "vi"
+                }
+              ],
+              "purl": "pkg:npm/vitest",
+              "specifier": "vitest",
+              "typeOnly": false
+            }
+          ],
+          "importsFiles": [
+            "src/index.ts"
+          ],
+          "packages": [
+            {
+              "manifest": "package.json",
+              "purl": "pkg:npm/vitest"
+            }
+          ],
+          "path": "test/performance.test.ts",
+          "testFramework": "vitest"
+        },
+        {
           "hash": "aab118508122f2037bfb9b654fc1422daa91ac89424269ab367d1d63619dc8c6",
           "importNames": [
             {
@@ -3489,7 +3697,7 @@
           "testFramework": "vitest"
         },
         {
-          "hash": "bd61cfa871cdd602ed6ae78f05ea71b15e2e97f2c9b1aca21436523f7f72a926",
+          "hash": "fee9c9ac04a4e488532673ee962feef0aefbdd5618fe35a204cb56530224c8df",
           "importNames": [
             {
               "form": "import",
@@ -3660,7 +3868,7 @@
           "testFramework": "vitest"
         },
         {
-          "hash": "25a4f6dfacd966d5485e3ddfa978c1f9f6a0888c74f92ab6f948eb153bf31148",
+          "hash": "d04248023f45587c6a43e0e26dab255b0144ff89ad7efe23ed419af286b87c65",
           "importNames": [
             {
               "form": "import",
@@ -3946,7 +4154,7 @@
         {
           "boundary": "test",
           "depth": 0,
-          "files": 21
+          "files": 22
         }
       ],
       "readers": [],
@@ -4054,7 +4262,7 @@
         {
           "config": "vitest.config.ts",
           "coverage": true,
-          "files": 30,
+          "files": 31,
           "job": "build-test",
           "junit": true,
           "runner": "vitest",
@@ -4281,7 +4489,7 @@
         {
           "boundary": "test",
           "depth": 0,
-          "files": 21
+          "files": 22
         }
       ],
       "readers": [
@@ -4448,7 +4656,7 @@
         {
           "config": "vitest.config.ts",
           "coverage": true,
-          "files": 30,
+          "files": 31,
           "job": "refresh",
           "runner": "vitest",
           "step": "Run tests",
@@ -5499,7 +5707,7 @@
         {
           "boundary": "test",
           "depth": 0,
-          "files": 21
+          "files": 22
         }
       ],
       "readers": [],
@@ -5613,7 +5821,7 @@
         {
           "config": "vitest.config.ts",
           "coverage": true,
-          "files": 30,
+          "files": 31,
           "job": "publish",
           "runner": "vitest",
           "step": "6",
@@ -5809,8 +6017,8 @@
   ],
   "engine": "1.28.0",
   "generatedFrom": {
-    "commit": "8e9227675342c22f162c6db00f894e3d8af48e78",
-    "tracked": 150
+    "commit": "c2fd874b91eaff31e1d70d17f6fd26a379c43a3c",
+    "tracked": 151
   },
   "landings": [
     {
@@ -6372,6 +6580,6 @@
   ],
   "submodules": [],
   "symlinks": [],
-  "testFiles": 30,
+  "testFiles": 31,
   "unassigned": []
 }

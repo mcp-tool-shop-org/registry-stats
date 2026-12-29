@@ -323,23 +323,56 @@ async function runConfigPackages(config: Config, format: string, tokens?: TokenS
   }
 
   const opts = buildOptions(config, tokens);
-  const allResults: Record<string, PackageStats[]> = {};
+  const allResults: Record<string, PackageStats[]> = Object.create(null);
 
-  for (const [displayName, registryMap] of Object.entries(packages)) {
-    const results: PackageStats[] = [];
+  const entries = Object.entries(packages);
+  const jobs = entries.flatMap(([displayName, map]) =>
+    Object.entries(map).map(([registry, pkg]) => ({ displayName, registry, pkg })));
+  const rows: (PackageStats | null)[] = Array(jobs.length).fill(null);
+  const unscoped: number[] = [];
+  const singles: number[] = [];
+  jobs.forEach(({ registry, pkg }, i) => {
+    if (registry === 'npm' && !pkg.startsWith('@')) unscoped.push(i);
+    else singles.push(i);
+  });
+  const cap = Math.max(1, Math.floor(opts.concurrency || 5));
+  if (unscoped.length === 1) singles.push(unscoped.pop()!);
+  const bulkSlots = unscoped.length ? Math.min(3, Math.max(1, cap - Number(singles.length > 0))) : 0;
 
-    const fetches = Object.entries(registryMap).map(async ([registry, pkgId]) => {
+  async function fetchBatch() {
+    try {
+      const names = unscoped.map(i => jobs[i].pkg);
+      const batch = await stats.bulk('npm', names, { ...opts, concurrency: bulkSlots });
+      unscoped.forEach((i, offset) => { rows[i] = batch[offset]; });
+      for (const error of batch.errors ?? []) console.error('Warning: ' + error.message);
+    } catch {
+      // A bad name or failed batch must not discard valid siblings.
+      singles.push(...unscoped);
+    }
+  }
+
+  let next = 0;
+  async function worker() {
+    while (next < singles.length) {
+      const i = singles[next++];
+      const { registry, pkg, displayName } = jobs[i];
       try {
-        const result = await stats(registry, pkgId, opts);
-        if (result) results.push(result);
+        rows[i] = await stats(registry, pkg, opts);
       } catch (e: any) {
         console.error(`Warning: failed to fetch ${registry} for ${displayName}: ${e.message}`);
       }
-    });
-
-    await Promise.all(fetches);
-    if (results.length > 0) allResults[displayName] = results;
+    }
   }
+  const workers = (n: number) => Array.from({ length: Math.min(n, singles.length) }, worker);
+  const running = workers(cap - bulkSlots);
+  if (bulkSlots) {
+    await fetchBatch();
+    running.push(...workers(bulkSlots));
+  }
+  await Promise.all(running);
+  rows.forEach((row, i) => {
+    if (row) (allResults[jobs[i].displayName] ??= []).push(row);
+  });
 
   if (Object.keys(allResults).length === 0) {
     console.error('No results found for any configured packages.');

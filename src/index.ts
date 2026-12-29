@@ -8,7 +8,7 @@ import { nuget } from './providers/nuget.js';
 import { vscode } from './providers/vscode.js';
 import { docker } from './providers/docker.js';
 import { github } from './providers/github.js';
-import { fetchDirect, bindRequestSignal } from './fetch.js';
+import { fetchDirect, bindRequestSignal, currentRequestSignal } from './fetch.js';
 
 export { calc } from './calc.js';
 export type { RegistryName, PackageStats, DailyDownloads, StatsOptions, StatsCache, RegistryProvider, RateLimitConfig, Config, PackageConfig, ComparisonResult, ChartData } from './types.js';
@@ -204,6 +204,56 @@ function withSignal<T>(options: StatsOptions | undefined, fn: () => Promise<T>):
   return options?.signal ? bindRequestSignal(options.signal, fn) : fn();
 }
 
+interface Flight {
+  controller: AbortController;
+  waiters: number;
+  result: Promise<unknown>;
+}
+
+const flights = new WeakMap<StatsCache, Map<string, Flight>>();
+
+// A caller may time out independently. Stop upstream work when the last caller leaves.
+async function sharedLookup<T extends PackageStats | DailyDownloads[] | null>(
+  cache: StatsCache, key: string, registry: string, options: StatsOptions | undefined,
+  load: (signal: AbortSignal) => Promise<T>,
+): Promise<T> {
+  const signal = options?.signal ?? currentRequestSignal();
+  const aborted = () => new RegistryError(registry, 0, 'Request aborted');
+  if (signal?.aborted) throw aborted();
+  const pending = flights.get(cache) ?? new Map<string, Flight>();
+  flights.set(cache, pending);
+  let flight = pending.get(key);
+  if (!flight) {
+    const controller = new AbortController();
+    const result = bindRequestSignal(controller.signal, async () => {
+      const value = await load(controller.signal);
+      if (value && !controller.signal.aborted) cache.set(key, value, options?.cacheTtlMs ?? DEFAULT_TTL);
+      return value;
+    }).finally(() => {
+      if (pending.get(key)?.controller === controller) pending.delete(key);
+    });
+    flight = { controller, result, waiters: 0 };
+    pending.set(key, flight);
+  }
+  flight.waiters++;
+  let cancel: () => void;
+  try {
+    const result = flight.result as Promise<T>;
+    if (!signal) return await result;
+    const stopped = new Promise<never>((_, reject) => {
+      cancel = () => reject(aborted());
+      signal.addEventListener('abort', cancel, { once: true });
+    });
+    return await Promise.race([result, stopped]);
+  } finally {
+    if (signal) signal.removeEventListener('abort', cancel!);
+    if (--flight.waiters === 0 && pending.get(key) === flight) {
+      pending.delete(key);
+      flight.controller.abort();
+    }
+  }
+}
+
 /**
  * Fetch download stats for a single package from one registry.
  * Returns null if the package is not found (404).
@@ -225,9 +275,7 @@ async function stats(
     const key = `stats:${registry}:${cacheAuthLane(registry, options)}:${pkg}`;
     const cached = cache.get(key) as PackageStats | undefined;
     if (cached) return cached;
-    const result = await withSignal(options, () => provider.getStats(pkg, options));
-    if (result) cache.set(key, result, options?.cacheTtlMs ?? DEFAULT_TTL);
-    return result;
+    return sharedLookup(cache, key, registry, options, signal => provider.getStats(pkg, { ...options, signal }));
   }
 
   return withSignal(options, () => provider.getStats(pkg, options));
@@ -388,9 +436,13 @@ async function npmBulkStats(
     }
   };
 
-  const bulkMonth = await loadPeriod('last-month');
-  const bulkWeek = await loadPeriod('last-week');
-  const bulkDay = await loadPeriod('last-day');
+  const limit = pLimit(options?.concurrency ?? 5);
+  const [bulkMonth, bulkWeek, bulkDay, scopedSettled] = await Promise.all([
+    limit(() => loadPeriod('last-month')),
+    limit(() => loadPeriod('last-week')),
+    limit(() => loadPeriod('last-day')),
+    Promise.allSettled(scoped.map(pkg => limit(() => stats('npm', pkg, options)))),
+  ]);
   // Total period failure is fatal only when scoped lookups also produce
   // nothing usable. Those lookups settle below so a scoped hit is kept.
   const allPeriodsFailed = unscoped.length > 0 && errors.length === 3;
@@ -416,13 +468,6 @@ async function npmBulkStats(
     }
   }
 
-  // Scoped: serial — the per-provider throttle in fetch.ts spaces requests 400ms apart.
-  // Concurrency=1 ensures throttle chain works correctly without races.
-  // Settle each call. One throw must not discard unscoped rows already in hand.
-  const limit = pLimit(1);
-  const scopedSettled = await Promise.allSettled(
-    scoped.map((pkg) => limit(() => stats('npm', pkg, options))),
-  );
   const { values: scopedValues, firstReject: scopedReject, fulfilled: scopedFulfilled } = collectSettled(
     'npm',
     scopedSettled,
@@ -470,9 +515,7 @@ stats.range = async function range(
     const key = `range:${registry}:${cacheAuthLane(registry, options)}:${pkg}:${start}:${end}`;
     const cached = cache.get(key) as DailyDownloads[] | undefined;
     if (cached) return cached;
-    const result = await withSignal(options, () => provider.getRange!(pkg, start, end));
-    cache.set(key, result, options?.cacheTtlMs ?? DEFAULT_TTL);
-    return result;
+    return sharedLookup(cache, key, registry, options, () => provider.getRange!(pkg, start, end));
   }
 
   return withSignal(options, () => provider.getRange!(pkg, start, end));
@@ -527,14 +570,8 @@ interface NpmSearchResult {
   total: number;
 }
 
-/**
- * Discover all npm packages by a maintainer username, then fetch stats for each.
- * Uses the npm registry search API for discovery, then smart bulk for stats.
- */
-stats.mine = async function mine(
-  maintainer: string,
-  options?: StatsOptions & { onProgress?: (done: number, total: number, pkg: string) => void },
-): Promise<MineStatsResult> {
+// Discovery alone lets callers combine explicit names before fetching stats.
+stats.discover = async function discover(maintainer: string, options?: StatsOptions): Promise<string[]> {
   // Discover all packages by this maintainer
   const packages: string[] = [];
   const PAGE_SIZE = 250;
@@ -565,6 +602,18 @@ stats.mine = async function mine(
     if (offset >= data.total) break;
   }
 
+  return packages;
+};
+
+/**
+ * Discover all npm packages by a maintainer username, then fetch stats for each.
+ * Uses the npm registry search API for discovery, then smart bulk for stats.
+ */
+stats.mine = async function mine(
+  maintainer: string,
+  options?: StatsOptions & { onProgress?: (done: number, total: number, pkg: string) => void },
+): Promise<MineStatsResult> {
+  const packages = await stats.discover(maintainer, options);
   if (packages.length === 0) return [];
 
   // Fetch stats for all discovered packages using smart bulk.

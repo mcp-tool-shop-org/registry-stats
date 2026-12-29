@@ -146,6 +146,11 @@ export async function npmBulkPoint(
     );
 
     if (data) {
+      // A singleton batch has the flat point-response shape.
+      if (batch.length === 1 && typeof data.downloads === 'number') {
+        result.set(batch[0], data.downloads);
+        continue;
+      }
       for (const [name, entry] of Object.entries(data)) {
         if (entry && typeof entry.downloads === 'number') {
           result.set(name, entry.downloads);
