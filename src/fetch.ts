@@ -10,6 +10,10 @@ const MAX_RETRY_AFTER_MS = 60_000;
 
 const requestSignals = new AsyncLocalStorage<AbortSignal>();
 
+export function currentRequestSignal(): AbortSignal | undefined {
+  return requestSignals.getStore();
+}
+
 /** Filled in by fetchWithRetry when the caller needs status and headers (Link). */
 export interface ResponseCapture {
   status: number;

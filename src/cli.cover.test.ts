@@ -421,6 +421,37 @@ describe('CLI main (in process)', () => {
     expect(bad.stderr).toContain('--range must be start:end');
   });
 
+  it('batches unscoped config packages alongside bounded singles in config order', async () => {
+    h.loadConfig.mockReturnValue({ concurrency: 2, packages: {
+      A: { npm: 'one', pypi: 'a' }, B: { npm: 'two' }, C: { npm: '@org/c' },
+    } });
+    let active = 0, peak = 0;
+    const step = async () => {
+      peak = Math.max(++active, peak);
+      await new Promise(resolve => setImmediate(resolve));
+      active--;
+    };
+    h.stats.mockImplementation(async () => { await step(); return full; });
+    h.stats.bulk.mockImplementationOnce(async () => {
+      await step();
+      return Object.assign([full, full], { errors: [{ message: 'partial' }] });
+    });
+    const res = await invoke(['--json']);
+    expect(res.code).toBe(0);
+    expect(Object.keys(JSON.parse(res.stdout))).toEqual(['A', 'B', 'C']);
+    expect(res.stderr).toContain('partial');
+    expect(h.stats.bulk).toHaveBeenCalledWith('npm', ['one', 'two'], expect.objectContaining({ concurrency: 1 }));
+    expect(peak).toBe(2);
+    const measured = peak;
+    peak = 0;
+    h.stats.bulk.mockRejectedValueOnce(new Error('offline'));
+    h.loadConfig.mockReturnValue({ concurrency: 1, packages: { A: { npm: 'one' }, B: { npm: 'two' } } });
+    expect((await invoke(['--json'])).code).toBe(0);
+    expect(peak).toBe(1);
+    // invoke captures console output, so log the measured values after it returns.
+    console.log('PROOF CLI bulk 1, independent fetches peak', measured, 'serial fallback peak', peak);
+  });
+
   it('runs configured packages as a table or json, and reports fetch failures', async () => {
     h.loadConfig.mockReturnValue({
       cache: false,

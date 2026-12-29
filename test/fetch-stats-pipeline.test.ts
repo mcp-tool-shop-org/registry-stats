@@ -11,6 +11,7 @@ interface FetchStatsModule {
     prevLeaderboard: Record<string, any>,
     trackError: (scope: string, message: string) => void,
     opts: Record<string, any>,
+    maintainer?: string,
   ) => Promise<Record<string, any[]>>;
   buildLeaderboard: (allPackages: any[]) => any[];
   serializeStatsPayload: (payload: Record<string, any>) => string;
@@ -20,6 +21,7 @@ const statsMock = Object.assign(vi.fn(), {
   bulk: vi.fn(),
   range: vi.fn(),
   mine: vi.fn(),
+  discover: vi.fn(),
 });
 
 const MOCK_KEY = '__rstatsFetchStatsPipelineMock__';
@@ -78,6 +80,25 @@ function makeDaily(values: number[]) {
 }
 
 describe('fetch-stats pipeline optimizations', () => {
+  it('runs discovery alongside PyPI and fetches the npm union once', async () => {
+    let release!: (names: string[]) => void;
+    statsMock.discover.mockImplementation(() => new Promise(resolve => { release = resolve; }));
+    statsMock.bulk.mockImplementation(async (_, names) => names.map(() => null));
+    const track = vi.fn();
+    const pending = mod.fetchAllRegistries({ npm: ['one'], pypi: ['other'] }, {}, track, {}, 'owner');
+    expect(statsMock.bulk.mock.calls[0][0]).toBe('pypi');
+    release(['two', 'one']);
+    await pending;
+    expect(statsMock.bulk).toHaveBeenCalledTimes(2);
+    expect(statsMock.bulk.mock.calls[1].slice(0, 2)).toEqual(['npm', ['one', 'two']]);
+    expect(statsMock.mine).not.toHaveBeenCalled();
+    console.log('PROOF site PyPI started before discovery completed, npm bulk 1, mine 0');
+    statsMock.discover.mockRejectedValueOnce(new Error('offline'));
+    await mod.fetchAllRegistries({ npm: ['one'] }, {}, track, {}, 'owner');
+    expect(track).toHaveBeenCalledWith('npm.discovery', 'offline');
+    expect(statsMock.bulk.mock.calls[2][1]).toEqual(['one']);
+  });
+
   it('fetches independent registries in parallel and preserves deterministic key order', async () => {
     const events: string[] = [];
     let releaseNpm!: () => void;
