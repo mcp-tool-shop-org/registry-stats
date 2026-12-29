@@ -8,7 +8,7 @@ import path from "node:path";
 import process from "node:process";
 import { fileURLToPath } from "node:url";
 
-import { stats, calc, createCache, inferPortfolio } from "@mcptoolshop/registry-stats";
+import { stats, calc, createCache, inferPortfolio, dailyToRange30 } from "@mcptoolshop/registry-stats";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(__dirname, ".."); // site/
@@ -24,11 +24,15 @@ const HISTORY_PATH = path.join(DATA_DIR, "history.json");
 // stats, marked stale. Normal phases take 1-5 minutes (2026-10-01 run).
 const PHASE_BUDGET_MS = 6 * 60_000;
 const TOTAL_BUDGET_MS = 30 * 60_000;
-const deadline = AbortSignal.timeout(TOTAL_BUDGET_MS);
+let deadline;
+function getDeadline() {
+  if (!deadline) deadline = AbortSignal.timeout(TOTAL_BUDGET_MS);
+  return deadline;
+}
 
 /** Options for one phase: the shared ones plus a signal that ends the phase. */
 function phaseOpts(opts) {
-  return { ...opts, signal: AbortSignal.any([deadline, AbortSignal.timeout(PHASE_BUDGET_MS)]) };
+  return { ...opts, signal: AbortSignal.any([getDeadline(), AbortSignal.timeout(PHASE_BUDGET_MS)]) };
 }
 
 function budgetNote(signal, phase) {
@@ -239,88 +243,182 @@ function pickTopGainer(movers) {
 
 // ── Extracted helpers for main() decomposition ─────────────────
 
-async function fetchAllRegistries(registryLists, prevLeaderboard, trackError, opts) {
-  const perRegistry = {};
+export function applyRange30(item, rawCounts) {
+  const counts = rawCounts.map((v) => safeNumber(v)).slice(-30);
+  while (counts.length < 30) counts.unshift(0);
+  item.range30 = counts;
 
-  for (const [registry, packages] of Object.entries(registryLists)) {
-    if (!packages.length) {
-      perRegistry[registry] = [];
-      continue;
+  if (counts.length >= 14) {
+    const last7 = counts.slice(-7).reduce((a, b) => a + b, 0);
+    const prev7 = counts.slice(-14, -7).reduce((a, b) => a + b, 0);
+    if (!item.week) item.week = last7;
+    item.last7 = last7;
+    item.prev7 = prev7;
+    item.delta7 = last7 - prev7;
+    item.isNew = prev7 === 0 && last7 > 0;
+    item.trendPct = item.isNew ? null : pctChange(last7, prev7);
+  } else {
+    item.last7 = null;
+    item.prev7 = null;
+    item.delta7 = null;
+    item.isNew = false;
+    item.trendPct = null;
+  }
+}
+
+export async function enrichNpmRanges(npmItems, trackError, opts, { today = dateStr(0), thirtyAgo = dateStr(30) } = {}) {
+  if (!npmItems.length) return;
+  let reusedCount = 0;
+  const needFetch = [];
+
+  for (const item of npmItems) {
+    // Never re-fetch stats.range for stale fallback or errored rows.
+    if (item.stale || item.error) continue;
+    const fromExtra = dailyToRange30(item.extra);
+    if (fromExtra && fromExtra.length > 0) {
+      applyRange30(item, fromExtra);
+      reusedCount++;
+    } else {
+      needFetch.push(item);
     }
-
-    console.log(`  ${registry}: fetching ${packages.length} packages...`);
-    const items = [];
-    // Per-registry budget. After an abort, the individual pass below still
-    // returns anything the bulk pass cached and marks the rest stale at once.
-    const ropts = phaseOpts(opts);
-
-    try {
-      const results = await stats.bulk(registry, packages, ropts);
-      for (let i = 0; i < packages.length; i++) {
-        const r = results[i];
-        if (r === null) {
-          const prev = prevLeaderboard[`${registry}:${packages[i]}`];
-          if (prev) {
-            console.warn(`  ${registry}:${packages[i]} — bulk returned null, using previous stats (stale)`);
-            items.push({ registry, name: packages[i], week: safeNumber(prev.week), month: safeNumber(prev.month), day: safeNumber(prev.day), total: safeNumber(prev.total), extra: prev.extra ?? null, range30: prev.range30 ?? null, trendPct: prev.trendPct ?? null, error: false, stale: true });
-          } else {
-            items.push({ registry, name: packages[i], week: 0, month: 0, day: 0, total: 0, extra: null, range30: null, trendPct: null, error: true });
-          }
-        } else {
-          items.push({
-            registry,
-            name: packages[i],
-            week: safeNumber(r?.downloads?.lastWeek),
-            month: safeNumber(r?.downloads?.lastMonth),
-            day: safeNumber(r?.downloads?.lastDay),
-            total: safeNumber(r?.downloads?.total),
-            extra: r?.extra ?? null,
-            range30: null,
-            trendPct: null,
-            error: false,
-          });
-        }
-      }
-    } catch (e) {
-      trackError(`${registry}.bulk`, String(e?.message ?? e));
-      console.warn(`  ${registry}.bulk failed, falling back to individual: ${e?.message}`);
-
-      for (const pkg of packages) {
-        try {
-          const r = await stats(registry, pkg, ropts);
-          items.push({
-            registry,
-            name: pkg,
-            week: safeNumber(r?.downloads?.lastWeek),
-            month: safeNumber(r?.downloads?.lastMonth),
-            day: safeNumber(r?.downloads?.lastDay),
-            total: safeNumber(r?.downloads?.total),
-            extra: r?.extra ?? null,
-            range30: null,
-            trendPct: null,
-            error: r === null,
-          });
-        } catch (err) {
-          trackError(`${registry}:${pkg}`, String(err?.message ?? err));
-          const prev = prevLeaderboard[`${registry}:${pkg}`];
-          if (prev) {
-            console.warn(`  ${registry}:${pkg} — using previous stats (stale)`);
-            items.push({ registry, name: pkg, week: safeNumber(prev.week), month: safeNumber(prev.month), day: safeNumber(prev.day), total: safeNumber(prev.total), extra: prev.extra ?? null, range30: prev.range30 ?? null, trendPct: prev.trendPct ?? null, error: false, stale: true });
-          } else {
-            items.push({ registry, name: pkg, week: 0, month: 0, day: 0, total: 0, extra: null, range30: null, trendPct: null, error: true });
-          }
-        }
-      }
-    }
-
-    budgetNote(ropts.signal, registry);
-    perRegistry[registry] = items;
-    const staleCount = items.filter((i) => i.stale).length;
-    const okCount = items.filter((i) => !i.error).length;
-    console.log(`  ${registry}: done (${okCount}/${items.length} ok${staleCount ? `, ${staleCount} stale` : ""})`);
   }
 
+  if (needFetch.length > 0) {
+    console.log(`  npm: fetching 30-day ranges for ${needFetch.length} packages (${reusedCount} reused from extra.daily)...`);
+    const rangeOpts = phaseOpts(opts);
+    for (const item of needFetch) {
+      if (rangeOpts.signal.aborted) break; // the rest get no fresh sparkline this run
+      try {
+        const daily = await stats.range("npm", item.name, thirtyAgo, today, rangeOpts);
+        applyRange30(item, daily.map((d) => d.downloads));
+      } catch (e) {
+        trackError(`npm.range:${item.name}`, String(e?.message ?? e));
+      }
+    }
+    budgetNote(rangeOpts.signal, "npm ranges");
+  } else if (reusedCount > 0) {
+    console.log(`  npm: reused 30-day ranges from extra.daily for ${reusedCount} packages (0 range calls)`);
+  }
+  console.log("  npm: ranges done");
+}
+
+export async function fetchAllRegistries(registryLists, prevLeaderboard, trackError, opts) {
+  const entries = Object.entries(registryLists);
+  const settled = await Promise.all(
+    entries.map(async ([registry, packages]) => {
+      if (!packages.length) {
+        return [registry, []];
+      }
+
+      console.log(`  ${registry}: fetching ${packages.length} packages...`);
+      const items = [];
+      // Per-registry budget. After an abort, the individual pass below still
+      // returns anything the bulk pass cached and marks the rest stale at once.
+      const ropts = phaseOpts(opts);
+
+      try {
+        const results = await stats.bulk(registry, packages, ropts);
+        for (let i = 0; i < packages.length; i++) {
+          const r = results[i];
+          if (r === null) {
+            const prev = prevLeaderboard[`${registry}:${packages[i]}`];
+            if (prev) {
+              console.warn(`  ${registry}:${packages[i]} — bulk returned null, using previous stats (stale)`);
+              items.push({ registry, name: packages[i], week: safeNumber(prev.week), month: safeNumber(prev.month), day: safeNumber(prev.day), total: safeNumber(prev.total), extra: prev.extra ?? null, range30: prev.range30 ?? null, trendPct: prev.trendPct ?? null, error: false, stale: true });
+            } else {
+              items.push({ registry, name: packages[i], week: 0, month: 0, day: 0, total: 0, extra: null, range30: null, trendPct: null, error: true });
+            }
+          } else {
+            items.push({
+              registry,
+              name: packages[i],
+              week: safeNumber(r?.downloads?.lastWeek),
+              month: safeNumber(r?.downloads?.lastMonth),
+              day: safeNumber(r?.downloads?.lastDay),
+              total: safeNumber(r?.downloads?.total),
+              extra: r?.extra ?? null,
+              range30: null,
+              trendPct: null,
+              error: false,
+            });
+          }
+        }
+      } catch (e) {
+        trackError(`${registry}.bulk`, String(e?.message ?? e));
+        console.warn(`  ${registry}.bulk failed, falling back to individual: ${e?.message}`);
+
+        for (const pkg of packages) {
+          try {
+            const r = await stats(registry, pkg, ropts);
+            items.push({
+              registry,
+              name: pkg,
+              week: safeNumber(r?.downloads?.lastWeek),
+              month: safeNumber(r?.downloads?.lastMonth),
+              day: safeNumber(r?.downloads?.lastDay),
+              total: safeNumber(r?.downloads?.total),
+              extra: r?.extra ?? null,
+              range30: null,
+              trendPct: null,
+              error: r === null,
+            });
+          } catch (err) {
+            trackError(`${registry}:${pkg}`, String(err?.message ?? err));
+            const prev = prevLeaderboard[`${registry}:${pkg}`];
+            if (prev) {
+              console.warn(`  ${registry}:${pkg} — using previous stats (stale)`);
+              items.push({ registry, name: pkg, week: safeNumber(prev.week), month: safeNumber(prev.month), day: safeNumber(prev.day), total: safeNumber(prev.total), extra: prev.extra ?? null, range30: prev.range30 ?? null, trendPct: prev.trendPct ?? null, error: false, stale: true });
+            } else {
+              items.push({ registry, name: pkg, week: 0, month: 0, day: 0, total: 0, extra: null, range30: null, trendPct: null, error: true });
+            }
+          }
+        }
+      }
+
+      budgetNote(ropts.signal, registry);
+      if (registry === "npm") {
+        await enrichNpmRanges(items, trackError, opts);
+      }
+      const staleCount = items.filter((i) => i.stale).length;
+      const okCount = items.filter((i) => !i.error).length;
+      console.log(`  ${registry}: done (${okCount}/${items.length} ok${staleCount ? `, ${staleCount} stale` : ""})`);
+      return [registry, items];
+    }),
+  );
+
+  // Preserve deterministic manifest registry key order.
+  const perRegistry = {};
+  for (const [registry, items] of settled) {
+    perRegistry[registry] = items;
+  }
   return perRegistry;
+}
+
+export function buildLeaderboard(allPackages) {
+  return allPackages
+    .map((x) => ({
+      registry: x.registry,
+      name: x.name,
+      week: safeNumber(x.week),
+      month: safeNumber(x.month),
+      day: safeNumber(x.day),
+      total: safeNumber(x.total),
+      trendPct: x.trendPct ?? null,
+      last7: x.last7 ?? null,
+      prev7: x.prev7 ?? null,
+      delta7: x.delta7 ?? null,
+      range30: x.range30 ?? null,
+      ...(x.stale ? { stale: true } : {}),
+    }))
+    .sort((a, b) => {
+      const shown = (row) => CUMULATIVE_REGISTRIES.has(row.registry) ? safeNumber(row.total) : safeNumber(row.week);
+      return shown(b) - shown(a) || safeNumber(b.month) - safeNumber(a.month) || safeNumber(b.total) - safeNumber(a.total);
+    })
+    .slice(0, 250);
+}
+
+export function serializeStatsPayload(payload) {
+  return JSON.stringify(payload);
 }
 
 function runInference(leaderboard, registryTotals) {
@@ -428,43 +526,6 @@ async function main() {
 
   const perRegistry = await fetchAllRegistries(registryLists, prevLeaderboard, trackError, opts);
 
-  // --- npm 30-day range for sparklines + trend ---
-  const today = dateStr(0);
-  const thirtyAgo = dateStr(30);
-
-  console.log("  npm: fetching 30-day ranges for sparklines...");
-  const rangeOpts = phaseOpts(opts);
-  for (const item of perRegistry.npm ?? []) {
-    if (rangeOpts.signal.aborted) break; // the rest get no fresh sparkline this run
-    try {
-      const daily = await stats.range("npm", item.name, thirtyAgo, today, rangeOpts);
-      const counts = daily.map((d) => safeNumber(d.downloads)).slice(-30);
-      while (counts.length < 30) counts.unshift(0);
-      item.range30 = counts;
-
-      if (counts.length >= 14) {
-        const last7 = counts.slice(-7).reduce((a, b) => a + b, 0);
-        const prev7 = counts.slice(-14, -7).reduce((a, b) => a + b, 0);
-        if (!item.week) item.week = last7;
-        item.last7 = last7;
-        item.prev7 = prev7;
-        item.delta7 = last7 - prev7;
-        item.isNew = prev7 === 0 && last7 > 0;
-        item.trendPct = item.isNew ? null : pctChange(last7, prev7);
-      } else {
-        item.last7 = null;
-        item.prev7 = null;
-        item.delta7 = null;
-        item.isNew = false;
-        item.trendPct = null;
-      }
-    } catch (e) {
-      trackError(`npm.range:${item.name}`, String(e?.message ?? e));
-    }
-  }
-  budgetNote(rangeOpts.signal, "npm ranges");
-  console.log("  npm: ranges done");
-
   // --- Snapshot-delta for cumulative-only registries ---
   const newSnapshots = { ...prevSnapshots };
   for (const item of Object.values(perRegistry).flat()) {
@@ -528,27 +589,7 @@ async function main() {
   };
 
   // Leaderboard. The Downloads column is week for npm and PyPI, and all-time for the rest.
-  const leaderboard = allPackages
-    .map((x) => ({
-      registry: x.registry,
-      name: x.name,
-      week: safeNumber(x.week),
-      month: safeNumber(x.month),
-      day: safeNumber(x.day),
-      total: safeNumber(x.total),
-      trendPct: x.trendPct ?? null,
-      last7: x.last7 ?? null,
-      prev7: x.prev7 ?? null,
-      delta7: x.delta7 ?? null,
-      range30: x.range30 ?? null,
-      extra: x.extra ?? null,
-      ...(x.stale ? { stale: true } : {}),
-    }))
-    .sort((a, b) => {
-      const shown = (row) => CUMULATIVE_REGISTRIES.has(row.registry) ? safeNumber(row.total) : safeNumber(row.week);
-      return shown(b) - shown(a) || safeNumber(b.month) - safeNumber(a.month) || safeNumber(b.total) - safeNumber(a.total);
-    })
-    .slice(0, 250);
+  const leaderboard = buildLeaderboard(allPackages);
 
   // Aggregate npm sparkline (sum daily across all npm packages)
   const sparkline30 = new Array(30).fill(0);
@@ -778,7 +819,7 @@ async function main() {
   const snapshotEnvelope = { version: 1, snapshots: newSnapshots };
   await atomicWrite(SNAPSHOT_PATH, JSON.stringify(snapshotEnvelope, null, 2) + "\n");
 
-  const jsonStr = JSON.stringify(payload, null, 2) + "\n";
+  const jsonStr = serializeStatsPayload(payload);
   await atomicWrite(OUT_PATH, jsonStr);
 
   // Also copy to public/data/ so it's available as a static file at runtime
@@ -814,7 +855,9 @@ async function main() {
   }
 }
 
-main().catch((e) => {
-  console.error("fetch-stats failed:", e);
-  process.exit(1);
-});
+if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+  main().catch((e) => {
+    console.error("fetch-stats failed:", e);
+    process.exit(1);
+  });
+}

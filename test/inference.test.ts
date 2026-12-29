@@ -790,6 +790,112 @@ describe('numerical correctness', () => {
       expect(seg.slope).toBe(0);
     }
   });
+
+  it('segmentTrends matches reference linear-regression segmentation', () => {
+    function refSlope(ys: number[]): number {
+      const n = ys.length;
+      if (n < 2) return 0;
+      let maxAbs = 0;
+      for (const y of ys) {
+        const a = Math.abs(y);
+        if (a > maxAbs) maxAbs = a;
+      }
+      const scale = maxAbs > 0 ? maxAbs : 1;
+      let sumX = 0, sumY = 0, sumXY = 0, sumX2 = 0;
+      for (let i = 0; i < n; i++) {
+        const sy = ys[i] / scale;
+        sumX += i;
+        sumY += sy;
+        sumXY += i * sy;
+        sumX2 += i * i;
+      }
+      const denom = n * sumX2 - sumX * sumX;
+      if (denom === 0) return 0;
+      const slope = ((n * sumXY - sumX * sumY) / denom) * scale;
+      return Number.isFinite(slope) ? slope : 0;
+    }
+
+    function refSegmentTrends(input: number[], minLen = 5) {
+      const s = input.filter((v) => Number.isFinite(v));
+      if (s.length < minLen) return [];
+      const series = s.length > 1000 ? s.slice(-1000) : s;
+      const out = [];
+      let segStart = 0;
+      while (segStart < series.length - minLen + 1) {
+        let bestEnd = segStart + minLen - 1;
+        const initSlope = refSlope(series.slice(segStart, segStart + minLen));
+        const initDir = initSlope > 0.5 ? 'up' : initSlope < -0.5 ? 'down' : 'flat';
+        for (let end = segStart + minLen; end < series.length; end++) {
+          const sl = refSlope(series.slice(segStart, end + 1));
+          const dir = sl > 0.5 ? 'up' : sl < -0.5 ? 'down' : 'flat';
+          if (dir !== initDir) break;
+          bestEnd = end;
+        }
+        const finalSlope = refSlope(series.slice(segStart, bestEnd + 1));
+        const dir = finalSlope > 0.5 ? 'up' : finalSlope < -0.5 ? 'down' : 'flat';
+        const rounded = Math.round(finalSlope * 10) / 10;
+        const mag = series[bestEnd] - series[segStart];
+        out.push({
+          start: segStart,
+          end: bestEnd,
+          direction: dir,
+          slope: Number.isFinite(rounded) ? rounded : finalSlope,
+          magnitude: Number.isFinite(mag) ? Math.round(mag) : 0,
+        });
+        segStart = bestEnd + 1;
+      }
+      return out;
+    }
+
+    const wave = [
+      ...Array.from({ length: 20 }, (_, i) => 50 + i * 4),
+      ...Array.from({ length: 20 }, () => 130),
+      ...Array.from({ length: 20 }, (_, i) => 130 - i * 5),
+      ...Array.from({ length: 15 }, (_, i) => 30 + (i % 3) * 10),
+    ];
+    expect(segmentTrends(wave)).toEqual(refSegmentTrends(wave));
+    expect(segmentTrends(growingSeries)).toEqual(refSegmentTrends(growingSeries));
+    expect(segmentTrends(decliningSeries)).toEqual(refSegmentTrends(decliningSeries));
+    expect(segmentTrends(spikeSeries)).toEqual(refSegmentTrends(spikeSeries));
+  });
+
+  it('segmentTrends stays finite on extreme 1e308 / -1e308 inputs', () => {
+    const extreme = [
+      1e308, -1e308, 1e308, -1e308, 1e308,
+      -1e308, 1e308, -1e308, 0, 1e308,
+      1e308, 1e308, -1e308, -1e308, 1e308,
+    ];
+    const segments = segmentTrends(extreme);
+    expect(segments.length).toBeGreaterThan(0);
+    for (const seg of segments) {
+      expect(Number.isFinite(seg.slope)).toBe(true);
+      expect(Number.isFinite(seg.magnitude)).toBe(true);
+      expect(['up', 'down', 'flat']).toContain(seg.direction);
+    }
+  });
+
+  it('inferPortfolio preserves 2-6 point diversityTrend and single-pass healthScores parity', () => {
+    const shortA = [10_000, 1];
+    const shortB = [1, 3_000];
+    const shortC = [1, 3_000];
+    const shortD = [1, 3_000];
+    const res = inferPortfolio([
+      { name: 'a', registry: 'npm', week: 100, range30: shortA },
+      { name: 'b', registry: 'npm', week: 100, range30: shortB },
+      { name: 'c', registry: 'pypi', week: 100, range30: shortC },
+      { name: 'd', registry: 'pypi', week: 100, range30: shortD },
+      { name: 'spike-pkg', registry: 'npm', week: 500, range30: spikeSeries },
+    ]);
+
+    // 2-6 point rows still participate in diversityTrend, while getting no package inference.
+    expect(res.diversityTrend).toBe('improving');
+    expect(res.packages[0].forecast7).toEqual([]);
+    expect(res.packages[0].momentum).toBe(0);
+
+    // Health score stability matches standalone computeHealthScore (single-pass >=2.5 zscore tracking).
+    const expectedSpikeHealth = computeHealthScore('spike-pkg', 'npm', spikeSeries, res.packages[4].momentum);
+    expect(res.healthScores[4]).toEqual(expectedSpikeHealth);
+  });
 });
 
 describe('coverage of milestone and growth advice', () => {
