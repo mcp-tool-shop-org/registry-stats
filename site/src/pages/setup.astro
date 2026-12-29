@@ -21,10 +21,10 @@ const notice = Astro.url.searchParams.get('notice');
 ---
 
 <AppShell title="Portfolio Configuration — Registry Pulse">
-  <AppNav active="setup" hasSnapshot={hasSnapshot} />
+  <AppNav slot="header" active="setup" hasSnapshot={hasSnapshot} />
 
   <div class="mx-auto max-w-6xl px-6">
-    <main class="pb-12">
+    <div class="pb-12">
       {/* ── Notice banner ── */}
       {notice === 'no-snapshot' && (
         <div class="mt-4 rounded-md border border-edge bg-surface-raised px-4 py-3 text-sm text-dim">
@@ -47,9 +47,9 @@ const notice = Astro.url.searchParams.get('notice');
         {/* ── Left: Portfolio Editor ── */}
         <section class="rounded border border-edge bg-surface-raised">
           <div class="flex items-center justify-between px-3 py-2 border-b border-edge" style="background: color-mix(in srgb, var(--color-surface-strong) 40%, transparent);">
-            <div class="text-[11px]">
-              <span class="font-medium text-heading">Tracked Portfolio</span>
-            </div>
+            <h2 class="text-[11px] font-medium text-heading">
+              <label for="editor">Tracked Portfolio</label>
+            </h2>
             <div id="editor-status" class="text-[10px] font-mono text-muted"></div>
           </div>
 
@@ -57,18 +57,18 @@ const notice = Astro.url.searchParams.get('notice');
             <p class="text-[10px] text-muted mb-2">Add packages by registry. One entry per line within each array. This file is the arrays npm, pypi, vscode, nuget, docker, and github, plus an optional npmMaintainer string. It is not registry-stats.config.json. A non-empty npmMaintainer is what the site fetch passes to stats.mine, which adds discovered names that are not already in the npm array. If discovery throws, the fetch warns and keeps the explicit npm list.</p>
             <textarea
               id="editor"
-              class="w-full h-64 rounded border border-edge p-3 font-mono text-[13px] text-heading resize-y focus:outline-none focus:ring-1 focus:ring-setup-accent/30"
+              class="w-full h-64 rounded border border-edge p-3 font-mono text-[13px] text-heading resize-y"
               style="background: color-mix(in srgb, var(--color-surface) 92%, black 8%);"
               spellcheck="false"
             ></textarea>
 
-            <div id="validation-msg" class="mt-2 hidden rounded border px-2.5 py-1.5 text-[11px] font-mono"></div>
+            <div id="validation-msg" role="status" aria-live="polite" aria-atomic="true" class="mt-2 rounded border px-2.5 py-1.5 text-[11px] font-mono"></div>
 
             <div class="mt-2.5 flex flex-wrap items-center gap-1">
-              <button id="btn-save" class="rounded border border-edge px-2.5 py-1 text-[11px] font-medium text-muted hover:text-heading hover:bg-surface-strong transition-colors">Save</button>
-              <button id="btn-validate" class="rounded border border-edge px-2.5 py-1 text-[11px] font-medium text-muted hover:text-heading hover:bg-surface-strong transition-colors">Validate</button>
-              <button id="btn-reset" class="rounded border border-edge px-2.5 py-1 text-[11px] font-medium text-dim/60 hover:text-muted hover:bg-surface-strong transition-colors">Reset</button>
-              <button id="btn-download" class="rounded border border-edge px-2.5 py-1 text-[11px] font-medium text-dim/60 hover:text-muted hover:bg-surface-strong transition-colors">Export</button>
+              <button type="button" id="btn-save" class="rounded border border-edge px-2.5 py-1 text-[11px] font-medium text-muted hover:text-heading hover:bg-surface-strong transition-colors">Save</button>
+              <button type="button" id="btn-validate" class="rounded border border-edge px-2.5 py-1 text-[11px] font-medium text-muted hover:text-heading hover:bg-surface-strong transition-colors">Validate</button>
+              <button type="button" id="btn-reset" class="rounded border border-edge px-2.5 py-1 text-[11px] font-medium text-dim hover:text-heading hover:bg-surface-strong transition-colors">Reset</button>
+              <button type="button" id="btn-download" class="rounded border border-edge px-2.5 py-1 text-[11px] font-medium text-dim hover:text-heading hover:bg-surface-strong transition-colors">Export</button>
             </div>
           </div>
 
@@ -77,27 +77,27 @@ const notice = Astro.url.searchParams.get('notice');
             <div class="px-3 pb-2.5 grid gap-0.5 sm:grid-cols-2 lg:grid-cols-3">
               <div class="rounded border border-edge px-2.5 py-1 flex justify-between items-center text-[11px]">
                 <span class="font-medium text-heading">npm</span>
-                <span class="font-mono text-[10px] text-dim/60">@scope/pkg</span>
+                <span class="font-mono text-[10px] text-dim">@scope/pkg</span>
               </div>
               <div class="rounded border border-edge px-2.5 py-1 flex justify-between items-center text-[11px]">
                 <span class="font-medium text-heading">PyPI</span>
-                <span class="font-mono text-[10px] text-dim/60">package-name</span>
+                <span class="font-mono text-[10px] text-dim">package-name</span>
               </div>
               <div class="rounded border border-edge px-2.5 py-1 flex justify-between items-center text-[11px]">
                 <span class="font-medium text-heading">VS Code</span>
-                <span class="font-mono text-[10px] text-dim/60">pub.extension</span>
+                <span class="font-mono text-[10px] text-dim">pub.extension</span>
               </div>
               <div class="rounded border border-edge px-2.5 py-1 flex justify-between items-center text-[11px]">
                 <span class="font-medium text-heading">NuGet</span>
-                <span class="font-mono text-[10px] text-dim/60">Ns.Package</span>
+                <span class="font-mono text-[10px] text-dim">Ns.Package</span>
               </div>
               <div class="rounded border border-edge px-2.5 py-1 flex justify-between items-center text-[11px]">
                 <span class="font-medium text-heading">Docker Hub</span>
-                <span class="font-mono text-[10px] text-dim/60">user/image</span>
+                <span class="font-mono text-[10px] text-dim">user/image</span>
               </div>
               <div class="rounded border border-edge px-2.5 py-1 flex justify-between items-center text-[11px]">
                 <span class="font-medium text-heading">GitHub</span>
-                <span class="font-mono text-[10px] text-dim/60">owner/repo</span>
+                <span class="font-mono text-[10px] text-dim">owner/repo</span>
               </div>
             </div>
           </details>
@@ -136,17 +136,18 @@ const notice = Astro.url.searchParams.get('notice');
 
             <div class="border-t border-edge p-3">
               <p class="text-[10px] text-muted mb-2.5" id="fetch-instructions">Retrieve current metrics from selected registries.</p>
-              <button id="btn-fetch" class="w-full rounded border border-edge px-2.5 py-1.5 text-[11px] font-medium text-muted transition-colors" disabled>Refresh Portfolio Data</button>
-              <button id="btn-published" class="hidden mt-1.5 w-full rounded border border-edge px-2.5 py-1.5 text-[11px] font-medium text-muted hover:text-heading hover:bg-surface-strong transition-colors">Use published snapshot</button>
-              <div id="fetch-status" class="mt-1.5 text-[10px] font-mono text-muted"></div>
-              <div id="fetch-output" class="mt-1.5 hidden rounded border border-edge p-2 font-mono text-[10px] text-dim/60 max-h-24 overflow-y-auto whitespace-pre-wrap" style="background: color-mix(in srgb, var(--color-surface) 92%, black 8%);"></div>
+              <button type="button" id="btn-fetch" class="w-full rounded border border-edge px-2.5 py-1.5 text-[11px] font-medium text-muted transition-colors" disabled>Refresh Portfolio Data</button>
+              <button type="button" id="btn-published" class="hidden mt-1.5 w-full rounded border border-edge px-2.5 py-1.5 text-[11px] font-medium text-muted hover:text-heading hover:bg-surface-strong transition-colors">Use published snapshot</button>
+              <div id="fetch-status" role="status" aria-live="polite" aria-atomic="true" class="mt-1.5 text-[10px] font-mono text-muted"></div>
+              <div id="fetch-output" class="mt-1.5 hidden rounded border border-edge p-2 font-mono text-[10px] text-dim max-h-24 overflow-y-auto whitespace-pre-wrap" style="background: color-mix(in srgb, var(--color-surface) 92%, black 8%);"></div>
             </div>
 
-            <div id="step-dashboard" class="border-t border-edge p-3 opacity-35 transition-opacity">
+            <div id="step-dashboard" class="border-t border-edge p-3 transition-opacity">
               <p class="text-[10px] text-muted mb-2.5" id="dashboard-status-text">Available after data refresh completes.</p>
-              <a id="btn-dashboard" href={`${baseUrl}/dashboard/`}
-                class="block w-full text-center rounded border border-edge px-2.5 py-1.5 text-[11px] font-medium text-muted pointer-events-none transition-colors"
-                aria-disabled="true">Open Dashboard</a>
+              <a id="btn-dashboard" data-href={`${baseUrl}/dashboard/`}
+                class="block w-full text-center rounded border border-edge px-2.5 py-1.5 text-[11px] font-medium text-muted opacity-60 cursor-not-allowed pointer-events-none transition-colors"
+                aria-disabled="true"
+                tabindex="-1">Open Dashboard</a>
             </div>
           </section>
 
@@ -200,7 +201,7 @@ const notice = Astro.url.searchParams.get('notice');
               </div>
             </div>
             <div class="mt-1.5">
-              <button id="btn-export-branding" class="rounded border border-edge px-2 py-0.5 text-[10px] font-medium text-dim/50 hover:text-muted hover:bg-surface-strong transition-colors">
+              <button type="button" id="btn-export-branding" class="min-h-6 inline-flex items-center rounded border border-edge px-2 py-0.5 text-[10px] font-medium text-dim hover:text-heading hover:bg-surface-strong transition-colors">
                 Export branding.json
               </button>
             </div>
@@ -211,17 +212,17 @@ const notice = Astro.url.searchParams.get('notice');
       {/* ── Registry Sync companion ── */}
       <section class="mt-6 rounded border border-edge bg-surface-raised">
         <div class="px-3 py-2 border-b border-edge flex items-center gap-2" style="background: color-mix(in srgb, var(--color-surface-strong) 40%, transparent);">
-          <span class="text-base leading-none">🔄</span>
+          <span aria-hidden="true" class="text-base leading-none">🔄</span>
           <div>
             <h2 class="text-[11px] font-medium text-heading">Registry Sync</h2>
-            <p class="text-[9px] text-dim/50">Write-side companion — keep every registry in sync</p>
+            <p class="text-[9px] text-dim">Write-side companion — keep every registry in sync</p>
           </div>
         </div>
 
         <div class="p-3">
           <p class="text-[11px] text-dim leading-relaxed">
             <strong class="text-heading">registry-stats</strong> monitors downloads.
-            <strong class="text-heading"><a href="https://github.com/mcp-tool-shop-org/registry-sync" class="underline decoration-dim/20 hover:decoration-dim/60 transition-colors">registry-sync</a></strong> manages publishing.
+            <strong class="text-heading"><a href="https://github.com/mcp-tool-shop-org/registry-sync" class="underline decoration-dim/60 hover:decoration-heading transition-colors">registry-sync</a></strong> manages publishing.
             Together they close the loop: audit your org against npmjs and GHCR,
             detect version drift, find orphaned packages, and generate action plans — like Terraform for package registries.
           </p>
@@ -245,16 +246,16 @@ const notice = Astro.url.searchParams.get('notice');
             <summary class="cursor-pointer select-none text-[10px] font-medium text-dim hover:text-heading uppercase tracking-widest">What it detects</summary>
             <div class="mt-2 grid gap-1.5 sm:grid-cols-2 text-[11px]">
               <div class="flex items-center gap-2 text-dim">
-                <span class="status-success">✓</span> <span><strong class="text-heading">Current</strong> — published version matches repo</span>
+                <span aria-hidden="true" class="status-success">✓</span> <span><strong class="text-heading">Current</strong> — published version matches repo</span>
               </div>
               <div class="flex items-center gap-2 text-dim">
-                <span class="status-warning">⚠</span> <span><strong class="text-heading">Behind</strong> — repo version ahead of published</span>
+                <span aria-hidden="true" class="status-warning">⚠</span> <span><strong class="text-heading">Behind</strong> — repo version ahead of published</span>
               </div>
               <div class="flex items-center gap-2 text-dim">
-                <span class="status-danger">✗</span> <span><strong class="text-heading">Missing</strong> — not yet published to registry</span>
+                <span aria-hidden="true" class="status-danger">✗</span> <span><strong class="text-heading">Missing</strong> — not yet published to registry</span>
               </div>
               <div class="flex items-center gap-2 text-dim">
-                <span class="text-blue-400">○</span> <span><strong class="text-heading">Orphan</strong> — published but no matching repo</span>
+                <span aria-hidden="true" class="status-info">○</span> <span><strong class="text-heading">Orphan</strong> — published but no matching repo</span>
               </div>
             </div>
           </details>
@@ -275,13 +276,27 @@ const notice = Astro.url.searchParams.get('notice');
 
       {/* ── Pipeline hint ── */}
       <div class="mt-8 pt-3 border-t border-edge text-center">
-        <p class="text-[9px] text-dim/25 font-mono">
+        <p class="text-[9px] text-dim font-mono">
           portfolio &rarr; registry-sync (publish) &rarr; registry-stats (monitor) &rarr; snapshot &rarr; dashboard
         </p>
       </div>
-    </main>
+    </div>
   </div>
 </AppShell>
+
+<style>
+  #validation-msg:empty {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
+  }
+</style>
 
 <script define:vars={{ currentPackages, baseUrl }}>
   // ── Shell config ──
@@ -410,10 +425,21 @@ const notice = Astro.url.searchParams.get('notice');
   }
 
   // ── Validation ──
+  function setEditorValidity(valid) {
+    if (valid) {
+      editor.removeAttribute('aria-invalid');
+      if (!validationMsg.textContent) editor.removeAttribute('aria-describedby');
+    } else {
+      editor.setAttribute('aria-invalid', 'true');
+      editor.setAttribute('aria-describedby', 'validation-msg');
+    }
+  }
+
   function validate(silent) {
     const text = editor.value.trim();
     if (!text) {
       if (!silent) showValidation('error', 'Portfolio definition is empty.');
+      setEditorValidity(false);
       setDot(cfgDot, cfgState, 'error', 'Invalid');
       editorStatus.textContent = '';
       updateButtonEmphasis(false);
@@ -423,6 +449,7 @@ const notice = Astro.url.searchParams.get('notice');
     let parsed;
     try { parsed = JSON.parse(text); } catch (e) {
       if (!silent) showValidation('error', 'Invalid JSON: ' + e.message);
+      setEditorValidity(false);
       setDot(cfgDot, cfgState, 'error', 'Invalid');
       editorStatus.textContent = 'Parse error';
       updateButtonEmphasis(false);
@@ -431,6 +458,7 @@ const notice = Astro.url.searchParams.get('notice');
 
     if (parsed === null || typeof parsed !== 'object' || Array.isArray(parsed)) {
       if (!silent) showValidation('error', 'Root must be a JSON object.');
+      setEditorValidity(false);
       setDot(cfgDot, cfgState, 'error', 'Invalid');
       editorStatus.textContent = '';
       updateButtonEmphasis(false);
@@ -443,6 +471,7 @@ const notice = Astro.url.searchParams.get('notice');
 
     if (!hasArrays && !hasMaintainer) {
       if (!silent) showValidation('warn', 'No packages defined. Add at least one registry or set npmMaintainer.');
+      setEditorValidity(false);
       setDot(cfgDot, cfgState, 'pending', 'No');
       editorStatus.textContent = '';
       updateButtonEmphasis(false);
@@ -452,6 +481,7 @@ const notice = Astro.url.searchParams.get('notice');
     for (const r of registries) {
       if (parsed[r] !== undefined && !Array.isArray(parsed[r])) {
         if (!silent) showValidation('error', '"' + r + '" must be an array of strings.');
+        setEditorValidity(false);
         setDot(cfgDot, cfgState, 'error', 'Invalid');
         editorStatus.textContent = '';
         updateButtonEmphasis(false);
@@ -459,6 +489,7 @@ const notice = Astro.url.searchParams.get('notice');
       }
       if (Array.isArray(parsed[r]) && parsed[r].some(p => typeof p !== 'string')) {
         if (!silent) showValidation('error', '"' + r + '" contains non-string entries.');
+        setEditorValidity(false);
         setDot(cfgDot, cfgState, 'error', 'Invalid');
         editorStatus.textContent = '';
         updateButtonEmphasis(false);
@@ -476,26 +507,37 @@ const notice = Astro.url.searchParams.get('notice');
     if (!silent) {
       showValidation('ok', 'Portfolio valid. ' + totalPkgs + ' packages across ' + activeRegs + ' registries.');
     }
+    setEditorValidity(true);
     updateButtonEmphasis(true);
     return true;
   }
 
   function showValidation(level, msg) {
-    validationMsg.classList.remove('hidden', 'border-emerald-500/30', 'status-success', 'border-rose-500/30', 'status-danger', 'border-amber-500/30', 'status-warning');
+    validationMsg.classList.remove('border-emerald-500/30', 'status-success', 'border-rose-500/30', 'status-danger', 'border-amber-500/30', 'status-warning');
     validationMsg.classList.add(...({
       ok: ['border-emerald-500/30', 'status-success'],
       error: ['border-rose-500/30', 'status-danger'],
       warn: ['border-amber-500/30', 'status-warning'],
     })[level]);
+    validationMsg.setAttribute('role', level === 'error' ? 'alert' : 'status');
     validationMsg.textContent = msg;
+    if (level === 'error') {
+      editor.setAttribute('aria-invalid', 'true');
+      editor.setAttribute('aria-describedby', 'validation-msg');
+    } else if (level === 'ok') {
+      editor.removeAttribute('aria-invalid');
+      editor.setAttribute('aria-describedby', 'validation-msg');
+    }
     return level === 'ok';
   }
 
   function unlockDashboard() {
-    stepDashboard.classList.remove('opacity-35');
-    btnDashboard.classList.remove('pointer-events-none', 'text-muted', 'border-edge');
+    const targetHref = btnDashboard.getAttribute('data-href');
+    if (targetHref) btnDashboard.setAttribute('href', targetHref);
+    btnDashboard.classList.remove('pointer-events-none', 'opacity-60', 'cursor-not-allowed', 'text-muted', 'border-edge');
     btnDashboard.classList.add('bg-action', 'text-action-text', 'border-transparent', 'hover:bg-action-hover');
     btnDashboard.removeAttribute('aria-disabled');
+    btnDashboard.removeAttribute('tabindex');
     setDot(snapDot, snapState, 'complete', 'Current');
     setDot(dashDot, dashState, 'complete', 'Ready');
     document.getElementById('dashboard-status-text').textContent = 'Dashboard ready.';

@@ -3,6 +3,7 @@ import '../styles/global.css';
 
 const { title, description = '' } = Astro.props;
 const base = import.meta.env.BASE_URL;
+const hasHeaderSlot = Astro.slots.has('header');
 ---
 
 <!doctype html>
@@ -17,9 +18,20 @@ const base = import.meta.env.BASE_URL;
     <title>{title}</title>
   </head>
   <body class="min-h-screen bg-surface text-heading antialiased flex flex-col">
-    <div class="flex-1">
+    <a
+      href="#main-content"
+      class="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:rounded-md focus:bg-action focus:px-4 focus:py-2 focus:text-sm focus:font-medium focus:text-action-text focus:shadow-lg"
+    >
+      Skip to main content
+    </a>
+    {hasHeaderSlot && (
+      <header>
+        <slot name="header" />
+      </header>
+    )}
+    <main id="main-content" tabindex="-1" class="flex-1">
       <slot />
-    </div>
+    </main>
     <footer class="border-t border-edge py-8 text-sm text-dim">
       <div class="mx-auto max-w-6xl px-6 flex flex-col justify-between gap-4 md:flex-row">
         <p>Built by <a href="https://mcp-tool-shop.github.io/" class="hover:text-body">MCP Tool Shop</a></p>
