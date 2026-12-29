@@ -58,3 +58,35 @@ it('overlaps npm periods with scoped requests while retaining input order', asyn
   expect(peak).toBeGreaterThanOrEqual(3);
   console.log('PROOF npm period request peak', peak);
 });
+
+it('keeps the next scoped name behind a throttled retry while bulk periods proceed', async () => {
+  vi.useFakeTimers();
+  const events: string[] = [];
+  try {
+    vi.stubGlobal('fetch', vi.fn(async input => {
+      const url = String(input);
+      if (url.includes('/point/')) {
+        events.push('point');
+        return Response.json({ package: 'plain', downloads: 1 });
+      }
+      const name = url.endsWith('first') ? 'first' : 'next';
+      events.push(name);
+      if (name === 'first' && events.filter(x => x === 'first').length === 1) {
+        return new Response(null, { status: 429, headers: { 'retry-after': '5' } });
+      }
+      return Response.json({ downloads: [{ day: '2026-01-01', downloads: 1 }] });
+    }));
+    vi.resetModules();
+    const { stats: freshStats } = await import('../src/index.js');
+    const result = freshStats.bulk('npm', ['@scope/first', 'plain', '@scope/next']);
+    await vi.advanceTimersByTimeAsync(4999);
+    expect(events.filter(x => x === 'point')).toHaveLength(3);
+    expect(events).not.toContain('next');
+    await vi.runAllTimersAsync();
+    expect((await result).map(row => row?.package)).toEqual(['@scope/first', 'plain', '@scope/next']);
+    expect(events.filter(x => x !== 'point')).toEqual(['first', 'first', 'next']);
+    console.log('PROOF three periods ran, scoped 429 retried before next package');
+  } finally {
+    vi.useRealTimers();
+  }
+});
