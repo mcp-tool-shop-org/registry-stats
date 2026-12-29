@@ -7,6 +7,20 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [3.5.2] - 2026-12-29
+
+### Performance
+- Split authenticated (`800ms`) and unauthenticated (`60,000ms`) GitHub throttle lanes in `src/fetch.ts` so authenticated calls no longer block behind unauthenticated cooldown waits (#29)
+- Optimize `segmentTrends` to `O(N)` with dynamic rescaling and `inferPortfolio` to single-pass `O(P)` in `src/inference.ts` (#29)
+- Run `fetchAllRegistries` concurrently in `site/scripts/fetch-stats.mjs`, reuse npm `dailyToRange30(item.extra)`, drop unused `extra` payloads, minify `stats.json`, and lazy-load local Chart.js on `#analytics` entry in `site/src/pages/dashboard.astro` (#29, #30)
+
+### Security
+- Export `MAX_RANGE_DAYS` (`2,745` days) inclusive cap in `src/providers/npm.ts` (`npm.getRange`), failing fast with HTTP 400 `RegistryError` on oversized date spans (#29)
+- Pin `postcss-selector-parser` `^7.2.1` in `site/package.json` to clear audit advisories (#30)
+
+### Accessibility & Site
+- Upgrade `site/` to `@mcptoolshop/site-theme` `^2.4.1` and remediate WCAG 2.2 AA findings across dashboard, navigation `<dialog>`, roving `#tab-bar`, chart `<details>` data tables, keyboard charts, light-mode contrast tokens, Starlight `Search.astro`, and `test/site-a11y.test.ts` (#30)
+
 ## [3.5.1] - 2026-12-08
 
 ### Security
