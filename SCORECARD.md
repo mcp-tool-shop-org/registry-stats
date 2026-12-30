@@ -2,7 +2,7 @@
 
 **Repo:** registry-stats
 **Date:** 2026-06-24
-**Version:** 3.5.2
+**Version:** 3.6.0
 **Type tags:** `[npm]` `[cli]` `[dashboard]` `[desktop]`
 
 ## Current Assessment

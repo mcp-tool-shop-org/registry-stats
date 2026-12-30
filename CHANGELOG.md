@@ -7,6 +7,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [3.6.0] - 2026-12-29
+
+### Added
+- **Additive `stats.discover` API (`src/index.ts`, `#32`):** Expose registry package discovery with partial-result fallback, complete UTC 1/7/30-day PyPI windows, and serialized scoped npm retry lanes alongside parallel period queries (#32, #33, #34)
+
+### Performance
+- Collapse PyPI package fetches to a single `/overall` series request with `/recent` fallback, coalesce concurrent cache misses per cache instance with independent cancellation, and streamline bulk npm discovery and range enrichment (#32, #33, #34)
+
+### Accessibility
+- Harden rendered light/dark WCAG 2.2 AA control contrast and 320px responsive layout across dashboard tabs and chat settings (#32)
+
 ## [3.5.2] - 2026-12-29
 
 ### Performance
