@@ -452,6 +452,129 @@ describe('CLI main (in process)', () => {
     console.log('PROOF CLI bulk 1, independent fetches peak', measured, 'serial fallback peak', peak);
   });
 
+  it('batches configured vscode extensions alongside npm bulk and singles in config order', async () => {
+    const extIds = Array.from({ length: 25 }, (_, i) => `pub.ext-${i}`);
+    const packages: Record<string, Record<string, string>> = {
+      First: { npm: 'alpha', vscode: extIds[0], pypi: 'first-py' },
+      Second: { npm: 'beta', vscode: extIds[1] },
+    };
+    for (let i = 2; i < extIds.length; i++) {
+      packages[`Ext-${i}`] = { vscode: extIds[i] };
+    }
+    h.loadConfig.mockReturnValue({ concurrency: 3, packages });
+
+    let active = 0;
+    let peak = 0;
+    const step = async () => {
+      peak = Math.max(++active, peak);
+      await new Promise(resolve => setImmediate(resolve));
+      active--;
+    };
+    h.stats.mockImplementation(async (registry: string, pkg: string) => {
+      await step();
+      return { ...full, registry, package: pkg };
+    });
+    h.stats.bulk.mockImplementation(async (registry: string, names: string[]) => {
+      await step();
+      const rows = names.map((name) => ({ ...full, registry, package: name }));
+      if (registry === 'vscode') {
+        return Object.assign(rows, { errors: [{ registry: 'vscode', message: 'vscode partial' }] });
+      }
+      return rows;
+    });
+
+    const res = await invoke(['--json']);
+    expect(res.code).toBe(0);
+    const parsed = JSON.parse(res.stdout) as Record<string, Array<{ registry: string; package: string }>>;
+    expect(Object.keys(parsed)).toEqual(Object.keys(packages));
+    expect(parsed.First.map((r) => `${r.registry}:${r.package}`)).toEqual([
+      'npm:alpha',
+      `vscode:${extIds[0]}`,
+      'pypi:first-py',
+    ]);
+    expect(parsed.Second.map((r) => `${r.registry}:${r.package}`)).toEqual([
+      'npm:beta',
+      `vscode:${extIds[1]}`,
+    ]);
+    expect(res.stderr).toContain('Warning: vscode partial');
+    expect(h.stats.bulk).toHaveBeenCalledWith('npm', ['alpha', 'beta'], expect.objectContaining({ concurrency: 1 }));
+    expect(h.stats.bulk).toHaveBeenCalledWith('vscode', extIds, expect.objectContaining({ concurrency: 1 }));
+    expect(h.stats.bulk).toHaveBeenCalledTimes(2);
+    expect(h.stats).toHaveBeenCalledTimes(1);
+    expect(h.stats).toHaveBeenCalledWith('pypi', 'first-py', expect.anything());
+    expect(peak).toBeLessThanOrEqual(3);
+  });
+
+  it('keeps a single vscode extension in singles, serializes batches at concurrency 1, and falls back on vscode bulk error', async () => {
+    h.loadConfig.mockReturnValue({
+      concurrency: 2,
+      packages: {
+        A: { npm: 'one', vscode: 'pub.only' },
+        B: { npm: 'two' },
+      },
+    });
+    h.stats.mockImplementation(async (registry: string, pkg: string) => ({ ...full, registry, package: pkg }));
+    h.stats.bulk.mockImplementation(async (registry: string, names: string[]) =>
+      names.map((name) => ({ ...full, registry, package: name })),
+    );
+    const single = await invoke(['--json']);
+    expect(single.code).toBe(0);
+    expect(h.stats.bulk).toHaveBeenCalledTimes(1);
+    expect(h.stats.bulk).toHaveBeenCalledWith('npm', ['one', 'two'], expect.anything());
+    expect(h.stats).toHaveBeenCalledWith('vscode', 'pub.only', expect.anything());
+
+    vi.clearAllMocks();
+    let active = 0;
+    let peak = 0;
+    const step = async () => {
+      peak = Math.max(++active, peak);
+      await new Promise(resolve => setImmediate(resolve));
+      active--;
+    };
+    h.loadConfig.mockReturnValue({
+      concurrency: 1,
+      packages: {
+        A: { npm: 'one', vscode: 'pub.a' },
+        B: { npm: 'two', vscode: 'pub.b' },
+        C: { pypi: 'c' },
+      },
+    });
+    h.stats.mockImplementation(async (registry: string, pkg: string) => {
+      await step();
+      return { ...full, registry, package: pkg };
+    });
+    h.stats.bulk.mockImplementation(async (registry: string, names: string[]) => {
+      await step();
+      return names.map((name) => ({ ...full, registry, package: name }));
+    });
+    const serial = await invoke(['--json']);
+    expect(serial.code).toBe(0);
+    expect(peak).toBe(1);
+    expect(h.stats.bulk).toHaveBeenCalledWith('npm', ['one', 'two'], expect.objectContaining({ concurrency: 1 }));
+    expect(h.stats.bulk).toHaveBeenCalledWith('vscode', ['pub.a', 'pub.b'], expect.objectContaining({ concurrency: 1 }));
+
+    vi.clearAllMocks();
+    h.loadConfig.mockReturnValue({
+      concurrency: 2,
+      packages: {
+        Good: { vscode: 'pub.good' },
+        Bad: { vscode: 'pub.bad' },
+      },
+    });
+    h.stats.bulk.mockRejectedValueOnce(new Error('marketplace offline'));
+    h.stats.mockImplementation(async (registry: string, pkg: string) => {
+      if (pkg === 'pub.bad') throw new Error('invalid ext');
+      return { ...full, registry, package: pkg };
+    });
+    const fallback = await invoke(['--json']);
+    expect(fallback.code).toBe(0);
+    const parsed = JSON.parse(fallback.stdout) as Record<string, Array<{ package: string }>>;
+    expect(Object.keys(parsed)).toEqual(['Good']);
+    expect(parsed.Good[0].package).toBe('pub.good');
+    expect(fallback.stderr).toContain('Warning: failed to fetch vscode for Bad: invalid ext');
+    h.stats.bulk.mockReset();
+  });
+
   it('runs configured packages as a table or json, and reports fetch failures', async () => {
     h.loadConfig.mockReturnValue({
       cache: false,

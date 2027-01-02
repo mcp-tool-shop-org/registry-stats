@@ -329,29 +329,43 @@ async function runConfigPackages(config: Config, format: string, tokens?: TokenS
   const jobs = entries.flatMap(([displayName, map]) =>
     Object.entries(map).map(([registry, pkg]) => ({ displayName, registry, pkg })));
   const rows: (PackageStats | null)[] = Array(jobs.length).fill(null);
-  const unscoped: number[] = [];
+  const npmJobs: number[] = [];
+  const vscodeJobs: number[] = [];
   const singles: number[] = [];
   jobs.forEach(({ registry, pkg }, i) => {
-    if (registry === 'npm' && !pkg.startsWith('@')) unscoped.push(i);
+    if (registry === 'npm' && !pkg.startsWith('@')) npmJobs.push(i);
+    else if (registry === 'vscode') vscodeJobs.push(i);
     else singles.push(i);
   });
   const cap = Math.max(1, Math.floor(opts.concurrency || 5));
-  if (unscoped.length === 1) singles.push(unscoped.pop()!);
-  const bulkSlots = unscoped.length ? Math.min(3, Math.max(1, cap - Number(singles.length > 0))) : 0;
+  if (npmJobs.length === 1) singles.push(npmJobs.pop()!);
+  if (vscodeJobs.length === 1) singles.push(vscodeJobs.pop()!);
 
-  async function fetchBatch() {
+  const batches: { registry: 'npm' | 'vscode'; indices: number[]; slots: number }[] = [];
+  const hasNpm = npmJobs.length > 0;
+  const hasVscode = vscodeJobs.length > 0;
+  const hasSingles = singles.length > 0;
+  const vscodeSlots = hasVscode ? 1 : 0;
+  const npmSlots = hasNpm
+    ? Math.min(3, Math.max(1, cap - Number(hasSingles) - (cap > 1 ? vscodeSlots : 0)))
+    : 0;
+  if (hasNpm) batches.push({ registry: 'npm', indices: npmJobs, slots: npmSlots });
+  if (hasVscode) batches.push({ registry: 'vscode', indices: vscodeJobs, slots: vscodeSlots });
+
+  async function fetchBatch(registry: 'npm' | 'vscode', indices: number[], slots: number) {
     try {
-      const names = unscoped.map(i => jobs[i].pkg);
-      const batch = await stats.bulk('npm', names, { ...opts, concurrency: bulkSlots });
-      unscoped.forEach((i, offset) => { rows[i] = batch[offset]; });
+      const names = indices.map(i => jobs[i].pkg);
+      const batch = await stats.bulk(registry, names, { ...opts, concurrency: slots });
+      indices.forEach((i, offset) => { rows[i] = batch[offset]; });
       for (const error of batch.errors ?? []) console.error('Warning: ' + error.message);
     } catch {
       // A bad name or failed batch must not discard valid siblings.
-      singles.push(...unscoped);
+      singles.push(...indices);
     }
   }
 
   let next = 0;
+  const activeWorkers: Promise<void>[] = [];
   async function worker() {
     while (next < singles.length) {
       const i = singles[next++];
@@ -363,13 +377,22 @@ async function runConfigPackages(config: Config, format: string, tokens?: TokenS
       }
     }
   }
-  const workers = (n: number) => Array.from({ length: Math.min(n, singles.length) }, worker);
-  const running = workers(cap - bulkSlots);
-  if (bulkSlots) {
-    await fetchBatch();
-    running.push(...workers(bulkSlots));
+  function startWorkers(n: number) {
+    const count = Math.min(n, singles.length - next);
+    for (let k = 0; k < count; k++) activeWorkers.push(worker());
   }
-  await Promise.all(running);
+
+  if (cap === 1 && batches.length > 1) {
+    for (const b of batches) await fetchBatch(b.registry, b.indices, 1);
+    startWorkers(1);
+  } else {
+    const reserved = batches.reduce((sum, b) => sum + b.slots, 0);
+    startWorkers(cap - reserved);
+    await Promise.all(batches.map(b =>
+      fetchBatch(b.registry, b.indices, b.slots).then(() => startWorkers(b.slots))
+    ));
+  }
+  await Promise.all(activeWorkers);
   rows.forEach((row, i) => {
     if (row) (allResults[jobs[i].displayName] ??= []).push(row);
   });
