@@ -1,11 +1,10 @@
 import { createHash } from 'node:crypto';
 import type { RegistryName, PackageStats, DailyDownloads, StatsOptions, StatsCache, RegistryProvider, ComparisonResult } from './types.js';
 import { RegistryError } from './types.js';
-import { npm } from './providers/npm.js';
-import { npmBulkPoint } from './providers/npm.js';
+import { npm, npmBulkPoint, npmBulkRange } from './providers/npm.js';
 import { pypi } from './providers/pypi.js';
 import { nuget } from './providers/nuget.js';
-import { vscode } from './providers/vscode.js';
+import { vscode, vscodeBulkQuery } from './providers/vscode.js';
 import { docker } from './providers/docker.js';
 import { github } from './providers/github.js';
 import { fetchDirect, bindRequestSignal, currentRequestSignal } from './fetch.js';
@@ -17,7 +16,8 @@ export { loadConfig, defaultConfig, starterConfig } from './config.js';
 export { createHandler, serve } from './server.js';
 export type { ServerOptions } from './server.js';
 export { forecast, detectAnomalies, segmentTrends, detectSeasonality, computeMomentum, generateRecommendations, computeYearlyProgress, computeHealthScore, generateActionableAdvice, inferPortfolio } from './inference.js';
-export { dailyToRange30 } from './providers/npm.js';
+export { dailyToRange30, npmBulkRange } from './providers/npm.js';
+export { vscodeBulkQuery } from './providers/vscode.js';
 export type { ForecastPoint, Anomaly, TrendSegment, Recommendation, PackageInference, PortfolioInference, MonthlyAggregate, YearlyProgress, PackageHealthScore, ActionableAdvice } from './inference.js';
 
 // --- Package name validation ---
@@ -379,8 +379,13 @@ stats.bulk = async function bulk(
   }
 
   // Smart path for npm: use bulk API for unscoped, throttled for scoped
-  if (registry === 'npm' && packages.length > 1) {
+  if (registry === 'npm' && provider === npm && packages.length > 1) {
     return npmBulkStats(packages, options);
+  }
+
+  // Smart path for VS Code Marketplace: batch up to 50 extensions per POST
+  if (registry === 'vscode' && provider === vscode && packages.length > 1) {
+    return vscodeBulkStats(packages, options);
   }
 
   const concurrency = options?.concurrency ?? 5;
@@ -492,6 +497,64 @@ async function npmBulkStats(
   return ordered;
 }
 
+/**
+ * Smart VS Code bulk: checks cache first, then queries all uncached extensions
+ * in batched extensionquery POSTs (up to 50 per request) and preserves input order.
+ */
+async function vscodeBulkStats(
+  packages: string[],
+  options?: StatsOptions,
+): Promise<BulkStatsResult> {
+  const cache = options?.cache;
+  const authLane = cacheAuthLane('vscode', options);
+  const ttl = options?.cacheTtlMs ?? DEFAULT_TTL;
+
+  const cachedMap = new Map<string, PackageStats>();
+  const uncached: string[] = [];
+  const seenUncached = new Set<string>();
+
+  for (const pkg of packages) {
+    if (cache) {
+      const key = `stats:vscode:${authLane}:${pkg}`;
+      const hit = cache.get(key) as PackageStats | undefined;
+      if (hit) {
+        cachedMap.set(pkg.toLowerCase(), hit);
+        continue;
+      }
+    }
+    const lower = pkg.toLowerCase();
+    if (!seenUncached.has(lower)) {
+      seenUncached.add(lower);
+      uncached.push(pkg);
+    }
+  }
+
+  const errors: RegistryFailure[] = [];
+  let fetched = new Map<string, PackageStats>();
+  if (uncached.length > 0) {
+    try {
+      fetched = await withSignal(options, () => vscodeBulkQuery(uncached));
+      if (cache) {
+        for (const pkg of packages) {
+          const hit = fetched.get(pkg.toLowerCase());
+          if (hit) {
+            cache.set(`stats:vscode:${authLane}:${pkg}`, hit, ttl);
+          }
+        }
+      }
+    } catch (reason) {
+      if (cachedMap.size === 0) throw reason;
+      errors.push(toRegistryFailure('vscode', reason));
+    }
+  }
+
+  const ordered: BulkStatsResult = packages.map(
+    (pkg) => cachedMap.get(pkg.toLowerCase()) ?? fetched.get(pkg.toLowerCase()) ?? null,
+  );
+  if (errors.length > 0) ordered.errors = errors;
+  return ordered;
+}
+
 /** Fetch daily download time-series for a package. Only npm and pypi support this. */
 stats.range = async function range(
   registry: string,
@@ -522,6 +585,98 @@ stats.range = async function range(
   }
 
   return withSignal(options, () => provider.getRange!(pkg, start, end));
+};
+
+/**
+ * Fetch daily download time-series for multiple packages. For npm, batches
+ * unscoped packages via npmBulkRange (up to 128 per request) and falls back
+ * to throttled per-package range lookups for scoped packages or other registries.
+ */
+stats.bulkRange = async function bulkRange(
+  registry: string,
+  packages: string[],
+  start: string,
+  end: string,
+  options?: StatsOptions,
+): Promise<Map<string, DailyDownloads[]>> {
+  const provider = providers.get(registry);
+  if (!provider) {
+    throw new RegistryError(registry, 400, `Unknown registry "${registry}".`);
+  }
+  if (!provider.getRange) {
+    throw new RegistryError(
+      registry,
+      400,
+      `${registry} does not support time-series data. Only npm and pypi support getRange().`,
+    );
+  }
+  for (const pkg of packages) {
+    validatePackageName(pkg, registry);
+  }
+
+  const out = new Map<string, DailyDownloads[]>();
+  if (packages.length === 0) return out;
+
+  const cache = options?.cache;
+  const authLane = cacheAuthLane(registry, options);
+  const ttl = options?.cacheTtlMs ?? DEFAULT_TTL;
+
+  const uncached: string[] = [];
+  const seen = new Set<string>();
+  for (const pkg of packages) {
+    if (seen.has(pkg)) continue;
+    seen.add(pkg);
+    if (cache) {
+      const key = `range:${registry}:${authLane}:${pkg}:${start}:${end}`;
+      const hit = cache.get(key) as DailyDownloads[] | undefined;
+      if (hit) {
+        out.set(pkg, hit);
+        continue;
+      }
+    }
+    uncached.push(pkg);
+  }
+
+  if (uncached.length === 0) return out;
+
+  if (registry === 'npm' && provider === npm) {
+    const unscoped = uncached.filter((p) => !p.startsWith('@'));
+    const scoped = uncached.filter((p) => p.startsWith('@'));
+
+    if (unscoped.length > 0) {
+      const batchMap = await withSignal(options, () => npmBulkRange(unscoped, start, end));
+      for (const [name, rows] of batchMap) {
+        out.set(name, rows);
+        if (cache) {
+          cache.set(`range:npm:${authLane}:${name}:${start}:${end}`, rows, ttl);
+        }
+      }
+    }
+
+    const scopedLimit = pLimit(1);
+    await Promise.all(
+      scoped.map((pkg) =>
+        scopedLimit(async () => {
+          const rows = await stats.range('npm', pkg, start, end, options);
+          out.set(pkg, rows);
+        }),
+      ),
+    );
+
+    return out;
+  }
+
+  const limit = pLimit(options?.concurrency ?? 5);
+  await Promise.all(
+    uncached.map((pkg) =>
+      limit(async () => {
+        const rows = await stats.range(registry, pkg, start, end, options);
+        out.set(pkg, rows);
+      }),
+    ),
+  );
+
+  return out;
 };
 
 /**

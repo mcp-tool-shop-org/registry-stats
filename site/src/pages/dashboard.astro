@@ -341,22 +341,14 @@ const chartPayload = !missing && data ? JSON.stringify({
   perRegistryDaily,
   top5Daily,
   anomalies,
-  monthOverMonthPct,
   gini,
   median,
   p90,
   top3Pct,
-  insights,
-  attentionPkgs,
-  npmPctOfTotal,
   leaderboard: velocityBoard,
   inference: inference ? {
     forecastTotal7,
-    riskScore,
-    portfolioMomentum,
-    packages: inference.packages?.slice(0, 10) ?? [],
   } : null,
-  healthScores: healthScores.slice(0, 30),
   history: historyData,
 }) : null;
 
@@ -455,16 +447,16 @@ const chatContext = !missing && data ? JSON.stringify({
               </h2>
               <p class="mt-0.5 text-xs text-dim">Your registry co-pilot &bull; Powered by Ollama &bull; Local model on this machine</p>
             </div>
-            <div class="flex items-center gap-3">
-              <div id="ollama-status" aria-live="polite" class="flex items-center gap-1.5 text-xs">
+            <div class="flex flex-wrap items-center gap-2 sm:gap-3">
+              <div id="ollama-status" role="status" aria-live="polite" aria-atomic="true" class="flex items-center gap-1.5 text-xs shrink-0">
                 <span id="ollama-dot" class="inline-block w-2 h-2 rounded-full bg-zinc-500"></span>
                 <span id="ollama-label" class="text-dim">Checking…</span>
               </div>
               <select id="ollama-model" aria-label="Ollama model" class="rounded-lg border border-edge bg-surface px-2.5 py-1.5 text-xs text-heading disabled:opacity-50" disabled>
                 <option>No models</option>
               </select>
-              <button type="button" id="chat-clear" class="text-xs text-dim hover:text-heading transition-colors" title="Clear history">Clear</button>
-              <div id="voice-controls" class="hidden flex items-center gap-1.5">
+              <button type="button" id="chat-clear" class="shrink-0 min-h-6 px-1.5 inline-flex items-center justify-center text-xs text-dim hover:text-heading transition-colors" title="Clear history">Clear</button>
+              <div id="voice-controls" class="hidden flex items-center gap-1.5 shrink-0">
                 <span id="voice-dot" class="inline-block w-2 h-2 rounded-full bg-emerald-400"></span>
                 <select id="voice-select" aria-label="Voice preset" class="rounded-lg border border-edge bg-surface px-2 py-1 text-xs text-heading">
                   <option value="bm_george">George (Narrator)</option>
@@ -472,15 +464,15 @@ const chatContext = !missing && data ? JSON.stringify({
                   <option value="bf_emma">Emma (Storyteller)</option>
                   <option value="am_michael">Michael (Announcer)</option>
                 </select>
-                <button type="button" id="voice-auto-btn" aria-label="Auto-speak responses" aria-pressed="true" class="min-w-6 min-h-6 inline-flex items-center justify-center text-dim hover:text-heading transition-colors" title="Toggle auto-speak">
+                <button type="button" id="voice-auto-btn" aria-label="Auto-speak responses" aria-pressed="true" class="shrink-0 min-w-6 min-h-6 inline-flex items-center justify-center text-dim hover:text-heading transition-colors" title="Toggle auto-speak">
                   <svg id="voice-auto-on" aria-hidden="true" focusable="false" class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.536 8.464a5 5 0 010 7.072M17.95 6.05a8 8 0 010 11.9M11 5L6 9H2v6h4l5 4V5z"></path></svg>
                   <svg id="voice-auto-off" aria-hidden="true" focusable="false" class="w-4 h-4 hidden" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5.586 15H2v-6h4l5-4v14l-3.29-2.71M17 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2"></path></svg>
                 </button>
               </div>
-              <button type="button" id="chat-settings-btn" aria-label="Data connectors" aria-expanded="false" aria-controls="chat-settings-panel" class="min-w-6 min-h-6 inline-flex items-center justify-center text-dim hover:text-heading transition-colors" title="Data connectors">
+              <button type="button" id="chat-settings-btn" aria-label="Data connectors" aria-expanded="false" aria-controls="chat-settings-panel" class="shrink-0 min-w-6 min-h-6 inline-flex items-center justify-center text-dim hover:text-heading transition-colors" title="Data connectors">
                 <svg aria-hidden="true" focusable="false" class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.066 2.573c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.573 1.066c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.066-2.573c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"></path><circle cx="12" cy="12" r="3"></circle></svg>
               </button>
-              <button type="button" id="chat-fullscreen-btn" aria-label="Toggle fullscreen chat" aria-pressed="false" class="min-w-6 min-h-6 inline-flex items-center justify-center text-dim hover:text-heading transition-colors" title="Toggle fullscreen">
+              <button type="button" id="chat-fullscreen-btn" aria-label="Toggle fullscreen chat" aria-pressed="false" class="shrink-0 min-w-6 min-h-6 inline-flex items-center justify-center text-dim hover:text-heading transition-colors" title="Toggle fullscreen">
                 <svg id="chat-expand-icon" aria-hidden="true" focusable="false" class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 8V4h4M20 8V4h-4M4 16v4h4M20 16v4h-4"></path></svg>
                 <svg id="chat-collapse-icon" aria-hidden="true" focusable="false" class="w-4 h-4 hidden" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 4v4H4M15 4v4h5M9 20v-4H4M15 20v-4h5"></path></svg>
               </button>
@@ -499,7 +491,7 @@ const chatContext = !missing && data ? JSON.stringify({
                 <div class="block text-xs font-medium text-heading mb-1">Voice Server</div>
                 <div class="flex items-center gap-2">
                   <span id="voice-status-dot" class="inline-block w-2 h-2 rounded-full bg-zinc-500"></span>
-                  <span id="voice-status-label" class="text-xs text-dim">Checking…</span>
+                  <span id="voice-status-label" role="status" aria-live="polite" aria-atomic="true" class="text-xs text-dim">Checking…</span>
                   <button type="button" id="voice-check-btn" class="ml-auto rounded-lg border border-edge px-3 py-1.5 text-xs text-heading hover:bg-surface-strong transition-colors">Check</button>
                 </div>
                 <div id="voice-install-hint" class="hidden mt-2 rounded-lg border border-amber-500/30 bg-amber-500/10 p-2.5 text-[11px] text-dim">
@@ -529,7 +521,7 @@ const chatContext = !missing && data ? JSON.stringify({
                 </div>
                 <div class="flex items-center gap-2">
                   <span id="searx-status-dot" class="inline-block w-2 h-2 rounded-full bg-zinc-500"></span>
-                  <span id="searx-status-label" class="text-xs text-dim">SearXNG — checking…</span>
+                  <span id="searx-status-label" role="status" aria-live="polite" aria-atomic="true" class="text-xs text-dim">SearXNG — checking…</span>
                 </div>
                 <div class="flex gap-2 mt-1.5">
                   <input id="searx-url-input" type="text" placeholder="http://localhost:8888" value="http://localhost:8888"
@@ -541,7 +533,7 @@ const chatContext = !missing && data ? JSON.stringify({
             </div>
           </div>
 
-          <div id="chat-messages" role="log" aria-live="polite" aria-relevant="additions" aria-label="Chat conversation with Pulse" class="rounded-xl border border-edge bg-surface p-4 min-h-[180px] max-h-[420px] overflow-y-auto space-y-3">
+          <div id="chat-messages" tabindex="0" role="log" aria-live="polite" aria-relevant="additions" aria-label="Chat conversation with Pulse" class="rounded-xl border border-edge bg-surface p-4 min-h-[180px] max-h-[420px] overflow-y-auto space-y-3">
             <div class="text-sm text-dim text-center py-8">Hey — ask me anything about your numbers, trends, or what to ship next.</div>
           </div>
 
@@ -916,7 +908,7 @@ const chatContext = !missing && data ? JSON.stringify({
             <div class="mt-1 flex items-center gap-2">
               <span id="exec-health" class="text-2xl font-bold tabular-nums text-heading">{healthScore}</span>
               <div class="flex-1 h-2 rounded-full bg-surface-strong overflow-hidden">
-                <div class="h-2 rounded-full transition-all" id="exec-health-bar" style={`width:${healthScore}%;background:${healthScore >= 70 ? 'var(--color-accent)' : healthScore >= 40 ? '#f59e0b' : '#ef4444'}`} />
+                <div class="h-2 rounded-full transition-all" id="exec-health-bar" style={`width:${healthScore}%;background:${healthScore >= 70 ? 'var(--status-success)' : healthScore >= 40 ? 'var(--status-warning)' : 'var(--status-danger)'}`} />
               </div>
             </div>
           </div>
@@ -989,7 +981,7 @@ const chatContext = !missing && data ? JSON.stringify({
               <div class="mt-1 flex items-center gap-2">
                 <span class={`text-2xl font-bold tabular-nums ${riskScore <= 30 ? 'status-success' : riskScore <= 60 ? 'status-warning' : 'status-danger'}`}>{riskScore}</span>
                 <div class="flex-1 h-2 rounded-full bg-surface-strong overflow-hidden">
-                  <div class="h-2 rounded-full transition-all" style={`width:${riskScore}%;background:${riskScore <= 30 ? '#059669' : riskScore <= 60 ? '#f59e0b' : '#ef4444'}`} />
+                  <div class="h-2 rounded-full transition-all" style={`width:${riskScore}%;background:${riskScore <= 30 ? 'var(--status-success)' : riskScore <= 60 ? 'var(--status-warning)' : 'var(--status-danger)'}`} />
                 </div>
               </div>
             </div>
@@ -1023,7 +1015,7 @@ const chatContext = !missing && data ? JSON.stringify({
               </div>
               <details class="mt-3 text-xs">
                 <summary class="cursor-pointer text-dim hover:text-heading">View 7-day forecast data table</summary>
-                <div id="chart-forecast-table-desc" class="mt-2 overflow-x-auto">
+                <div id="chart-forecast-table-desc" tabindex="0" role="region" aria-label="7-day forecast data table" class="mt-2 overflow-x-auto">
                   <table class="min-w-full text-xs">
                     <thead><tr><th scope="col" class="text-left px-2 py-1 text-dim">Day</th><th scope="col" class="text-right px-2 py-1 text-dim">Actual</th><th scope="col" class="text-right px-2 py-1 text-dim">Forecast</th></tr></thead>
                     <tbody><tr><td colspan="3" class="px-2 py-1 text-dim">Open Analytics to load forecast data.</td></tr></tbody>
@@ -1131,7 +1123,7 @@ const chatContext = !missing && data ? JSON.stringify({
                     F: 'status-danger bg-rose-500/10 border-rose-500/30',
                   };
                   const barColor = {
-                    A: '#059669', B: '#3b82f6', C: '#f59e0b', D: '#f97316', F: '#ef4444',
+                    A: 'var(--status-success)', B: 'var(--status-info)', C: 'var(--status-warning)', D: 'var(--status-warning)', F: 'var(--status-danger)',
                   };
                   return (
                     <div class="rounded-lg border border-edge bg-surface p-3">
@@ -1161,16 +1153,26 @@ const chatContext = !missing && data ? JSON.stringify({
           {/* ── Yearly Progress (from history) ── */}
           {historyData && historyData.weeklyPortfolio && historyData.weeklyPortfolio.length > 1 && (
             <div class="mt-4 rounded-xl border border-edge bg-surface p-4">
-              <div class="flex items-center justify-between gap-3 mb-3">
-                <h3 class="text-sm font-semibold text-heading">Portfolio Trend</h3>
-                <div class="text-[10px] text-dim">{historyData.weeklyPortfolio.length} weeks tracked</div>
+              <div class="flex items-center justify-between gap-3 flex-wrap mb-3">
+                <div>
+                  <h3 class="text-sm font-semibold text-heading">Portfolio Trend</h3>
+                  <div class="text-[10px] text-dim">{historyData.weeklyPortfolio.length} weeks tracked &bull; Use buttons or +/- and arrow keys to zoom and pan</div>
+                </div>
+                <div class="flex flex-wrap items-center gap-1.5" role="group" aria-label="Portfolio trend zoom and pan controls">
+                  <button type="button" class="trend-toggle min-w-6 min-h-6" id="yearly-zoom-in" aria-label="Zoom in portfolio trend" title="Zoom in (+)">+</button>
+                  <button type="button" class="trend-toggle min-w-6 min-h-6" id="yearly-zoom-out" aria-label="Zoom out portfolio trend" title="Zoom out (-)">&minus;</button>
+                  <button type="button" class="trend-toggle min-w-6 min-h-6" id="yearly-pan-left" aria-label="Pan portfolio trend earlier" title="Pan earlier (Left arrow)">&larr;</button>
+                  <button type="button" class="trend-toggle min-w-6 min-h-6" id="yearly-pan-right" aria-label="Pan portfolio trend later" title="Pan later (Right arrow)">&rarr;</button>
+                  <button type="button" class="trend-toggle text-[10px]" id="yearly-reset-zoom" title="Reset portfolio trend zoom">Reset Zoom</button>
+                </div>
               </div>
               <div style="position:relative;height:160px;">
-                <canvas id="chart-yearly" role="img" aria-label="Portfolio trend line chart of total downloads across the weeks tracked" aria-describedby="chart-yearly-table-desc"></canvas>
+                <canvas id="chart-yearly" tabindex="0" role="img" aria-label="Portfolio trend line chart of total downloads across the weeks tracked. Focus and press plus, minus, arrow keys, or zero to zoom and pan." aria-describedby="chart-yearly-table-desc"></canvas>
               </div>
+              <div id="yearly-zoom-live" class="sr-only" role="status" aria-live="polite" aria-atomic="true"></div>
               <details class="mt-3 text-xs">
                 <summary class="cursor-pointer text-dim hover:text-heading">View portfolio trend data table</summary>
-                <div id="chart-yearly-table-desc" class="mt-2 overflow-x-auto">
+                <div id="chart-yearly-table-desc" tabindex="0" role="region" aria-label="Portfolio trend data table" class="mt-2 overflow-x-auto">
                   <table class="min-w-full text-xs">
                     <thead><tr><th scope="col" class="text-left px-2 py-1 text-dim">Week</th><th scope="col" class="text-right px-2 py-1 text-dim">Total</th></tr></thead>
                     <tbody><tr><td colspan="2" class="px-2 py-1 text-dim">Open Analytics to load portfolio trend data.</td></tr></tbody>
@@ -1267,20 +1269,27 @@ const chatContext = !missing && data ? JSON.stringify({
                 <h3 class="text-lg font-semibold text-heading">30-Day Download Trend</h3>
                 <p class="mt-0.5 text-sm text-dim">Aggregate is the npm daily total. Per registry plots that npm series. VS Code, NuGet, Docker, and GitHub are all-time and are not on this chart.</p>
               </div>
-              <div class="flex items-center gap-2" id="trend-toggles">
+              <div class="flex flex-wrap items-center gap-2" id="trend-toggles">
                 <button type="button" class="trend-toggle active" data-mode="aggregate" aria-pressed="true">Aggregate</button>
                 <button type="button" class="trend-toggle" data-mode="registry" aria-pressed="false">Per Registry</button>
                 <button type="button" class="trend-toggle" data-mode="top5" aria-pressed="false">Top 5</button>
-                <button type="button" class="trend-toggle text-[10px]" id="trend-reset-zoom" title="Reset zoom">Reset Zoom</button>
+                <span class="inline-flex items-center gap-1" role="group" aria-label="30-day trend zoom and pan controls">
+                  <button type="button" class="trend-toggle min-w-6 min-h-6" id="trend-zoom-in" aria-label="Zoom in 30-day trend" title="Zoom in (+)">+</button>
+                  <button type="button" class="trend-toggle min-w-6 min-h-6" id="trend-zoom-out" aria-label="Zoom out 30-day trend" title="Zoom out (-)">&minus;</button>
+                  <button type="button" class="trend-toggle min-w-6 min-h-6" id="trend-pan-left" aria-label="Pan 30-day trend earlier" title="Pan earlier (Left arrow)">&larr;</button>
+                  <button type="button" class="trend-toggle min-w-6 min-h-6" id="trend-pan-right" aria-label="Pan 30-day trend later" title="Pan later (Right arrow)">&rarr;</button>
+                  <button type="button" class="trend-toggle text-[10px]" id="trend-reset-zoom" title="Reset zoom">Reset Zoom</button>
+                </span>
               </div>
             </div>
             <div class="mt-2 flex items-center gap-4 text-xs text-dim flex-wrap" id="trend-summary"></div>
             <div class="mt-3" style="position:relative;height:280px;">
-              <canvas id="chart-trend" role="img" aria-label="Download trend chart over time, switchable between aggregate, per-registry, and top-5 views" aria-describedby="chart-trend-table-desc"></canvas>
+              <canvas id="chart-trend" tabindex="0" role="img" aria-label="Download trend chart over time, switchable between aggregate, per-registry, and top-5 views. Focus and press plus, minus, arrow keys, or zero to zoom and pan." aria-describedby="chart-trend-table-desc"></canvas>
             </div>
+            <div id="trend-zoom-live" class="sr-only" role="status" aria-live="polite" aria-atomic="true"></div>
             <details class="mt-3 text-xs">
               <summary class="cursor-pointer text-dim hover:text-heading">View 30-day trend data table</summary>
-              <div id="chart-trend-table-desc" class="mt-2 overflow-x-auto">
+              <div id="chart-trend-table-desc" tabindex="0" role="region" aria-label="30-day trend data table" class="mt-2 overflow-x-auto">
                 <table class="min-w-full text-xs">
                   <thead><tr><th scope="col" class="text-left px-2 py-1 text-dim">Day</th><th scope="col" class="text-right px-2 py-1 text-dim">Downloads</th></tr></thead>
                   <tbody><tr><td colspan="2" class="px-2 py-1 text-dim">Open Analytics to load 30-day trend data.</td></tr></tbody>
@@ -1301,7 +1310,7 @@ const chatContext = !missing && data ? JSON.stringify({
               </div>
               <details class="mt-3 text-xs">
                 <summary class="cursor-pointer text-dim hover:text-heading">View registry share data table</summary>
-                <div id="chart-share-table-desc" class="mt-2 overflow-x-auto">
+                <div id="chart-share-table-desc" tabindex="0" role="region" aria-label="Registry share data table" class="mt-2 overflow-x-auto">
                   <table class="min-w-full text-xs">
                     <thead><tr><th scope="col" class="text-left px-2 py-1 text-dim">Registry</th><th scope="col" class="text-right px-2 py-1 text-dim">Weekly</th><th scope="col" class="text-right px-2 py-1 text-dim">Share</th></tr></thead>
                     <tbody><tr><td colspan="3" class="px-2 py-1 text-dim">Open Analytics to load registry share data.</td></tr></tbody>
@@ -1320,7 +1329,7 @@ const chatContext = !missing && data ? JSON.stringify({
               </div>
               <details class="mt-3 text-xs">
                 <summary class="cursor-pointer text-dim hover:text-heading">View distribution data table</summary>
-                <div id="chart-distribution-table-desc" class="mt-2 overflow-x-auto">
+                <div id="chart-distribution-table-desc" tabindex="0" role="region" aria-label="Download distribution data table" class="mt-2 overflow-x-auto">
                   <table class="min-w-full text-xs">
                     <thead><tr><th scope="col" class="text-left px-2 py-1 text-dim">Bucket</th><th scope="col" class="text-right px-2 py-1 text-dim">Packages</th></tr></thead>
                     <tbody><tr><td colspan="2" class="px-2 py-1 text-dim">Open Analytics to load distribution data.</td></tr></tbody>
@@ -1339,7 +1348,7 @@ const chatContext = !missing && data ? JSON.stringify({
               <div id="momentum-legend" class="mt-3 grid gap-2 sm:grid-cols-2"></div>
               <details class="mt-3 text-xs">
                 <summary class="cursor-pointer text-dim hover:text-heading">View top 10 momentum data table</summary>
-                <div id="chart-top10-table-desc" class="mt-2 overflow-x-auto">
+                <div id="chart-top10-table-desc" tabindex="0" role="region" aria-label="Top 10 momentum data table" class="mt-2 overflow-x-auto">
                   <table class="min-w-full text-xs">
                     <thead><tr><th scope="col" class="text-left px-2 py-1 text-dim">Package</th><th scope="col" class="text-right px-2 py-1 text-dim">Weekly</th><th scope="col" class="text-right px-2 py-1 text-dim">Velocity</th></tr></thead>
                     <tbody><tr><td colspan="3" class="px-2 py-1 text-dim">Open Analytics to load top 10 data.</td></tr></tbody>
@@ -1368,14 +1377,14 @@ const chatContext = !missing && data ? JSON.stringify({
                 <button type="button" class="trend-toggle" data-heatmode="spikes" aria-pressed="false">Spikes Only (&gt;2σ)</button>
               </div>
             </div>
-            <div class="mt-4 overflow-x-auto relative">
-              <canvas id="chart-heatmap" tabindex="0" role="img" aria-label="30-day download heatmap showing daily download counts per package, sorted by total downloads. Use arrow keys to inspect individual cells." aria-describedby="chart-heatmap-table-desc"></canvas>
-              <div id="heatmap-tooltip" class="absolute hidden rounded-lg border border-edge bg-surface-raised px-3 py-2 text-xs shadow-lg pointer-events-none" style="z-index:10"></div>
+            <div class="mt-4 overflow-x-auto relative" tabindex="0" role="region" aria-label="30-day download heatmap container">
+              <canvas id="chart-heatmap" tabindex="0" role="img" aria-label="30-day download heatmap showing daily download counts per package, sorted by total downloads. Use arrow keys to inspect individual cells and Escape to dismiss tooltip." aria-describedby="chart-heatmap-table-desc"></canvas>
+              <div id="heatmap-tooltip" role="tooltip" class="absolute hidden rounded-lg border border-edge bg-surface-raised px-3 py-2 text-xs shadow-lg" style="z-index:10"></div>
               <div id="heatmap-live" class="sr-only" role="status" aria-live="polite" aria-atomic="true"></div>
             </div>
             <details class="mt-3 text-xs">
               <summary class="cursor-pointer text-dim hover:text-heading">View 30-day heatmap data table</summary>
-              <div id="chart-heatmap-table-desc" class="mt-2 overflow-x-auto">
+              <div id="chart-heatmap-table-desc" tabindex="0" role="region" aria-label="30-day heatmap data table" class="mt-2 overflow-x-auto">
                 <table class="min-w-full text-xs">
                   <thead><tr><th scope="col" class="text-left px-2 py-1 text-dim">Package</th><th scope="col" class="text-right px-2 py-1 text-dim">30d Total</th><th scope="col" class="text-right px-2 py-1 text-dim">Peak Day</th><th scope="col" class="text-right px-2 py-1 text-dim">Spikes (&gt;2σ)</th></tr></thead>
                   <tbody><tr><td colspan="4" class="px-2 py-1 text-dim">Open Analytics to load heatmap data.</td></tr></tbody>
@@ -1412,7 +1421,7 @@ const chatContext = !missing && data ? JSON.stringify({
             </div>
           </div>
 
-          <div class="overflow-x-auto">
+          <div class="overflow-x-auto" tabindex="0" role="region" aria-label="Package download leaderboard">
             <table class="min-w-full text-sm">
               <caption class="sr-only">Package download leaderboard</caption>
               <thead class="bg-surface-strong text-dim">
@@ -1442,10 +1451,16 @@ const chatContext = !missing && data ? JSON.stringify({
                       <td class="px-5 py-3 text-right tabular-nums text-body">{fmt.format(row.month)}</td>
                       <td class="px-3 py-3">
                         {hasSparkline ? (
-                          <div class="row-spark" title={`Peak: ${fmt.format(rowSparkMax)}/day`}>
+                          <div
+                            class="row-spark"
+                            role="img"
+                            aria-label={`30-day download trend for ${row.name}: peak ${fmt.format(rowSparkMax)}/day, last 7 days ${fmt.format(currW ?? 0)}`}
+                            title={`Peak: ${fmt.format(rowSparkMax)}/day`}
+                          >
                             {row.range30.map((n: number) => (
                               <span
                                 class="rs"
+                                aria-hidden="true"
                                 style={`height:${Math.max(1, Math.round((n / rowSparkMax) * 100))}%`}
                               />
                             ))}
@@ -1731,7 +1746,7 @@ const chatContext = !missing && data ? JSON.stringify({
     font-size: 11px;
     font-weight: 500;
     color: var(--color-muted);
-    border: 1px solid var(--color-edge);
+    border: 1px solid var(--control-edge);
     border-radius: 6px;
     background: none;
     cursor: pointer;
@@ -2028,6 +2043,7 @@ const chatContext = !missing && data ? JSON.stringify({
         loadAndInitCharts();
       }
       history.replaceState(null, '', '#' + name);
+      document.dispatchEvent(new CustomEvent('rp-tab-change', { detail: { tab: name } }));
     }
 
     tabs.forEach(function (btn) {
@@ -2064,17 +2080,113 @@ const chatContext = !missing && data ? JSON.stringify({
       switchTab(hash);
     }
 
-    var CHART_PALETTE = ['#059669', '#3b82f6', '#f59e0b', '#8b5cf6', '#ef4444', '#06b6d4'];
+    var DARK_CHART_PALETTE = ['#10b981', '#60a5fa', '#fbbf24', '#a78bfa', '#f87171', '#22d3ee'];
+    var LIGHT_CHART_PALETTE = ['#047857', '#1d4ed8', '#b45309', '#6d28d9', '#b91c1c', '#0e7490'];
     var REG_NAMES = { npm: 'npm', pypi: 'PyPI', vscode: 'VS Code', nuget: 'NuGet', docker: 'Docker Hub', github: 'GitHub' };
+
+    function isLightTheme() {
+      return document.documentElement.getAttribute('data-theme') === 'light';
+    }
+
+    function getChartPalette(light) {
+      return light ? LIGHT_CHART_PALETTE : DARK_CHART_PALETTE;
+    }
 
     function getThemeColors() {
       var s = getComputedStyle(document.documentElement);
+      var light = isLightTheme();
       return {
-        accent: s.getPropertyValue('--color-accent').trim() || '#059669',
-        heading: s.getPropertyValue('--color-heading').trim() || '#e4e4e7',
-        dim: s.getPropertyValue('--color-dim').trim() || '#71717a',
-        edge: s.getPropertyValue('--color-edge').trim() || '#27272a',
+        isLight: light,
+        accent: s.getPropertyValue('--color-accent').trim() || (light ? '#047857' : '#10b981'),
+        heading: s.getPropertyValue('--color-heading').trim() || (light ? '#09090b' : '#e4e4e7'),
+        dim: s.getPropertyValue('--color-dim').trim() || (light ? '#52525b' : '#71717a'),
+        edge: s.getPropertyValue('--color-edge').trim() || (light ? '#d4d4d8' : '#27272a'),
+        surface: s.getPropertyValue('--color-surface-raised').trim() || (light ? '#f4f4f5' : '#18181b'),
+        controlEdge: s.getPropertyValue('--control-edge').trim() || (light ? '#52525b' : '#a1a1aa'),
       };
+    }
+
+    function wireChartZoomPan(chart, canvas, prefix, chartLabel) {
+      if (!chart || !canvas) return;
+      var liveEl = document.getElementById(prefix + '-zoom-live');
+      function announce(msg) {
+        if (liveEl) liveEl.textContent = chartLabel + ': ' + msg;
+      }
+      function zoomBy(factor, desc) {
+        if (typeof chart.zoom === 'function') {
+          chart.zoom(factor);
+        } else {
+          var labels = chart.data && chart.data.labels ? chart.data.labels : [];
+          if (labels.length > 2 && chart.options && chart.options.scales && chart.options.scales.x) {
+            var xScale = chart.scales && chart.scales.x;
+            var curMin = typeof chart.options.scales.x.min === 'number' ? chart.options.scales.x.min : (xScale ? xScale.min : 0);
+            var curMax = typeof chart.options.scales.x.max === 'number' ? chart.options.scales.x.max : (xScale ? xScale.max : labels.length - 1);
+            var span = Math.max(2, curMax - curMin);
+            var center = (curMin + curMax) / 2;
+            var nextSpan = Math.max(2, Math.min(labels.length - 1, Math.round(span / factor)));
+            var nextMin = Math.max(0, Math.round(center - nextSpan / 2));
+            var nextMax = Math.min(labels.length - 1, nextMin + nextSpan);
+            chart.options.scales.x.min = nextMin;
+            chart.options.scales.x.max = nextMax;
+            chart.update();
+          }
+        }
+        announce(desc);
+      }
+      function panBy(dir, desc) {
+        if (typeof chart.pan === 'function') {
+          var step = Math.max(40, Math.round((canvas.clientWidth || 300) * 0.15));
+          chart.pan({ x: dir * step }, undefined, 'default');
+        } else {
+          var labels = chart.data && chart.data.labels ? chart.data.labels : [];
+          if (labels.length > 2 && chart.options && chart.options.scales && chart.options.scales.x) {
+            var curMin = typeof chart.options.scales.x.min === 'number' ? chart.options.scales.x.min : 0;
+            var curMax = typeof chart.options.scales.x.max === 'number' ? chart.options.scales.x.max : labels.length - 1;
+            var span = curMax - curMin;
+            var delta = Math.max(1, Math.round(span * 0.2)) * (dir > 0 ? -1 : 1);
+            var nextMin = Math.max(0, Math.min(labels.length - 1 - span, curMin + delta));
+            chart.options.scales.x.min = nextMin;
+            chart.options.scales.x.max = nextMin + span;
+            chart.update();
+          }
+        }
+        announce(desc);
+      }
+      function resetView() {
+        if (typeof chart.resetZoom === 'function') {
+          chart.resetZoom();
+        } else if (chart.options && chart.options.scales && chart.options.scales.x) {
+          delete chart.options.scales.x.min;
+          delete chart.options.scales.x.max;
+          chart.update();
+        }
+        announce('zoom reset');
+      }
+
+      var zoomInBtn = document.getElementById(prefix + '-zoom-in');
+      var zoomOutBtn = document.getElementById(prefix + '-zoom-out');
+      var panLeftBtn = document.getElementById(prefix + '-pan-left');
+      var panRightBtn = document.getElementById(prefix + '-pan-right');
+      var resetBtn = document.getElementById(prefix + '-reset-zoom');
+
+      if (zoomInBtn) zoomInBtn.addEventListener('click', function () { zoomBy(1.25, 'zoomed in'); });
+      if (zoomOutBtn) zoomOutBtn.addEventListener('click', function () { zoomBy(0.8, 'zoomed out'); });
+      if (panLeftBtn) panLeftBtn.addEventListener('click', function () { panBy(1, 'panned earlier'); });
+      if (panRightBtn) panRightBtn.addEventListener('click', function () { panBy(-1, 'panned later'); });
+      if (resetBtn) resetBtn.addEventListener('click', resetView);
+
+      if (canvas._zoomKeyHandler) {
+        canvas.removeEventListener('keydown', canvas._zoomKeyHandler);
+      }
+      var onKeyDown = function (e) {
+        if (e.key === '+' || e.key === '=') { e.preventDefault(); zoomBy(1.25, 'zoomed in'); }
+        else if (e.key === '-' || e.key === '_') { e.preventDefault(); zoomBy(0.8, 'zoomed out'); }
+        else if (e.key === 'ArrowLeft') { e.preventDefault(); panBy(1, 'panned earlier'); }
+        else if (e.key === 'ArrowRight') { e.preventDefault(); panBy(-1, 'panned later'); }
+        else if (e.key === '0' || e.key === 'Home') { e.preventDefault(); resetView(); }
+      };
+      canvas._zoomKeyHandler = onKeyDown;
+      canvas.addEventListener('keydown', onKeyDown);
     }
 
     var fmtK = function (n) { return n >= 1000 ? (n / 1000).toFixed(1) + 'K' : String(n); };
@@ -2139,20 +2251,28 @@ const chatContext = !missing && data ? JSON.stringify({
 
       // Strip old event listeners to prevent accumulation on re-init.
       // Clone-replace removes all listeners; fresh ones are added below.
-      ['[data-mode]', '[data-heatmode]', '#trend-reset-zoom'].forEach(function (sel) {
+      [
+        '[data-mode]', '[data-heatmode]',
+        '#trend-zoom-in', '#trend-zoom-out', '#trend-pan-left', '#trend-pan-right', '#trend-reset-zoom',
+        '#yearly-zoom-in', '#yearly-zoom-out', '#yearly-pan-left', '#yearly-pan-right', '#yearly-reset-zoom'
+      ].forEach(function (sel) {
         document.querySelectorAll(sel).forEach(function (btn) {
           var clone = btn.cloneNode(true);
           btn.parentNode.replaceChild(clone, btn);
         });
       });
-      // Remove old heatmap mouse and keyboard handlers
+      // Remove old heatmap mouse, keyboard, and tooltip hover/Escape handlers
       var hcPre = document.getElementById('chart-heatmap');
+      var htPre = document.getElementById('heatmap-tooltip');
       if (hcPre && hcPre._heatHandlers) {
         hcPre.removeEventListener('mousemove', hcPre._heatHandlers.move);
         hcPre.removeEventListener('mouseleave', hcPre._heatHandlers.leave);
         if (hcPre._heatHandlers.focus) hcPre.removeEventListener('focus', hcPre._heatHandlers.focus);
         if (hcPre._heatHandlers.blur) hcPre.removeEventListener('blur', hcPre._heatHandlers.blur);
         if (hcPre._heatHandlers.keydown) hcPre.removeEventListener('keydown', hcPre._heatHandlers.keydown);
+        if (hcPre._heatHandlers.docKeydown) document.removeEventListener('keydown', hcPre._heatHandlers.docKeydown);
+        if (htPre && hcPre._heatHandlers.tipEnter) htPre.removeEventListener('mouseenter', hcPre._heatHandlers.tipEnter);
+        if (htPre && hcPre._heatHandlers.tipLeave) htPre.removeEventListener('mouseleave', hcPre._heatHandlers.tipLeave);
         hcPre._heatHandlers = null;
       }
       var dataEl = document.getElementById('chart-data');
@@ -2163,6 +2283,7 @@ const chatContext = !missing && data ? JSON.stringify({
       chartsInitialized = true;
 
       var tc = getThemeColors();
+      var CHART_PALETTE = getChartPalette(tc.isLight);
       Chart.defaults.color = tc.dim;
       Chart.defaults.borderColor = tc.edge;
       Chart.defaults.font.family = 'system-ui, -apple-system, sans-serif';
@@ -2278,11 +2399,12 @@ const chatContext = !missing && data ? JSON.stringify({
         return [
           { label: 'Daily', data: sp, borderColor: tc.accent, backgroundColor: tc.accent + '20', fill: true, tension: 0.3, pointRadius: 0, borderWidth: 2 },
           { label: '7d avg', data: ma7, borderColor: CHART_PALETTE[1], borderDash: [5, 3], tension: 0.3, pointRadius: 0, borderWidth: 2, fill: false },
-          { label: 'Anomaly', data: anomalyPoints, pointStyle: 'triangle', pointRadius: 8, pointBackgroundColor: '#f59e0b', borderColor: 'transparent', showLine: false, fill: false }
+          { label: 'Anomaly', data: anomalyPoints, pointStyle: 'triangle', pointRadius: 8, pointBackgroundColor: CHART_PALETTE[2], pointBorderColor: CHART_PALETTE[2], pointBorderWidth: 1.5, borderColor: CHART_PALETTE[2], showLine: false, fill: false }
         ];
       }
 
-      trendChart = new Chart(document.getElementById('chart-trend'), {
+      var trendCanvas = document.getElementById('chart-trend');
+      trendChart = new Chart(trendCanvas, {
         type: 'line',
         data: { labels: labels30, datasets: buildTrendDatasets('aggregate') },
         options: {
@@ -2349,13 +2471,8 @@ const chatContext = !missing && data ? JSON.stringify({
         });
       });
 
-      // Reset zoom button
-      var resetZoomBtn = document.getElementById('trend-reset-zoom');
-      if (resetZoomBtn) {
-        resetZoomBtn.addEventListener('click', function () {
-          if (trendChart && trendChart.resetZoom) trendChart.resetZoom();
-        });
-      }
+      // Single-pointer + keyboard zoom/pan controls for 30-day trend
+      wireChartZoomPan(trendChart, trendCanvas, 'trend', '30-Day Trend');
 
       // ═══════════════════════════════════════════════
       // 2. Registry Share — polar area + stat rows
@@ -2392,12 +2509,17 @@ const chatContext = !missing && data ? JSON.stringify({
         type: 'polarArea',
         data: {
           labels: regKeys.map(function (k) { return REG_NAMES[k] || k; }),
-          datasets: [{ data: regVals, backgroundColor: CHART_PALETTE.slice(0, regKeys.length).map(function (c) { return c + 'cc'; }), borderWidth: 0 }]
+          datasets: [{
+            data: regVals,
+            backgroundColor: CHART_PALETTE.slice(0, regKeys.length),
+            borderColor: tc.surface,
+            borderWidth: 2
+          }]
         },
         options: {
           responsive: true, maintainAspectRatio: false,
           plugins: { legend: { display: false } },
-          scales: { r: { ticks: { display: false }, grid: { color: tc.edge } } }
+          scales: { r: { ticks: { display: false }, grid: { color: tc.controlEdge } } }
         }
       });
       renderAccessibleTable(
@@ -2418,10 +2540,10 @@ const chatContext = !missing && data ? JSON.stringify({
       if (distMetrics) {
         distMetrics.innerHTML = '';
         var pills = [
-          { label: 'Median', value: fmtK(cdata.median || 0), color: '#3b82f6' },
-          { label: 'P90', value: fmtK(cdata.p90 || 0), color: '#8b5cf6' },
-          { label: 'Gini', value: (cdata.gini || 0).toFixed(2), color: cdata.gini > 0.7 ? '#ef4444' : '#f59e0b' },
-          { label: 'Top-3 share', value: (cdata.top3Pct || 0) + '%', color: cdata.top3Pct > 60 ? '#ef4444' : '#059669' },
+          { label: 'Median', value: fmtK(cdata.median || 0), color: CHART_PALETTE[1] },
+          { label: 'P90', value: fmtK(cdata.p90 || 0), color: CHART_PALETTE[3] },
+          { label: 'Gini', value: (cdata.gini || 0).toFixed(2), color: cdata.gini > 0.7 ? CHART_PALETTE[4] : CHART_PALETTE[2] },
+          { label: 'Top-3 share', value: (cdata.top3Pct || 0) + '%', color: cdata.top3Pct > 60 ? CHART_PALETTE[4] : CHART_PALETTE[0] },
         ];
         pills.forEach(function (p) {
           var el = document.createElement('span');
@@ -2451,7 +2573,14 @@ const chatContext = !missing && data ? JSON.stringify({
         type: 'bar',
         data: {
           labels: bucketLabels,
-          datasets: [{ label: 'Packages', data: dist, backgroundColor: CHART_PALETTE.map(function (c) { return c + 'cc'; }), borderRadius: 4 }]
+          datasets: [{
+            label: 'Packages',
+            data: dist,
+            backgroundColor: CHART_PALETTE.slice(0, bucketLabels.length),
+            borderColor: CHART_PALETTE.slice(0, bucketLabels.length),
+            borderWidth: 1.5,
+            borderRadius: 4
+          }]
         },
         options: {
           responsive: true, maintainAspectRatio: false,
@@ -2459,7 +2588,7 @@ const chatContext = !missing && data ? JSON.stringify({
             legend: { display: false },
             annotation: typeof Chart.registry && Chart.registry.plugins.get('annotation') ? {
               annotations: {
-                median: { type: 'line', xMin: 1, xMax: 1, borderColor: '#3b82f6', borderDash: [4, 4], borderWidth: 2, label: { display: true, content: 'Median', position: 'start' } },
+                median: { type: 'line', xMin: 1, xMax: 1, borderColor: CHART_PALETTE[1], borderDash: [4, 4], borderWidth: 2, label: { display: true, content: 'Median', position: 'start' } },
               }
             } : undefined
           },
@@ -2486,6 +2615,15 @@ const chatContext = !missing && data ? JSON.stringify({
         return r.name + arrow;
       });
 
+      var top10Colors = top10.map(function (r) {
+        if (r.isEmerging) return CHART_PALETTE[2];
+        var v = r.velocity || 0;
+        if (v > 5) return CHART_PALETTE[0];
+        if (v > 0) return CHART_PALETTE[5];
+        if (v > -5) return CHART_PALETTE[2];
+        return CHART_PALETTE[4];
+      });
+
       new Chart(document.getElementById('chart-top10'), {
         type: 'bar',
         data: {
@@ -2493,14 +2631,9 @@ const chatContext = !missing && data ? JSON.stringify({
           datasets: [{
             label: 'Weekly',
             data: top10.map(function (r) { return r.week; }),
-            backgroundColor: top10.map(function (r) {
-              if (r.isEmerging) return '#f59e0bcc'; // amber for emerging
-              var v = r.velocity || 0;
-              if (v > 5) return '#059669cc';
-              if (v > 0) return '#059669' + '80';
-              if (v > -5) return '#f59e0bcc';
-              return '#ef4444cc';
-            }),
+            backgroundColor: top10Colors,
+            borderColor: top10Colors,
+            borderWidth: 1.5,
             borderRadius: 4
           }]
         },
@@ -2589,9 +2722,14 @@ const chatContext = !missing && data ? JSON.stringify({
           miniSpark.className = 'flex items-end gap-px shrink-0';
           miniSpark.style.cssText = 'width:50px;height:16px';
           if (r.range30 && r.range30.length === 30) {
+            var last14 = r.range30.slice(-14);
             var rMax = Math.max.apply(null, r.range30.concat([1]));
-            r.range30.slice(-14).forEach(function (v) {
+            var last14Peak = Math.max.apply(null, last14.concat([0]));
+            miniSpark.setAttribute('role', 'img');
+            miniSpark.setAttribute('aria-label', '14-day download trend for ' + r.name + ': peak ' + fmtK(last14Peak) + '/day');
+            last14.forEach(function (v) {
               var bar = document.createElement('span');
+              bar.setAttribute('aria-hidden', 'true');
               bar.style.cssText = 'flex:1;min-width:1px;border-radius:1px;background:var(--color-accent);height:' + Math.max(2, Math.round(Number(v) / rMax * 100)) + '%';
               miniSpark.appendChild(bar);
             });
@@ -2726,20 +2864,25 @@ const chatContext = !missing && data ? JSON.stringify({
 
               if (spikeMode && !isSpike) {
                 // Dim non-spike cells
-                ctx.fillStyle = 'rgba(100, 100, 100, 0.08)';
+                ctx.fillStyle = tc.isLight ? 'rgba(82, 82, 91, 0.14)' : 'rgba(100, 100, 100, 0.08)';
               } else {
                 var intensity = Math.min(1, v / globalMax);
-                var g = Math.round(150 + intensity * 70);
-                var b = Math.round(100 - intensity * 20);
-                ctx.fillStyle = 'rgba(5, ' + g + ', ' + b + ', ' + (0.12 + intensity * 0.88).toFixed(2) + ')';
+                if (tc.isLight) {
+                  var alpha = (0.32 + intensity * 0.68).toFixed(2);
+                  ctx.fillStyle = 'rgba(4, 120, 87, ' + alpha + ')';
+                } else {
+                  var g = Math.round(150 + intensity * 70);
+                  var b = Math.round(100 - intensity * 20);
+                  ctx.fillStyle = 'rgba(5, ' + g + ', ' + b + ', ' + (0.18 + intensity * 0.82).toFixed(2) + ')';
+                }
               }
               ctx.fillRect(padLeft + col * cellW + 1, padTop + row * cellH + 1, cellW - 2, cellH - 2);
 
               // Mark spikes with a dot
               if (isSpike && !spikeMode) {
-                ctx.fillStyle = '#f59e0b';
+                ctx.fillStyle = CHART_PALETTE[2];
                 ctx.beginPath();
-                ctx.arc(padLeft + col * cellW + cellW / 2, padTop + row * cellH + 3, 2, 0, Math.PI * 2);
+                ctx.arc(padLeft + col * cellW + cellW / 2, padTop + row * cellH + 3, 2.5, 0, Math.PI * 2);
                 ctx.fill();
               }
 
@@ -2794,8 +2937,26 @@ const chatContext = !missing && data ? JSON.stringify({
           }
         }
 
-        // Hover + Keyboard handlers stored on the canvas so re-init removes all cleanly
+        // Hover + Keyboard handlers stored on the canvas so re-init removes all cleanly.
+        // Tooltip is hoverable (grace delay when crossing from canvas to tooltip) and
+        // dismissible via Escape (WCAG 2.2 SC 1.4.13).
+        var heatHideTimer = null;
+        function cancelHeatHide() {
+          if (heatHideTimer) { clearTimeout(heatHideTimer); heatHideTimer = null; }
+        }
+        function dismissHeatTooltip() {
+          cancelHeatHide();
+          if (heatTooltip) heatTooltip.classList.add('hidden');
+        }
+        function scheduleHeatHide() {
+          cancelHeatHide();
+          heatHideTimer = setTimeout(function () {
+            if (heatTooltip && document.activeElement !== heatCanvas) heatTooltip.classList.add('hidden');
+          }, 150);
+        }
+
         var heatMoveHandler = function (e) {
+          cancelHeatHide();
           var lay = heatCanvas._layout;
           if (!lay) return;
           var rect = heatCanvas.getBoundingClientRect();
@@ -2806,9 +2967,16 @@ const chatContext = !missing && data ? JSON.stringify({
           showHeatCell(row, col, x, y, false);
         };
         var heatLeaveHandler = function () {
-          if (heatTooltip && document.activeElement !== heatCanvas) heatTooltip.classList.add('hidden');
+          scheduleHeatHide();
+        };
+        var heatTipEnterHandler = function () {
+          cancelHeatHide();
+        };
+        var heatTipLeaveHandler = function () {
+          scheduleHeatHide();
         };
         var heatFocusHandler = function () {
+          cancelHeatHide();
           var lay = heatCanvas._layout;
           if (!lay || !lay.data.length) return;
           if (!activeCell) activeCell = { row: 0, col: 0 };
@@ -2818,9 +2986,16 @@ const chatContext = !missing && data ? JSON.stringify({
         var heatBlurHandler = function () {
           activeCell = null;
           drawHeatmap();
-          if (heatTooltip) heatTooltip.classList.add('hidden');
+          dismissHeatTooltip();
         };
         var heatKeydownHandler = function (e) {
+          if (e.key === 'Escape') {
+            if (heatTooltip && !heatTooltip.classList.contains('hidden')) {
+              e.preventDefault();
+              dismissHeatTooltip();
+            }
+            return;
+          }
           var lay = heatCanvas._layout;
           if (!lay || !lay.data.length) return;
           if (!activeCell) activeCell = { row: 0, col: 0 };
@@ -2838,18 +3013,31 @@ const chatContext = !missing && data ? JSON.stringify({
             showHeatCell(activeCell.row, activeCell.col, null, null, true);
           }
         };
+        var heatDocKeydownHandler = function (e) {
+          if (e.key === 'Escape' && heatTooltip && !heatTooltip.classList.contains('hidden')) {
+            dismissHeatTooltip();
+          }
+        };
         heatCanvas._heatHandlers = {
           move: heatMoveHandler,
           leave: heatLeaveHandler,
           focus: heatFocusHandler,
           blur: heatBlurHandler,
-          keydown: heatKeydownHandler
+          keydown: heatKeydownHandler,
+          docKeydown: heatDocKeydownHandler,
+          tipEnter: heatTipEnterHandler,
+          tipLeave: heatTipLeaveHandler
         };
         heatCanvas.addEventListener('mousemove', heatMoveHandler);
         heatCanvas.addEventListener('mouseleave', heatLeaveHandler);
         heatCanvas.addEventListener('focus', heatFocusHandler);
         heatCanvas.addEventListener('blur', heatBlurHandler);
         heatCanvas.addEventListener('keydown', heatKeydownHandler);
+        document.addEventListener('keydown', heatDocKeydownHandler);
+        if (heatTooltip) {
+          heatTooltip.addEventListener('mouseenter', heatTipEnterHandler);
+          heatTooltip.addEventListener('mouseleave', heatTipLeaveHandler);
+        }
 
         // Spike toggle
         var heatBtns = document.querySelectorAll('[data-heatmode]');
@@ -2875,24 +3063,20 @@ const chatContext = !missing && data ? JSON.stringify({
         var fc7 = cdata.inference.forecastTotal7;
         var fcLabels = fc7.map(function (_, i) { return 'D+' + (i + 1); });
 
-        // Get top 5 package forecasts for overlay
-        var pkgForecasts = (cdata.inference.packages || []).slice(0, 5);
         var fcDatasets = [
           {
             label: 'Portfolio forecast',
             data: fc7,
-            borderColor: '#8b5cf6',
-            backgroundColor: '#8b5cf620',
+            borderColor: CHART_PALETTE[3],
+            backgroundColor: CHART_PALETTE[3] + '26',
             fill: true,
             tension: 0.3,
             pointRadius: 4,
-            pointBackgroundColor: '#8b5cf6',
+            pointBackgroundColor: CHART_PALETTE[3],
             borderWidth: 2.5,
           }
         ];
 
-        // Add confidence band using first package's bounds as proxy
-        // (actual per-package CIs available in inference.packages)
         var lastActualWeek = sp.slice(-7);
         if (lastActualWeek.length === 7) {
           fcDatasets.unshift({
@@ -2959,19 +3143,20 @@ const chatContext = !missing && data ? JSON.stringify({
         // Per-registry breakdown stacked
         var regKeys = Object.keys(wp[0].registries || {});
         var regDatasets = regKeys.map(function (reg, idx) {
+          var color = CHART_PALETTE[idx % CHART_PALETTE.length];
           return {
             label: REG_NAMES[reg] || reg,
             data: wp.map(function (e) { return (e.registries || {})[reg] || 0; }),
-            backgroundColor: CHART_PALETTE[idx % CHART_PALETTE.length] + '60',
-            borderColor: CHART_PALETTE[idx % CHART_PALETTE.length],
-            borderWidth: 1,
+            backgroundColor: color + (tc.isLight ? '88' : '60'),
+            borderColor: color,
+            borderWidth: 2,
             fill: true,
             tension: 0.3,
             pointRadius: 0,
           };
         });
 
-        new Chart(yearlyCanvas, {
+        var yearlyChart = new Chart(yearlyCanvas, {
           type: 'line',
           data: { labels: wpLabels, datasets: regDatasets },
           options: {
@@ -3002,6 +3187,7 @@ const chatContext = !missing && data ? JSON.stringify({
             }
           }
         });
+        wireChartZoomPan(yearlyChart, yearlyCanvas, 'yearly', 'Portfolio Trend');
         renderAccessibleTable(
           'chart-yearly-table-desc',
           ['Week'].concat(regKeys.map(function (r) { return REG_NAMES[r] || r; })).concat(['Total']),
@@ -3065,17 +3251,27 @@ const chatContext = !missing && data ? JSON.stringify({
       return { icon: '\u26D4', label: 'Missing', cls: 'status-danger' };
     }
 
-    // Safe DOM builder: creates element with optional class and children (strings become text nodes)
+    // Safe DOM builder: copies both attribute-based (data-astro-cid-*) and
+    // class-based (astro-*) Astro scopes from the nearest scoped ancestor.
     function copyScope(node) {
       var from = node.parentElement;
       while (from) {
-        var attrs = from.attributes;
         var stamped = false;
+        var attrs = from.attributes;
         for (var i = 0; i < attrs.length; i++) {
           var name = attrs[i].name;
           if (name.indexOf('data-astro-cid-') === 0) {
             node.setAttribute(name, attrs[i].value);
             stamped = true;
+          }
+        }
+        if (from.classList) {
+          for (var j = 0; j < from.classList.length; j++) {
+            var cls = from.classList[j];
+            if (cls.indexOf('astro-') === 0) {
+              node.classList.add(cls);
+              stamped = true;
+            }
           }
         }
         if (stamped) return;
@@ -3192,22 +3388,14 @@ const chatContext = !missing && data ? JSON.stringify({
         perRegistryDaily: perRegistryDaily,
         top5Daily: top5Daily,
         anomalies: anomalies,
-        monthOverMonthPct: npmPrev7 > 0 ? Math.round(weekDeltaPct * 10) / 10 : 0,
         gini: gini,
         median: median,
         p90: p90,
         top3Pct: top3Pct,
-        insights: [],
-        attentionPkgs: [],
-        npmPctOfTotal: totalWeekAll > 0 ? Math.round(npmWeek / totalWeekAll * 100) : 0,
         leaderboard: velocityBoard,
         inference: inference ? {
-          forecastTotal7: inference.forecastTotal7 || [],
-          riskScore: inference.riskScore || 0,
-          portfolioMomentum: inference.portfolioMomentum || 0,
-          packages: (inference.packages || []).slice(0, 10)
+          forecastTotal7: inference.forecastTotal7 || []
         } : null,
-        healthScores: (inference && inference.healthScores ? inference.healthScores : []).slice(0, 30),
         history: data.history || null
       };
     }
@@ -3534,10 +3722,13 @@ const chatContext = !missing && data ? JSON.stringify({
             for (var ri = 0; ri < row.range30.length; ri++) { if (row.range30[ri] > rm) rm = row.range30[ri]; }
             sparkCell = document.createElement('div');
             sparkCell.className = 'row-spark';
+            sparkCell.setAttribute('role', 'img');
+            sparkCell.setAttribute('aria-label', '30-day download trend for ' + row.name + ': peak ' + fmt.format(rm) + '/day, last 7 days ' + fmt.format(curr || 0));
             sparkCell.title = 'Peak: ' + fmt.format(rm) + '/day';
             row.range30.forEach(function (n) {
               var s = document.createElement('span');
               s.className = 'rs';
+              s.setAttribute('aria-hidden', 'true');
               s.style.height = Math.max(1, Math.round((n / rm) * 100)) + '%';
               sparkCell.appendChild(s);
             });
@@ -3625,30 +3816,56 @@ const chatContext = !missing && data ? JSON.stringify({
     var baseMeta = document.querySelector('meta[name="base-url"]');
     var basePath = ((baseMeta ? baseMeta.getAttribute('content') : '/registry-stats') || '/registry-stats').replace(/\/$/, '') + '/';
     var statsUrl = basePath + 'data/stats.json';
+    var statsFetchPromise = null;
 
-    fetch(statsUrl).then(function (res) {
-      if (!res.ok) throw new Error(res.status);
-      return res.json();
-    }).then(function (data) {
-      if (!validateStats(data)) return;
-      // Always seed __rpCurrentData so export and chat keep working
-      window.__rpCurrentData = data;
-      // Guard redundant SSR hydration when fetched snapshot matches build-time SSR
-      var ssrFetchedEl = document.querySelector('[data-fetched]');
-      var ssrFetchedAt = ssrFetchedEl ? ssrFetchedEl.getAttribute('data-fetched') : null;
-      if (ssrFetchedAt && data.fetchedAt === ssrFetchedAt) return;
-      var chartEl = document.getElementById('chart-data');
-      if (chartEl) chartEl.setAttribute('data-json', JSON.stringify(chartPayloadFromStats(data)));
-      renderDashboard(data);
-      window.__rpChartsDirty = true;
-      var analytics = document.getElementById('tab-analytics');
-      if (analytics && !analytics.classList.contains('hidden') && typeof window.__rpInitCharts === 'function') {
-        window.__rpInitCharts();
-        window.__rpChartsDirty = false;
-      }
-    }).catch(function () {
-      // Runtime fetch failed — build-time data is still displayed. Silent fallback.
-    });
+    function isDesktopOrLocalRuntime() {
+      if (window.chrome && window.chrome.webview) return true;
+      var h = location.hostname;
+      return h === 'localhost' || h === '127.0.0.1' || h === '::1';
+    }
+
+    function ensureCurrentStats() {
+      if (window.__rpCurrentData) return Promise.resolve(window.__rpCurrentData);
+      if (statsFetchPromise) return statsFetchPromise;
+      statsFetchPromise = fetch(statsUrl).then(function (res) {
+        if (!res.ok) throw new Error(res.status);
+        return res.json();
+      }).then(function (data) {
+        if (!validateStats(data)) return;
+        // Always seed __rpCurrentData so export and chat keep working
+        window.__rpCurrentData = data;
+        // Guard redundant SSR hydration when fetched snapshot matches build-time SSR
+        var ssrFetchedEl = document.querySelector('[data-fetched]');
+        var ssrFetchedAt = ssrFetchedEl ? ssrFetchedEl.getAttribute('data-fetched') : null;
+        if (ssrFetchedAt && data.fetchedAt === ssrFetchedAt) return;
+        var chartEl = document.getElementById('chart-data');
+        if (chartEl) chartEl.setAttribute('data-json', JSON.stringify(chartPayloadFromStats(data)));
+        renderDashboard(data);
+        window.__rpChartsDirty = true;
+        var analytics = document.getElementById('tab-analytics');
+        if (analytics && !analytics.classList.contains('hidden') && typeof window.__rpInitCharts === 'function') {
+          window.__rpInitCharts();
+          window.__rpChartsDirty = false;
+        }
+      }).then(function () {
+        return window.__rpCurrentData || null;
+      }).catch(function () {
+        statsFetchPromise = null;
+        // Runtime fetch failed — build-time data is still displayed. Silent fallback.
+        return null;
+      });
+      return statsFetchPromise;
+    }
+
+    window.__rpEnsureData = ensureCurrentStats;
+
+    // Static web builds already SSR the current snapshot; avoid downloading stats.json
+    // on every visit unless SSR is missing or running in Desktop WebView / local host.
+    var initialSsrEl = document.querySelector('[data-fetched]');
+    var hasSsrSnapshot = Boolean(initialSsrEl && initialSsrEl.getAttribute('data-fetched'));
+    if (!hasSsrSnapshot || isDesktopOrLocalRuntime()) {
+      ensureCurrentStats();
+    }
 
     // Expose refresh API for live data engine
     window.__rpRefresh = function (statsData, chartJson) {
@@ -3735,6 +3952,21 @@ const chatContext = !missing && data ? JSON.stringify({
     var sending = false;
     var history = [];
     var elapsedTimer = null;
+    var homeTabEl = document.getElementById('tab-home');
+
+    function isLocalHost() {
+      if (window.chrome && window.chrome.webview) return true;
+      var h = location.hostname;
+      return h === 'localhost' || h === '127.0.0.1' || h === '::1';
+    }
+
+    function isHomeTabActive() {
+      return !document.hidden && (!homeTabEl || !homeTabEl.classList.contains('hidden'));
+    }
+
+    var localRuntime = isLocalHost();
+    var ollamaCheckedOnce = false;
+    var searxCheckedOnce = false;
 
     // ── Build system prompt with full stats context ──
     var ctxEl = document.getElementById('chat-context');
@@ -4201,10 +4433,39 @@ const chatContext = !missing && data ? JSON.stringify({
       }
     }
 
-    function checkVoiceServer() {
+    var voicePollTimer = null;
+    var voiceFailCount = 0;
+    var VOICE_BASE_POLL_MS = 15000;
+    var VOICE_MAX_POLL_FAILS = 4;
+
+    function stopVoicePolling() {
+      if (voicePollTimer) {
+        clearTimeout(voicePollTimer);
+        voicePollTimer = null;
+      }
+    }
+
+    function scheduleVoicePoll() {
+      stopVoicePolling();
+      if (!localRuntime || !isHomeTabActive()) return;
+      if (!voiceReady && voiceFailCount >= VOICE_MAX_POLL_FAILS) return;
+      var delay = voiceReady
+        ? VOICE_BASE_POLL_MS * 4
+        : VOICE_BASE_POLL_MS * Math.pow(2, Math.min(voiceFailCount, 3));
+      voicePollTimer = setTimeout(function () {
+        voicePollTimer = null;
+        if (!localRuntime || !isHomeTabActive()) return;
+        checkVoiceServer(false);
+      }, delay);
+    }
+
+    function checkVoiceServer(manual) {
+      if (!manual && (!localRuntime || !isHomeTabActive())) return;
+      if (manual) voiceFailCount = 0;
       fetch(VOICE_BASE + '/health', { signal: AbortSignal.timeout(3000) })
         .then(function (r) { return r.json(); })
         .then(function () {
+          voiceFailCount = 0;
           if (!voiceReady) {
             voiceReady = true;
             if (voiceControls) voiceControls.classList.remove('hidden');
@@ -4212,26 +4473,45 @@ const chatContext = !missing && data ? JSON.stringify({
             renderMessages();
           }
           updateVoiceStatus(true);
+          scheduleVoicePoll();
         })
         .catch(function () {
+          voiceFailCount++;
           var wasReady = voiceReady;
           voiceReady = false;
           voiceSessionId = null;
           if (wasReady && voiceControls) voiceControls.classList.add('hidden');
           updateVoiceStatus(false);
+          scheduleVoicePoll();
         });
     }
-    if (voiceCheckBtn) voiceCheckBtn.addEventListener('click', checkVoiceServer);
-    // Retry every 15s so voice appears automatically when server starts (F-008)
-    // Pause polling when tab is hidden to avoid wasted requests in long-lived desktop app
-    var voicePollId = setInterval(checkVoiceServer, 15000);
+    if (voiceCheckBtn) voiceCheckBtn.addEventListener('click', function () { checkVoiceServer(true); });
+    // Pause local health polling when tab is hidden or user switches away from Home.
+    // Back off exponentially (15s -> 30s -> 60s -> 120s) and stop after consecutive failures.
     document.addEventListener('visibilitychange', function () {
-      if (document.hidden) {
-        clearInterval(voicePollId);
-        voicePollId = null;
-      } else if (!voicePollId) {
-        checkVoiceServer();
-        voicePollId = setInterval(checkVoiceServer, 15000);
+      if (document.hidden || !isHomeTabActive()) {
+        stopVoicePolling();
+      } else if (localRuntime && (voiceReady || voiceFailCount < VOICE_MAX_POLL_FAILS)) {
+        scheduleVoicePoll();
+      }
+    });
+    document.addEventListener('rp-tab-change', function (ev) {
+      var activeTab = ev && ev.detail ? ev.detail.tab : '';
+      if (activeTab !== 'home') {
+        stopVoicePolling();
+        return;
+      }
+      if (!localRuntime) return;
+      if (!ollamaCheckedOnce) {
+        ollamaCheckedOnce = true;
+        checkOllama();
+      }
+      if (voiceReady || voiceFailCount < VOICE_MAX_POLL_FAILS) {
+        checkVoiceServer(false);
+      }
+      if (!searxCheckedOnce) {
+        searxCheckedOnce = true;
+        checkSearxng();
       }
     });
 
@@ -4446,7 +4726,12 @@ const chatContext = !missing && data ? JSON.stringify({
       pumpChunk();
     }
 
-    checkVoiceServer();
+    if (localRuntime && isHomeTabActive()) {
+      checkVoiceServer(false);
+    } else if (!localRuntime) {
+      updateVoiceStatus(false);
+      if (voiceStatusLabel) voiceStatusLabel.textContent = 'Local machine only';
+    }
 
     // ── GitHub connector ──
     // SECURITY (F-004): PAT stored in sessionStorage (cleared on tab close) to limit
@@ -4551,7 +4836,12 @@ const chatContext = !missing && data ? JSON.stringify({
       try { localStorage.setItem(SEARX_URL_KEY, searxBaseUrl); } catch (e) {}
       checkSearxng();
     });
-    checkSearxng();
+    if (localRuntime && isHomeTabActive()) {
+      searxCheckedOnce = true;
+      checkSearxng();
+    } else if (!localRuntime && searxStatusLabel) {
+      searxStatusLabel.textContent = 'SearXNG — local machine only';
+    }
 
     // Detect if a message needs web search
     function detectSearchQuery(text) {
@@ -4729,7 +5019,13 @@ const chatContext = !missing && data ? JSON.stringify({
     // ── Init ──
     loadHistory();
     renderMessages();
-    checkOllama();
+    if (localRuntime && isHomeTabActive()) {
+      ollamaCheckedOnce = true;
+      checkOllama();
+    } else if (!localRuntime) {
+      dot.className = 'inline-block w-2 h-2 rounded-full bg-zinc-500';
+      statusLabel.textContent = 'Local only';
+    }
   })();
 </script>
 
@@ -4796,8 +5092,19 @@ const chatContext = !missing && data ? JSON.stringify({
       return 'week';
     }
 
-    function getData() {
-      return window.__rpCurrentData || null;
+    function withData(cb) {
+      if (window.__rpCurrentData) {
+        cb(window.__rpCurrentData);
+        return;
+      }
+      if (typeof window.__rpEnsureData === 'function') {
+        window.__rpEnsureData().then(function (d) {
+          if (!d) { noDataHint(); return; }
+          cb(d);
+        });
+        return;
+      }
+      noDataHint();
     }
 
     function download(content, filename, mime) {
@@ -4815,8 +5122,7 @@ const chatContext = !missing && data ? JSON.stringify({
     }
 
     // ─── Markdown Export ───
-    function exportMarkdown() {
-      var d = getData();
+    function exportMarkdown(d) {
       if (!d) { noDataHint(); return; }
       var t = d.totals || {};
       var rt = d.registryTotals || {};
@@ -4962,8 +5268,7 @@ const chatContext = !missing && data ? JSON.stringify({
     }
 
     // ─── JSONL Export ───
-    function exportJSONL() {
-      var d = getData();
+    function exportJSONL(d) {
       if (!d) { noDataHint(); return; }
       var t = d.totals || {};
       var rt = d.registryTotals || {};
@@ -5101,8 +5406,7 @@ const chatContext = !missing && data ? JSON.stringify({
       document.head.appendChild(s);
     }
 
-    function exportPDF() {
-      var d = getData();
+    function exportPDF(d) {
       if (!d) { noDataHint(); return; }
 
       loadJsPDF(function () {
@@ -5351,9 +5655,11 @@ const chatContext = !missing && data ? JSON.stringify({
       btn.addEventListener('click', function () {
         var type = btn.getAttribute('data-export');
         setExportMenuOpen(false);
-        if (type === 'pdf') exportPDF();
-        else if (type === 'jsonl') exportJSONL();
-        else if (type === 'md') exportMarkdown();
+        withData(function (d) {
+          if (type === 'pdf') exportPDF(d);
+          else if (type === 'jsonl') exportJSONL(d);
+          else if (type === 'md') exportMarkdown(d);
+        });
       });
     });
   })();

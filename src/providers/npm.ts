@@ -26,6 +26,10 @@ interface RangeResponse {
   package: string;
 }
 
+interface BulkRangeResponse {
+  [pkg: string]: RangeResponse | null;
+}
+
 export const npm: RegistryProvider = {
   name: 'npm',
 
@@ -156,6 +160,83 @@ export async function npmBulkPoint(
           result.set(name, entry.downloads);
         }
       }
+    }
+  }
+
+  return result;
+}
+
+/**
+ * Bulk-fetch daily download ranges for multiple unscoped npm packages in a
+ * single API call (up to 128 comma-separated packages per request, chunked at
+ * MAX_RANGE_CHUNK_DAYS for long windows). Scoped packages are not supported
+ * by npm's bulk endpoint and must be fetched individually via npm.getRange().
+ */
+export async function npmBulkRange(
+  packages: string[],
+  start: string,
+  end: string,
+): Promise<Map<string, DailyDownloads[]>> {
+  const startDate = parseUtcDay(start);
+  const endDate = parseUtcDay(end);
+  if (!startDate || !endDate) {
+    throw new RegistryError('npm', 400, `Invalid date range "${start}:${end}". Use YYYY-MM-DD.`);
+  }
+  if (startDate.getTime() > endDate.getTime()) {
+    throw new RegistryError('npm', 400, `Invalid date range "${start}:${end}". Start is after end.`);
+  }
+  const spanDays = Math.round((endDate.getTime() - startDate.getTime()) / MS_PER_DAY) + 1;
+  if (spanDays > MAX_RANGE_DAYS) {
+    throw new RegistryError(
+      'npm',
+      400,
+      `Date range "${start}:${end}" spans ${spanDays} days; maximum is ${MAX_RANGE_DAYS} days.`,
+    );
+  }
+
+  const result = new Map<string, DailyDownloads[]>();
+  if (packages.length === 0) return result;
+
+  const BATCH_SIZE = 128;
+  for (let i = 0; i < packages.length; i += BATCH_SIZE) {
+    const batch = packages.slice(i, i + BATCH_SIZE);
+    const joined = batch.map(encodeURIComponent).join(',');
+
+    let cursor = startDate;
+    while (cursor.getTime() <= endDate.getTime()) {
+      const chunkEnd = new Date(cursor);
+      chunkEnd.setDate(chunkEnd.getDate() + MAX_RANGE_CHUNK_DAYS - 1);
+      const actualEnd = chunkEnd > endDate ? endDate : chunkEnd;
+
+      const s = fmt(cursor);
+      const e = fmt(actualEnd);
+      const data = await fetchDirect<BulkRangeResponse | RangeResponse>(
+        `${API}/range/${s}:${e}/${joined}`,
+        'npm',
+      );
+
+      if (data) {
+        if (batch.length === 1 && Array.isArray((data as RangeResponse).downloads)) {
+          const rows = result.get(batch[0]) ?? [];
+          for (const d of (data as RangeResponse).downloads) {
+            rows.push({ date: d.day, downloads: d.downloads });
+          }
+          result.set(batch[0], rows);
+        } else {
+          for (const [name, entry] of Object.entries(data as BulkRangeResponse)) {
+            if (entry && Array.isArray(entry.downloads)) {
+              const rows = result.get(name) ?? [];
+              for (const d of entry.downloads) {
+                rows.push({ date: d.day, downloads: d.downloads });
+              }
+              result.set(name, rows);
+            }
+          }
+        }
+      }
+
+      cursor = new Date(actualEnd);
+      cursor.setDate(cursor.getDate() + 1);
     }
   }
 
