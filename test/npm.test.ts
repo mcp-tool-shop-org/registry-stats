@@ -1,6 +1,6 @@
 import { describe, it, expect, vi, afterEach } from 'vitest';
-import { stats } from '../src/index.js';
-import { npm, npmBulkPoint } from '../src/providers/npm.js';
+import { stats, createCache } from '../src/index.js';
+import { npm, npmBulkPoint, npmBulkRange } from '../src/providers/npm.js';
 import { RegistryError } from '../src/types.js';
 
 const LIVE = process.env.LIVE_API === '1';
@@ -186,6 +186,102 @@ describe('npm provider (mocked)', () => {
     });
 
     await npm.getStats('@scope/name');
+  });
+
+  it('npmBulkRange fetches multiple unscoped packages in one /range/ request and handles singletons', async () => {
+    const urls: string[] = [];
+    mockFetch(async (url) => {
+      urls.push(url);
+      if (url.includes(',')) {
+        return {
+          status: 200,
+          body: {
+            express: {
+              package: 'express',
+              start: '2025-01-01',
+              end: '2025-01-02',
+              downloads: [{ day: '2025-01-01', downloads: 10 }, { day: '2025-01-02', downloads: 20 }],
+            },
+            lodash: {
+              package: 'lodash',
+              start: '2025-01-01',
+              end: '2025-01-02',
+              downloads: [{ day: '2025-01-01', downloads: 5 }, { day: '2025-01-02', downloads: 15 }],
+            },
+            missing: null,
+          },
+        };
+      }
+      return {
+        status: 200,
+        body: {
+          package: 'solo',
+          start: '2025-01-01',
+          end: '2025-01-02',
+          downloads: [{ day: '2025-01-01', downloads: 7 }],
+        },
+      };
+    });
+
+    const empty = await npmBulkRange([], '2025-01-01', '2025-01-02');
+    expect(empty.size).toBe(0);
+
+    const multi = await npmBulkRange(['express', 'lodash', 'missing'], '2025-01-01', '2025-01-02');
+    expect(urls).toHaveLength(1);
+    expect(urls[0]).toContain('/range/2025-01-01:2025-01-02/express,lodash,missing');
+    expect(multi.get('express')).toEqual([
+      { date: '2025-01-01', downloads: 10 },
+      { date: '2025-01-02', downloads: 20 },
+    ]);
+    expect(multi.get('lodash')).toHaveLength(2);
+    expect(multi.has('missing')).toBe(false);
+
+    const solo = await npmBulkRange(['solo'], '2025-01-01', '2025-01-02');
+    expect(solo.get('solo')).toEqual([{ date: '2025-01-01', downloads: 7 }]);
+
+    await expect(npmBulkRange(['express'], 'bad', '2025-01-02')).rejects.toThrow(RegistryError);
+    await expect(npmBulkRange(['express'], '2025-02-01', '2025-01-01')).rejects.toThrow(/Start is after end/);
+    await expect(npmBulkRange(['express'], '2010-01-01', '2026-01-01')).rejects.toThrow(/maximum is/);
+  });
+
+  it('stats.bulkRange batches unscoped npm names, falls back for scoped, and uses cache', async () => {
+    const urls: string[] = [];
+    mockFetch(async (url) => {
+      urls.push(url);
+      if (url.includes('a,b')) {
+        return {
+          status: 200,
+          body: {
+            a: { package: 'a', start: '2025-01-01', end: '2025-01-02', downloads: [{ day: '2025-01-01', downloads: 3 }] },
+            b: { package: 'b', start: '2025-01-01', end: '2025-01-02', downloads: [{ day: '2025-01-01', downloads: 4 }] },
+          },
+        };
+      }
+      return {
+        status: 200,
+        body: {
+          package: '@scope/c',
+          start: '2025-01-01',
+          end: '2025-01-02',
+          downloads: [{ day: '2025-01-01', downloads: 9 }],
+        },
+      };
+    });
+
+    const cache = createCache();
+    const res = await stats.bulkRange('npm', ['a', 'b', '@scope/c'], '2025-01-01', '2025-01-02', { cache });
+    expect(urls).toHaveLength(2);
+    expect(res.get('a')).toEqual([{ date: '2025-01-01', downloads: 3 }]);
+    expect(res.get('b')).toEqual([{ date: '2025-01-01', downloads: 4 }]);
+    expect(res.get('@scope/c')).toEqual([{ date: '2025-01-01', downloads: 9 }]);
+
+    // Cached repeat makes zero additional HTTP calls
+    const cached = await stats.bulkRange('npm', ['a', 'b', '@scope/c'], '2025-01-01', '2025-01-02', { cache });
+    expect(urls).toHaveLength(2);
+    expect(cached.get('b')).toEqual([{ date: '2025-01-01', downloads: 4 }]);
+
+    await expect(stats.bulkRange('vscode', ['pub.ext'], '2025-01-01', '2025-01-02')).rejects.toThrow(RegistryError);
+    await expect(stats.bulkRange('nope', ['a'], '2025-01-01', '2025-01-02')).rejects.toThrow(RegistryError);
   });
 });
 

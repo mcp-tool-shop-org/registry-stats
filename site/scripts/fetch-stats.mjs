@@ -286,7 +286,37 @@ export async function enrichNpmRanges(npmItems, trackError, opts, { today = date
   if (needFetch.length > 0) {
     console.log(`  npm: fetching 30-day ranges for ${needFetch.length} packages (${reusedCount} reused from extra.daily)...`);
     const rangeOpts = phaseOpts(opts);
-    for (const item of needFetch) {
+    const unscopedNeed = needFetch.filter((item) => !item.name.startsWith("@"));
+    const individualNeed = needFetch.filter((item) => item.name.startsWith("@"));
+
+    if (unscopedNeed.length > 1 && typeof stats.bulkRange === "function") {
+      try {
+        const bulkRanges = await stats.bulkRange(
+          "npm",
+          unscopedNeed.map((item) => item.name),
+          thirtyAgo,
+          today,
+          rangeOpts,
+        );
+        for (const item of unscopedNeed) {
+          const daily = bulkRanges?.get(item.name);
+          if (daily && daily.length > 0) {
+            applyRange30(item, daily.map((d) => d.downloads));
+          }
+        }
+      } catch (e) {
+        if (!rangeOpts.signal.aborted) {
+          console.warn(`  npm: bulkRange failed (${String(e?.message ?? e)}), falling back to per-package range...`);
+          individualNeed.push(...unscopedNeed);
+        } else {
+          trackError("npm.bulkRange", String(e?.message ?? e));
+        }
+      }
+    } else {
+      individualNeed.push(...unscopedNeed);
+    }
+
+    for (const item of individualNeed) {
       if (rangeOpts.signal.aborted) break; // the rest get no fresh sparkline this run
       try {
         const daily = await stats.range("npm", item.name, thirtyAgo, today, rangeOpts);
@@ -787,15 +817,7 @@ async function main() {
       diversityTrend: inference.diversityTrend,
       recommendations: inference.recommendations,
       actionableAdvice: inference.actionableAdvice,
-      healthScores: inference.healthScores.slice(0, 50),
-      packages: inference.packages.filter((p) => p.forecast7.length > 0).slice(0, 30).map((p) => ({
-        name: p.name,
-        registry: p.registry,
-        forecast7: p.forecast7,
-        anomalies: p.anomalies,
-        momentum: p.momentum,
-        seasonality: p.seasonality,
-      })),
+      healthScores: inference.healthScores.slice(0, 12),
     },
   };
 

@@ -20,6 +20,7 @@ interface FetchStatsModule {
 const statsMock = Object.assign(vi.fn(), {
   bulk: vi.fn(),
   range: vi.fn(),
+  bulkRange: vi.fn(),
   mine: vi.fn(),
   discover: vi.fn(),
 });
@@ -303,5 +304,53 @@ describe('fetch-stats pipeline optimizations', () => {
     expect(jsonStr).toBe(JSON.stringify(payload));
     expect(jsonStr).not.toContain('\n');
     expect(jsonStr).not.toContain('  "');
+  });
+
+  it('batches multiple unscoped npm range misses via stats.bulkRange and falls back on error', async () => {
+    const dailyA = makeDaily(Array.from({ length: 30 }, (_, i) => (i >= 23 ? 20 : 10)));
+    const dailyB = makeDaily(Array.from({ length: 30 }, (_, i) => (i >= 23 ? 30 : 10)));
+
+    statsMock.bulk.mockResolvedValueOnce([
+      { registry: 'npm', package: 'pkg-a', downloads: { lastDay: 20, lastWeek: 140, lastMonth: 370 }, extra: null, fetchedAt: '2026-01-30T00:00:00.000Z' },
+      { registry: 'npm', package: 'pkg-b', downloads: { lastDay: 30, lastWeek: 210, lastMonth: 440 }, extra: null, fetchedAt: '2026-01-30T00:00:00.000Z' },
+    ]);
+    statsMock.bulkRange.mockResolvedValueOnce(new Map([
+      ['pkg-a', dailyA],
+      ['pkg-b', dailyB],
+    ]));
+
+    const trackError = vi.fn();
+    const res = await mod.fetchAllRegistries({ npm: ['pkg-a', 'pkg-b'] }, {}, trackError, {});
+    expect(statsMock.bulkRange).toHaveBeenCalledTimes(1);
+    expect(statsMock.bulkRange).toHaveBeenCalledWith(
+      'npm',
+      ['pkg-a', 'pkg-b'],
+      expect.any(String),
+      expect.any(String),
+      expect.objectContaining({ signal: expect.any(AbortSignal) }),
+    );
+    expect(statsMock.range).not.toHaveBeenCalled();
+    expect(res.npm[0].last7).toBe(140);
+    expect(res.npm[1].last7).toBe(210);
+    expect(trackError).not.toHaveBeenCalled();
+
+    // Fallback to per-package stats.range when bulkRange throws
+    statsMock.bulk.mockResolvedValueOnce([
+      { registry: 'npm', package: 'pkg-c', downloads: { lastDay: 5, lastWeek: 35, lastMonth: 100 }, extra: null, fetchedAt: '2026-01-30T00:00:00.000Z' },
+      { registry: 'npm', package: 'pkg-d', downloads: { lastDay: 6, lastWeek: 42, lastMonth: 120 }, extra: null, fetchedAt: '2026-01-30T00:00:00.000Z' },
+    ]);
+    statsMock.bulkRange.mockRejectedValueOnce(new Error('503 temporary'));
+    statsMock.range.mockResolvedValue(dailyA);
+
+    const fallback = await mod.fetchAllRegistries({ npm: ['pkg-c', 'pkg-d'] }, {}, trackError, {});
+    expect(statsMock.range).toHaveBeenCalledTimes(2);
+    expect(fallback.npm[0].range30).toHaveLength(30);
+    expect(fallback.npm[1].range30).toHaveLength(30);
+  });
+
+  it('omits unused inference.packages from stats.json builder and caps healthScores to 12', async () => {
+    const src = await fs.readFile(path.resolve(process.cwd(), 'site', 'scripts', 'fetch-stats.mjs'), 'utf8');
+    expect(src).toContain('healthScores: inference.healthScores.slice(0, 12)');
+    expect(src).not.toContain('packages: inference.packages.filter');
   });
 });

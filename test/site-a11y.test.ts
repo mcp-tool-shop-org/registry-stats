@@ -343,5 +343,86 @@ describe('setup.astro — landmarks, labels, disabled link, contrast & live regi
     expect(setup).toContain("validationMsg.setAttribute('role', level === 'error' ? 'alert' : 'status')");
     expect(setup).toContain("editor.removeAttribute('aria-invalid')");
     expect(setup).toMatch(/id="btn-export-branding"[^>]*min-h-6/);
+    expect(setup).toMatch(/id="fetch-output"[^>]*tabindex="0"[^>]*role="region"[^>]*aria-label="Refresh output log"/);
+  });
+});
+
+describe('Wave GG5 — WCAG 2.2 AA & runtime efficiency regressions', () => {
+  const dashboard = readSite('src/pages/dashboard.astro');
+  const globalCss = readSite('src/styles/global.css');
+  const starlightCss = readSite('src/styles/starlight-custom.css');
+  const appNav = readSite('src/components/AppNav.astro');
+  const searchAstro = readSite('src/components/Search.astro');
+  const astroConfig = readSite('astro.config.mjs');
+
+  it('makes #chat-messages keyboard-scrollable and protects 24px Pulse chat button targets', () => {
+    expect(dashboard).toMatch(/id="chat-messages"[^>]*tabindex="0"/);
+    expect(dashboard).toContain('flex flex-wrap items-center gap-2 sm:gap-3');
+    expect(globalCss).toContain('.tab-panel .flex > :not(button):not([role="button"]):not(.shrink-0)');
+    expect(globalCss).toMatch(/\.voice-speak-btn\s*\{[\s\S]*min-width:\s*24px;[\s\S]*min-height:\s*24px;/);
+  });
+
+  it('makes AppNav #helpModal scrollable at 200% zoom and small viewports', () => {
+    expect(appNav).toMatch(/id="helpModal"[^>]*overflow-y-auto/);
+    expect(appNav).toContain('max-h-[calc(100dvh-2rem)] overflow-y-auto');
+  });
+
+  it('makes Starlight & dashboard tables keyboard-scrollable and announces search result counts', () => {
+    expect(astroConfig).toContain('accessibleTablesIntegration');
+    expect(starlightCss).toContain('.sl-markdown-content .sl-table-scroll');
+    expect(starlightCss).toContain('.sl-markdown-content .sl-table-scroll:focus-visible');
+    expect(dashboard).toMatch(/<div class="overflow-x-auto" tabindex="0" role="region" aria-label="Package download leaderboard">/);
+    expect(searchAstro).toContain('MutationObserver');
+    expect(searchAstro).toContain('.pagefind-ui__message');
+    expect(searchAstro).toContain('data-search-live');
+  });
+
+  it('preserves hydrated sparkline dimensions and gives leaderboard & velocity sparklines text alternatives', () => {
+    expect(dashboard).toContain("cls.indexOf('astro-') === 0");
+    expect(globalCss).toContain('.sparkline {');
+    expect(globalCss).toContain('.row-spark {');
+    expect(dashboard).toContain('30-day download trend for ');
+    expect(dashboard).toContain('14-day download trend for ');
+    expect(dashboard).toContain('aria-hidden="true"');
+  });
+
+  it('clears >= 3:1 SC 1.4.11 contrast for light-mode chart palette and outlined button boundaries', () => {
+    const match = dashboard.match(/LIGHT_CHART_PALETTE\s*=\s*\[([^\]]+)\]/);
+    expect(match).not.toBeNull();
+    const colors = [...match![1].matchAll(/#[0-9a-fA-F]{6}/g)].map((m) => m[0]);
+    expect(colors.length).toBeGreaterThanOrEqual(6);
+    for (const c of colors) {
+      expect(contrastRatio(c, hexToRgb('#ffffff')), `${c} on #ffffff`).toBeGreaterThanOrEqual(3.0);
+      expect(contrastRatio(c, hexToRgb('#f4f4f5')), `${c} on #f4f4f5`).toBeGreaterThanOrEqual(3.0);
+    }
+
+    expect(globalCss).toContain('main :is(button, a)[class*="border-edge"]');
+    expect(dashboard).toMatch(/\.trend-toggle\s*\{[\s\S]*border:\s*1px solid var\(--control-edge\)/);
+  });
+
+  it('provides single-pointer & keyboard zoom/pan controls, hoverable/Escape heatmap tooltip, and connector live regions', () => {
+    for (const id of [
+      'trend-zoom-in', 'trend-zoom-out', 'trend-pan-left', 'trend-pan-right', 'trend-reset-zoom',
+      'yearly-zoom-in', 'yearly-zoom-out', 'yearly-pan-left', 'yearly-pan-right', 'yearly-reset-zoom',
+    ]) {
+      expect(dashboard).toContain(`id="${id}"`);
+    }
+    expect(dashboard).toContain('function wireChartZoomPan(');
+    expect(dashboard).not.toMatch(/id="heatmap-tooltip"[^>]*pointer-events-none/);
+    expect(dashboard).toContain("e.key === 'Escape'");
+    expect(dashboard).toContain("heatTooltip.addEventListener('mouseenter'");
+    expect(dashboard).toMatch(/id="ollama-status"[^>]*role="status"[^>]*aria-live="polite"[^>]*aria-atomic="true"/);
+    expect(dashboard).toMatch(/id="voice-status-label"[^>]*role="status"[^>]*aria-live="polite"[^>]*aria-atomic="true"/);
+    expect(dashboard).toMatch(/id="searx-status-label"[^>]*role="status"[^>]*aria-live="polite"[^>]*aria-atomic="true"/);
+  });
+
+  it('guards localhost service probes and avoids eager web stats.json re-fetch & unused #chart-data fields', () => {
+    expect(dashboard).toContain('function isLocalHost()');
+    expect(dashboard).toContain('function isHomeTabActive()');
+    expect(dashboard).toContain('VOICE_MAX_POLL_FAILS');
+    expect(dashboard).not.toContain('setInterval(checkVoiceServer');
+    expect(dashboard).toContain('window.__rpEnsureData = ensureCurrentStats;');
+    expect(dashboard).toContain('isDesktopOrLocalRuntime()');
+    expect(dashboard).not.toContain('pkgForecasts');
   });
 });

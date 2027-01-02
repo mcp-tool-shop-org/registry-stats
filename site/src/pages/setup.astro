@@ -139,7 +139,7 @@ const notice = Astro.url.searchParams.get('notice');
               <button type="button" id="btn-fetch" class="w-full rounded border border-edge px-2.5 py-1.5 text-[11px] font-medium text-muted transition-colors" disabled>Refresh Portfolio Data</button>
               <button type="button" id="btn-published" class="hidden mt-1.5 w-full rounded border border-edge px-2.5 py-1.5 text-[11px] font-medium text-muted hover:text-heading hover:bg-surface-strong transition-colors">Use published snapshot</button>
               <div id="fetch-status" role="status" aria-live="polite" aria-atomic="true" class="mt-1.5 text-[10px] font-mono text-muted"></div>
-              <div id="fetch-output" class="mt-1.5 hidden rounded border border-edge p-2 font-mono text-[10px] text-dim max-h-24 overflow-y-auto whitespace-pre-wrap" style="background: color-mix(in srgb, var(--color-surface) 92%, black 8%);"></div>
+              <div id="fetch-output" tabindex="0" role="region" aria-label="Refresh output log" class="mt-1.5 hidden rounded border border-edge p-2 font-mono text-[10px] text-dim max-h-24 overflow-y-auto whitespace-pre-wrap" style="background: color-mix(in srgb, var(--color-surface) 92%, black 8%);"></div>
             </div>
 
             <div id="step-dashboard" class="border-t border-edge p-3 transition-opacity">
