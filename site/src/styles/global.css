@@ -94,6 +94,7 @@ main :is(input, select, textarea) {
   max-width: 100%;
   border: 1px solid var(--control-edge);
 }
+header :is(button, a)[class*="border-edge"],
 main :is(button, a)[class*="border-edge"] {
   border-color: var(--control-edge);
 }
