@@ -396,8 +396,25 @@ describe('Wave GG5 — WCAG 2.2 AA & runtime efficiency regressions', () => {
       expect(contrastRatio(c, hexToRgb('#f4f4f5')), `${c} on #f4f4f5`).toBeGreaterThanOrEqual(3.0);
     }
 
+    expect(globalCss).toContain('header :is(button, a)[class*="border-edge"]');
     expect(globalCss).toContain('main :is(button, a)[class*="border-edge"]');
     expect(dashboard).toMatch(/\.trend-toggle\s*\{[\s\S]*border:\s*1px solid var\(--control-edge\)/);
+
+    // Verify --control-edge clears >= 3:1 SC 1.4.11 on all dark and light surfaces
+    const darkControlMatch = globalCss.match(/:root\s*\{\s*--control-edge:\s*(#[0-9a-fA-F]{3,6})/i);
+    const lightControlMatch = globalCss.match(/\[data-theme="light"\]\s*\{\s*--control-edge:\s*(#[0-9a-fA-F]{3,6})/i);
+    expect(darkControlMatch).not.toBeNull();
+    expect(lightControlMatch).not.toBeNull();
+    for (const bg of ['#09090b', '#18181b', '#27272a']) {
+      expect(contrastRatio(darkControlMatch![1], hexToRgb(bg)), `dark --control-edge on ${bg}`).toBeGreaterThanOrEqual(3.0);
+    }
+    for (const bg of ['#ffffff', '#f4f4f5', '#e4e4e7']) {
+      expect(contrastRatio(lightControlMatch![1], hexToRgb(bg)), `light --control-edge on ${bg}`).toBeGreaterThanOrEqual(3.0);
+    }
+  });
+
+  it('keeps Pulse chat settings close button at >= 24px target size', () => {
+    expect(dashboard).toMatch(/id="chat-settings-close"[^>]*min-w-6 min-h-6/);
   });
 
   it('provides single-pointer & keyboard zoom/pan controls, hoverable/Escape heatmap tooltip, and connector live regions', () => {
